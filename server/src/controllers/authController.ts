@@ -1,0 +1,305 @@
+import crypto from 'crypto';
+import { Request, Response, NextFunction } from 'express';
+import bcrypt from 'bcryptjs';
+import { User } from '../models/User.js';
+import { env } from '../config/env.js';
+import { AppError } from '../utils/errors.js';
+import {
+  registerSchema,
+  loginSchema,
+  forgotPasswordSchema,
+  resetPasswordSchema,
+} from '../utils/validation.js';
+import {
+  generateAccessToken,
+  issueRefreshToken,
+  rotateRefreshToken,
+  revokeRefreshToken,
+  revokeAllUserRefreshTokens,
+  hashToken,
+} from '../services/tokenService.js';
+import { logAudit } from '../services/auditService.js';
+import { syncRecommendationsForUser } from '../services/recommendationEngine.js';
+
+const REFRESH_COOKIE_NAME = 'ekatra_refresh';
+
+function setRefreshCookie(res: Response, token: string, expiresAt: Date): void {
+  res.cookie(REFRESH_COOKIE_NAME, token, {
+    httpOnly: true,
+    secure: env.cookieSecure,
+    sameSite: env.cookieSameSite,
+    expires: expiresAt,
+    path: '/api/auth',
+  });
+}
+
+function clearRefreshCookie(res: Response): void {
+  res.clearCookie(REFRESH_COOKIE_NAME, {
+    httpOnly: true,
+    secure: env.cookieSecure,
+    sameSite: env.cookieSameSite,
+    path: '/api/auth',
+  });
+}
+
+function serializeUser(user: InstanceType<typeof User>) {
+  return {
+    id: user._id.toString(),
+    fullName: user.fullName,
+    email: user.email,
+    phone: user.phone || '',
+    state: user.state,
+    preferredLanguage: user.preferredLanguage,
+    role: user.role,
+    profile: user.profile,
+    privacyConsentAt: user.privacyConsentAt,
+    emailNotificationsEnabled: user.emailNotificationsEnabled,
+    reminderDaysBeforeExpiry: user.reminderDaysBeforeExpiry,
+    createdAt: user.createdAt,
+  };
+}
+
+export async function register(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const data = registerSchema.parse(req.body);
+    const existing = await User.findOne({ email: data.email });
+    if (existing) {
+      throw new AppError('An account with this email already exists.', 409, 'EMAIL_EXISTS');
+    }
+
+    const passwordHash = await bcrypt.hash(data.password, 12);
+    const user = await User.create({
+      fullName: data.fullName,
+      email: data.email,
+      passwordHash,
+      phone: data.phone || undefined,
+      state: data.state,
+      preferredLanguage: data.preferredLanguage,
+      role: 'citizen',
+      privacyConsentAt: new Date(),
+    });
+
+    const accessToken = generateAccessToken({
+      _id: user._id.toString(),
+      email: user.email,
+      role: user.role,
+    });
+    const { rawToken, expiresAt } = await issueRefreshToken(user._id.toString(), {
+      userAgent: req.headers['user-agent'],
+      ipAddress: req.ip,
+    });
+    setRefreshCookie(res, rawToken, expiresAt);
+
+    await syncRecommendationsForUser(user);
+    await logAudit({
+      userId: user._id.toString(),
+      action: 'AUTH_REGISTER',
+      resourceType: 'User',
+      resourceId: user._id.toString(),
+      ipAddress: req.ip,
+      userAgent: req.headers['user-agent'],
+    });
+
+    res.status(201).json({
+      success: true,
+      data: {
+        accessToken,
+        user: serializeUser(user),
+      },
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function login(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const data = loginSchema.parse(req.body);
+    const user = await User.findOne({ email: data.email }).select('+passwordHash');
+    if (!user) {
+      throw new AppError('Invalid email or password.', 401, 'INVALID_CREDENTIALS');
+    }
+
+    const isMatch = await bcrypt.compare(data.password, user.passwordHash);
+    if (!isMatch) {
+      await logAudit({
+        userId: user._id.toString(),
+        action: 'AUTH_LOGIN_FAILED',
+        resourceType: 'User',
+        resourceId: user._id.toString(),
+        ipAddress: req.ip,
+        userAgent: req.headers['user-agent'],
+      });
+      throw new AppError('Invalid email or password.', 401, 'INVALID_CREDENTIALS');
+    }
+
+    const accessToken = generateAccessToken({
+      _id: user._id.toString(),
+      email: user.email,
+      role: user.role,
+    });
+    const { rawToken, expiresAt } = await issueRefreshToken(user._id.toString(), {
+      userAgent: req.headers['user-agent'],
+      ipAddress: req.ip,
+    });
+    setRefreshCookie(res, rawToken, expiresAt);
+
+    await logAudit({
+      userId: user._id.toString(),
+      action: 'AUTH_LOGIN_SUCCESS',
+      resourceType: 'User',
+      resourceId: user._id.toString(),
+      ipAddress: req.ip,
+      userAgent: req.headers['user-agent'],
+    });
+
+    res.json({
+      success: true,
+      data: {
+        accessToken,
+        user: serializeUser(user),
+      },
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function refresh(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const rawCookie = req.cookies?.[REFRESH_COOKIE_NAME];
+    if (!rawCookie) {
+      throw new AppError('No refresh token present.', 401, 'REFRESH_MISSING');
+    }
+
+    const rotated = await rotateRefreshToken(rawCookie, {
+      userAgent: req.headers['user-agent'],
+      ipAddress: req.ip,
+    });
+    if (!rotated) {
+      clearRefreshCookie(res);
+      throw new AppError('Session expired. Please sign in again.', 401, 'REFRESH_INVALID');
+    }
+
+    const user = await User.findById(rotated.userId);
+    if (!user) {
+      clearRefreshCookie(res);
+      throw new AppError('User account no longer exists.', 401, 'UNAUTHORIZED');
+    }
+
+    const accessToken = generateAccessToken({
+      _id: user._id.toString(),
+      email: user.email,
+      role: user.role,
+    });
+    setRefreshCookie(res, rotated.newRawToken, rotated.expiresAt);
+
+    res.json({
+      success: true,
+      data: {
+        accessToken,
+        user: serializeUser(user),
+      },
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function logout(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const rawCookie = req.cookies?.[REFRESH_COOKIE_NAME];
+    if (rawCookie) {
+      await revokeRefreshToken(rawCookie);
+    }
+    clearRefreshCookie(res);
+    res.json({ success: true, message: 'Signed out successfully.' });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function forgotPassword(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const data = forgotPasswordSchema.parse(req.body);
+    const user = await User.findOne({ email: data.email });
+
+    // Always return generic success message to prevent email enumeration
+    let devResetToken: string | undefined;
+    if (user) {
+      const rawToken = crypto.randomBytes(32).toString('hex');
+      user.passwordResetTokenHash = hashToken(rawToken);
+      user.passwordResetExpiresAt = new Date(Date.now() + 60 * 60 * 1000); // 1 hour
+      await user.save();
+
+      await logAudit({
+        userId: user._id.toString(),
+        action: 'AUTH_PASSWORD_RESET_REQUESTED',
+        resourceType: 'User',
+        resourceId: user._id.toString(),
+        ipAddress: req.ip,
+      });
+
+      // Only expose reset token in non-production development mode when no email provider is attached
+      if (!env.isProd) {
+        devResetToken = rawToken;
+      }
+    }
+
+    res.json({
+      success: true,
+      message:
+        'If an account exists for that email, a password reset instruction has been generated.',
+      ...(devResetToken ? { devResetToken } : {}),
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function resetPassword(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const data = resetPasswordSchema.parse(req.body);
+    const tokenHash = hashToken(data.token);
+
+    const user = await User.findOne({
+      passwordResetTokenHash: tokenHash,
+      passwordResetExpiresAt: { $gt: new Date() },
+    }).select('+passwordResetTokenHash +passwordResetExpiresAt +passwordHash');
+
+    if (!user) {
+      throw new AppError('Reset token is invalid or has expired.', 400, 'INVALID_RESET_TOKEN');
+    }
+
+    user.passwordHash = await bcrypt.hash(data.newPassword, 12);
+    user.passwordResetTokenHash = undefined;
+    user.passwordResetExpiresAt = undefined;
+    await user.save();
+
+    await revokeAllUserRefreshTokens(user._id.toString());
+    clearRefreshCookie(res);
+
+    await logAudit({
+      userId: user._id.toString(),
+      action: 'AUTH_PASSWORD_RESET_COMPLETED',
+      resourceType: 'User',
+      resourceId: user._id.toString(),
+      ipAddress: req.ip,
+    });
+
+    res.json({
+      success: true,
+      message: 'Your password has been updated. Please sign in with your new password.',
+    });
+  } catch (err) {
+    next(err);
+  }
+}
