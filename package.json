@@ -1,0 +1,18 @@
+{
+  "name": "ekatra",
+  "version": "1.0.0",
+  "private": true,
+  "description": "EKATRA – Everything. Together. Simplified. Independent GovTech documentation assistant for Indian citizens.",
+  "scripts": {
+    "install:all": "npm --prefix server install && npm --prefix client install",
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "dev": "concurrently -n server,client -c teal,blue \"npm run dev:server\" \"npm run dev:client\"",
+    "build": "npm --prefix server run build && npm --prefix client run build",
+    "seed": "npm --prefix server run seed",
+    "test": "npm --prefix server run test"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
