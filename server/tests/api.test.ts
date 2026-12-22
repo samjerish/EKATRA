@@ -148,7 +148,10 @@ describe('EKATRA API & Security Workflows', () => {
       .get('/api/users/dashboard')
       .set('Authorization', `Bearer ${citizenToken}`);
     expect(summary.status).toBe(200);
-    expect(summary.body.data.stats.completionPercentage).toBe(100);
+    expect(summary.body.data.stats.totalRequired).toBe(18);
+    expect(summary.body.data.stats.completed).toBe(1);
+    expect(summary.body.data.stats.pending).toBe(17);
+    expect(summary.body.data.stats.completionPercentage).toBe(Math.round((1 / 18) * 100));
   });
 
   it('rejects spoofed file magic bytes on vault upload', async () => {
