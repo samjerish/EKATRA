@@ -44,11 +44,17 @@ export function LandingPage() {
           copies in one quiet place.
         </p>
 
-        {/* Single Clear Action */}
-        <div className="mt-9">
+        {/* Primary Actions: View All Government Documents first, then Get Started */}
+        <div className="mt-9 flex w-full flex-col items-stretch justify-center gap-3 sm:w-auto sm:flex-row sm:items-center">
+          <Link
+            to="/documents"
+            className="inline-flex h-12 items-center justify-center gap-2 rounded-md border border-[#D1D5DB] bg-white px-7 text-[15px] font-medium text-[#0A0A0A] transition-colors hover:border-[#1D4ED8] hover:text-[#1D4ED8]"
+          >
+            View All Government Documents
+          </Link>
           <Link
             to="/register"
-            className="inline-flex h-12 items-center gap-2.5 rounded-md bg-[#1D4ED8] px-8 text-[15px] font-medium text-white transition-colors hover:bg-[#1E40AF]"
+            className="inline-flex h-12 items-center justify-center gap-2.5 rounded-md bg-[#1D4ED8] px-8 text-[15px] font-medium text-white transition-colors hover:bg-[#1E40AF]"
           >
             Get Started
             <ArrowRight className="h-4 w-4" />
