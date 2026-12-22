@@ -55,14 +55,17 @@ export function LandingPage() {
           </Link>
         </div>
 
-        {/* Clean Ruled Columns — non-clickable, no card/icon soup */}
-        <div className="mt-14 grid w-full grid-cols-1 gap-x-8 gap-y-6 border-t border-[#E5E7EB] pt-8 text-left sm:grid-cols-2 lg:grid-cols-4">
+        {/* Clean Boxed Overview — non-clickable, minimal borders */}
+        <div className="mt-14 grid w-full grid-cols-1 gap-4 text-left sm:grid-cols-2 lg:grid-cols-4">
           {CAPABILITIES.map((item) => (
-            <div key={item.num}>
+            <div
+              key={item.num}
+              className="rounded-md border border-[#E5E7EB] bg-[#FAFAFA] p-5"
+            >
               <span className="font-mono text-[11px] font-medium text-[#1D4ED8]">
                 {item.num}
               </span>
-              <h2 className="mt-1.5 text-[14px] font-semibold text-[#0A0A0A]">
+              <h2 className="mt-2 text-[14px] font-semibold text-[#0A0A0A]">
                 {item.title}
               </h2>
               <p className="mt-1.5 text-[12.5px] leading-[1.6] text-[#52525B]">
