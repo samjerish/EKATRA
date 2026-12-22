@@ -95,7 +95,7 @@ export function DocumentDetailPage() {
             </p>
           </div>
 
-          <div className="flex shrink-0 flex-wrap gap-2 lg:flex-col">
+          <div className="grid w-full grid-cols-1 gap-2 sm:flex sm:w-auto sm:flex-wrap lg:flex-col">
             <Link to={`/guides/${doc.slug}`}>
               <Button variant="primary" className="w-full">
                 Application Procedure <ArrowRight className="h-4 w-4" />

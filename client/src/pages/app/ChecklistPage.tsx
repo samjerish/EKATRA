@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import { Check, Plus, Trash2, ArrowRight, CheckSquare } from 'lucide-react';
+import { Check, Plus, Trash2, ArrowRight, ChevronDown } from 'lucide-react';
 import { AppShell } from '../../components/layout/AppShell';
-import { Card, ProgressBar, Badge, Skeleton, EmptyState } from '../../components/ui/Primitives';
+import { Card, ProgressBar, Badge, Skeleton } from '../../components/ui/Primitives';
 import { Button } from '../../components/ui/Button';
 import { Modal, ConfirmDialog, inputClassName, labelClassName } from '../../components/ui/Modal';
 import { useToast } from '../../context/ToastContext';
@@ -45,7 +45,7 @@ function resolveChecklistStage(doc?: GovernmentDocument): string {
 export function ChecklistPage() {
   const qc = useQueryClient();
   const { toast } = useToast();
-  const [selectedStage, setSelectedStage] = useState('all');
+  const [collapsedStages, setCollapsedStages] = useState<string[]>([]);
   const [addOpen, setAddOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<UnifiedRow | null>(null);
 
@@ -77,7 +77,6 @@ export function ChecklistPage() {
     }
   }
 
-  // Merge ALL government documents + user's custom items so every document name is always listed
   const allRows: UnifiedRow[] = [
     ...catalogDocs.map((doc) => {
       const saved = savedByDocId.get(doc._id);
@@ -104,9 +103,6 @@ export function ChecklistPage() {
     })),
   ];
 
-  const visibleRows =
-    selectedStage === 'all' ? allRows : allRows.filter((r) => r.lifeStage === selectedStage);
-
   const applicableRows = allRows.filter((r) => r.status !== 'not_applicable');
   const completedCount = applicableRows.filter((r) => r.status === 'completed').length;
   const pendingCount = applicableRows.filter(
@@ -115,6 +111,17 @@ export function ChecklistPage() {
   const notApplicableCount = allRows.length - applicableRows.length;
   const completionPct =
     applicableRows.length > 0 ? Math.round((completedCount / applicableRows.length) * 100) : 0;
+
+  const groupedStages = CHECKLIST_LIFE_STAGES.map((stage) => ({
+    ...stage,
+    rows: allRows.filter((r) => r.lifeStage === stage.id),
+  })).filter((g) => g.rows.length > 0);
+
+  const toggleStage = (id: string) => {
+    setCollapsedStages((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
+    );
+  };
 
   const setStatusMutation = useMutation({
     mutationFn: async ({ row, status }: { row: UnifiedRow; status: ChecklistStatus }) => {
@@ -154,7 +161,7 @@ export function ChecklistPage() {
       setAddOpen(false);
       setCustomTitle('');
       setNotes('');
-      toast({ title: 'Custom document added to My Checklist' });
+      toast({ title: 'Custom document added' });
     },
     onError: (err) => {
       toast({ title: 'Could not add item', description: getApiErrorMessage(err), variant: 'error' });
@@ -178,189 +185,176 @@ export function ChecklistPage() {
   return (
     <AppShell
       title="My Checklist"
-      subtitle="All essential Indian government documents listed with tick tracking."
+      subtitle="Tick documents you already hold across each life stage."
       actions={
-        <Button variant="blue" size="sm" onClick={() => setAddOpen(true)}>
-          <Plus className="h-4 w-4" /> Add Custom Document
+        <Button variant="blue" size="sm" className="w-full sm:w-auto" onClick={() => setAddOpen(true)}>
+          <Plus className="h-4 w-4" /> Add Custom
         </Button>
       }
     >
-      <div className="space-y-5">
-        <Card className="border-[#E5E7EB] p-5">
-          <div className="grid gap-5 md:grid-cols-4 md:items-center">
-            <div className="md:col-span-2">
-              <p className="text-xs font-medium text-[#4B5563]">Overall Completion</p>
-              <div className="mt-1 flex items-baseline gap-2.5">
-                <span className="text-2xl font-bold tabular-nums text-[#0A0A0A]">
+      <div className="space-y-4">
+        {/* Progress Summary */}
+        <Card className="border-[#E5E7EB] p-4 sm:p-5">
+          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+            <div className="min-w-0 flex-1">
+              <div className="flex items-baseline justify-between gap-2">
+                <p className="text-xs font-medium text-[#4B5563]">Overall Progress</p>
+                <span className="text-xl font-bold tabular-nums text-[#0A0A0A] sm:text-2xl">
                   {completionPct}%
                 </span>
-                <span className="text-xs text-[#4B5563]">
-                  {completedCount} ticked · {pendingCount} pending
-                </span>
               </div>
-              <ProgressBar value={completionPct} className="mt-2.5" />
+              <ProgressBar value={completionPct} className="mt-2 h-2.5" />
             </div>
 
-            <div className="flex gap-6 md:col-span-2 md:justify-end">
+            <div className="grid grid-cols-3 gap-3 border-t border-[#E5E7EB] pt-3 text-center sm:flex sm:gap-6 sm:border-t-0 sm:pt-0 sm:text-left">
               <div>
-                <p className="text-[11px] font-medium text-neutral-500 uppercase">Total Checklist</p>
-                <p className="text-lg font-bold tabular-nums text-[#0A0A0A]">{applicableRows.length}</p>
-              </div>
-              <div>
-                <p className="text-[11px] font-medium text-neutral-500 uppercase">Completed</p>
-                <p className="text-lg font-bold tabular-nums text-[#059669]">
-                  {completedCount}
-                  <span className="ml-1 text-xs font-normal text-neutral-500">/{applicableRows.length}</span>
+                <p className="text-[10.5px] font-medium text-neutral-500 uppercase">Completed</p>
+                <p className="text-base font-bold tabular-nums text-[#059669] sm:text-lg">
+                  {completedCount}/{applicableRows.length}
                 </p>
               </div>
               <div>
-                <p className="text-[11px] font-medium text-neutral-500 uppercase">Pending</p>
-                <p className="text-lg font-bold tabular-nums text-[#B45309]">
-                  {pendingCount}
-                  <span className="ml-1 text-xs font-normal text-neutral-500">/{applicableRows.length}</span>
+                <p className="text-[10.5px] font-medium text-neutral-500 uppercase">Pending</p>
+                <p className="text-base font-bold tabular-nums text-[#B45309] sm:text-lg">
+                  {pendingCount}/{applicableRows.length}
                 </p>
               </div>
               <div>
-                <p className="text-[11px] font-medium text-neutral-500 uppercase">N/A</p>
-                <p className="text-lg font-bold tabular-nums text-neutral-500">{notApplicableCount}</p>
+                <p className="text-[10.5px] font-medium text-neutral-500 uppercase">N/A</p>
+                <p className="text-base font-bold tabular-nums text-neutral-500 sm:text-lg">
+                  {notApplicableCount}
+                </p>
               </div>
             </div>
           </div>
         </Card>
 
-        <div className="flex flex-wrap gap-1.5">
-          <button
-            type="button"
-            onClick={() => setSelectedStage('all')}
-            className={`rounded border px-3 py-1.5 text-xs font-medium cursor-pointer ${
-              selectedStage === 'all'
-                ? 'border-[#0A0A0A] bg-[#0A0A0A] text-white'
-                : 'border-[#D1D5DB] bg-white text-[#111827] hover:bg-[#F3F4F6]'
-            }`}
-          >
-            All Documents ({allRows.length})
-          </button>
-          {CHECKLIST_LIFE_STAGES.map((stage) => (
-            <button
-              key={stage.id}
-              type="button"
-              onClick={() => setSelectedStage(stage.id)}
-              className={`rounded border px-3 py-1.5 text-xs font-medium cursor-pointer ${
-                selectedStage === stage.id
-                  ? 'border-[#2563EB] bg-[#2563EB] text-white'
-                  : 'border-[#D1D5DB] bg-white text-[#111827] hover:bg-[#F3F4F6]'
-              }`}
-            >
-              {stage.label}
-            </button>
-          ))}
-        </div>
-
+        {/* Collapsible Life-Stage Sections */}
         {isLoading ? (
           <Skeleton className="h-72 w-full" />
-        ) : visibleRows.length === 0 ? (
-          <EmptyState
-            icon={CheckSquare}
-            title="No documents in this stage"
-            description="Select All Documents or add a custom entry for this life stage."
-            action={
-              <Button variant="outline" size="sm" onClick={() => setSelectedStage('all')}>
-                View All Documents
-              </Button>
-            }
-          />
         ) : (
-          <Card className="divide-y divide-[#E5E7EB] border-[#E5E7EB]">
-            {visibleRows.map((row) => {
-              const isChecked = row.status === 'completed';
-              const stageLabel =
-                CHECKLIST_LIFE_STAGES.find((s) => s.id === row.lifeStage)?.label || row.lifeStage;
-
+          <div className="space-y-3">
+            {groupedStages.map((group) => {
+              const isCollapsed = collapsedStages.includes(group.id);
+              const doneInGroup = group.rows.filter((r) => r.status === 'completed').length;
               return (
-                <div
-                  key={row.rowKey}
-                  className="flex flex-col gap-3 px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between hover:bg-[#F9FAFB]"
-                >
-                  <div className="flex min-w-0 items-center gap-3.5">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setStatusMutation.mutate({
-                          row,
-                          status: isChecked ? 'pending' : 'completed',
-                        })
-                      }
-                      className={`flex h-5.5 w-5.5 shrink-0 items-center justify-center rounded border transition-colors cursor-pointer ${
-                        isChecked
-                          ? 'border-[#059669] bg-[#059669] text-white'
-                          : 'border-[#9CA3AF] bg-white text-transparent hover:border-[#2563EB]'
-                      }`}
-                      aria-label={isChecked ? `Unmark ${row.title}` : `Tick ${row.title} as completed`}
-                    >
-                      <Check className="h-3.5 w-3.5 stroke-[3]" />
-                    </button>
-
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-sm font-semibold text-[#0A0A0A]">
-                          {row.title}
-                        </span>
-                        {isChecked && (
-                          <Badge className="border-[#A7F3D0] bg-[#ECFDF5] text-[#065F46]">
-                            <Check className="h-3 w-3" /> Done
-                          </Badge>
-                        )}
-                        <Badge className="border-[#E5E7EB] bg-[#F9FAFB] text-[#4B5563]">
-                          {stageLabel}
-                        </Badge>
-                        {row.isCustom && (
-                          <Badge className="border-[#BFDBFE] bg-[#EFF6FF] text-[#1D4ED8]">
-                            Custom
-                          </Badge>
-                        )}
-                      </div>
-                      {row.notes && <p className="mt-0.5 text-xs text-[#4B5563]">{row.notes}</p>}
+                <Card key={group.id} className="overflow-hidden border-[#E5E7EB]">
+                  <button
+                    type="button"
+                    onClick={() => toggleStage(group.id)}
+                    className="flex min-h-[48px] w-full cursor-pointer items-center justify-between gap-2 bg-[#F9FAFB] px-4 py-3 text-left sm:px-5"
+                  >
+                    <div className="flex min-w-0 items-center gap-2">
+                      <span className="truncate text-sm font-semibold text-[#0A0A0A]">
+                        {group.label}
+                      </span>
+                      <Badge className="shrink-0 border-[#E5E7EB] bg-white text-[#4B5563]">
+                        {doneInGroup}/{group.rows.length}
+                      </Badge>
                     </div>
-                  </div>
+                    <ChevronDown
+                      className={`h-4 w-4 shrink-0 text-[#6B7280] transition-transform ${
+                        isCollapsed ? '-rotate-90' : ''
+                      }`}
+                    />
+                  </button>
 
-                  <div className="flex shrink-0 items-center gap-2">
-                    <select
-                      value={row.status}
-                      onChange={(e) =>
-                        setStatusMutation.mutate({
-                          row,
-                          status: e.target.value as ChecklistStatus,
-                        })
-                      }
-                      className="rounded-md border border-[#D1D5DB] bg-white px-2.5 py-1 text-xs font-medium text-[#111827]"
-                    >
-                      <option value="pending">Pending</option>
-                      <option value="in_progress">In progress</option>
-                      <option value="completed">Completed</option>
-                      <option value="not_applicable">Not applicable</option>
-                    </select>
-                    {!row.isCustom && row.slug && (
-                      <Link to={`/guides/${row.slug}`}>
-                        <Button variant="outline" size="sm">
-                          Guide <ArrowRight className="h-3 w-3" />
-                        </Button>
-                      </Link>
-                    )}
-                    {row.isCustom && row.checklistId && (
-                      <button
-                        type="button"
-                        onClick={() => setDeleteTarget(row)}
-                        className="rounded p-1.5 text-neutral-400 hover:bg-[#FEF2F2] hover:text-[#DC2626]"
-                        aria-label="Remove custom item"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
-                    )}
-                  </div>
-                </div>
+                  {!isCollapsed && (
+                    <ul className="divide-y divide-[#E5E7EB] bg-white">
+                      {group.rows.map((row) => {
+                        const isChecked = row.status === 'completed';
+                        return (
+                          <li key={row.rowKey} className="px-4 py-3.5 sm:px-5">
+                            <div className="flex items-start gap-3">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setStatusMutation.mutate({
+                                    row,
+                                    status: isChecked ? 'pending' : 'completed',
+                                  })
+                                }
+                                className={`mt-0.5 flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded border transition-colors ${
+                                  isChecked
+                                    ? 'border-[#059669] bg-[#059669] text-white'
+                                    : 'border-[#9CA3AF] bg-white text-transparent hover:border-[#2563EB]'
+                                }`}
+                                aria-label={isChecked ? `Unmark ${row.title}` : `Tick ${row.title}`}
+                              >
+                                <Check className="h-4 w-4 stroke-[3]" />
+                              </button>
+
+                              <div className="min-w-0 flex-1">
+                                <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+                                  <div className="min-w-0">
+                                    <div className="flex flex-wrap items-center gap-2">
+                                      <span className="break-words text-sm font-semibold text-[#0A0A0A]">
+                                        {row.title}
+                                      </span>
+                                      {isChecked && (
+                                        <Badge className="border-[#A7F3D0] bg-[#ECFDF5] text-[#065F46]">
+                                          Done
+                                        </Badge>
+                                      )}
+                                      {row.isCustom && (
+                                        <Badge className="border-[#BFDBFE] bg-[#EFF6FF] text-[#1D4ED8]">
+                                          Custom
+                                        </Badge>
+                                      )}
+                                    </div>
+                                    {row.notes && (
+                                      <p className="mt-0.5 break-words text-xs text-[#52525B]">
+                                        {row.notes}
+                                      </p>
+                                    )}
+                                  </div>
+
+                                  <div className="flex shrink-0 flex-wrap items-center gap-2">
+                                    <select
+                                      value={row.status}
+                                      onChange={(e) =>
+                                        setStatusMutation.mutate({
+                                          row,
+                                          status: e.target.value as ChecklistStatus,
+                                        })
+                                      }
+                                      className="h-9 rounded-md border border-[#D1D5DB] bg-white px-2.5 text-xs font-medium text-[#111827] sm:h-8"
+                                    >
+                                      <option value="pending">Pending</option>
+                                      <option value="in_progress">In progress</option>
+                                      <option value="completed">Completed</option>
+                                      <option value="not_applicable">Not applicable</option>
+                                    </select>
+                                    {!row.isCustom && row.slug && (
+                                      <Link to={`/guides/${row.slug}`}>
+                                        <Button variant="outline" size="sm">
+                                          Guide <ArrowRight className="h-3 w-3" />
+                                        </Button>
+                                      </Link>
+                                    )}
+                                    {row.isCustom && row.checklistId && (
+                                      <button
+                                        type="button"
+                                        onClick={() => setDeleteTarget(row)}
+                                        className="flex h-8 w-8 items-center justify-center rounded border border-[#E5E7EB] text-neutral-400 hover:bg-[#FEF2F2] hover:text-[#DC2626]"
+                                        aria-label="Remove custom item"
+                                      >
+                                        <Trash2 className="h-4 w-4" />
+                                      </button>
+                                    )}
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+                </Card>
               );
             })}
-          </Card>
+          </div>
         )}
       </div>
 
@@ -368,50 +362,25 @@ export function ChecklistPage() {
         <div className="space-y-4">
           <div>
             <label className={labelClassName}>Document Title</label>
-            <input
-              value={customTitle}
-              onChange={(e) => setCustomTitle(e.target.value)}
-              placeholder="e.g., Health Insurance Policy Copy"
-              className={inputClassName}
-            />
+            <input value={customTitle} onChange={(e) => setCustomTitle(e.target.value)} placeholder="e.g., Health Insurance Policy Copy" className={inputClassName} />
           </div>
           <div>
             <label className={labelClassName}>Category</label>
-            <input
-              value={customCategory}
-              onChange={(e) => setCustomCategory(e.target.value)}
-              className={inputClassName}
-            />
+            <input value={customCategory} onChange={(e) => setCustomCategory(e.target.value)} className={inputClassName} />
           </div>
           <div>
             <label className={labelClassName}>Life Stage</label>
-            <select
-              value={lifeStage}
-              onChange={(e) => setLifeStage(e.target.value)}
-              className={inputClassName}
-            >
-              {CHECKLIST_LIFE_STAGES.map((s) => (
-                <option key={s.id} value={s.id}>{s.label}</option>
-              ))}
+            <select value={lifeStage} onChange={(e) => setLifeStage(e.target.value)} className={inputClassName}>
+              {CHECKLIST_LIFE_STAGES.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
             </select>
           </div>
           <div>
             <label className={labelClassName}>Notes (optional)</label>
-            <textarea
-              rows={2}
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              className={inputClassName}
-            />
+            <textarea rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} className={inputClassName} />
           </div>
-          <div className="flex justify-end gap-2">
-            <Button variant="outline" onClick={() => setAddOpen(false)}>Cancel</Button>
-            <Button
-              variant="blue"
-              loading={addCustomMutation.isPending}
-              disabled={customTitle.trim().length < 2}
-              onClick={() => addCustomMutation.mutate()}
-            >
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <Button variant="outline" className="w-full sm:w-auto" onClick={() => setAddOpen(false)}>Cancel</Button>
+            <Button variant="blue" className="w-full sm:w-auto" loading={addCustomMutation.isPending} disabled={customTitle.trim().length < 2} onClick={() => addCustomMutation.mutate()}>
               Save Document
             </Button>
           </div>

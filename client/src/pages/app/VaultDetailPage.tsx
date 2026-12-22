@@ -136,23 +136,25 @@ export function VaultDetailPage() {
 
           <div className="grid gap-5 lg:grid-cols-12">
             <Card className="overflow-hidden lg:col-span-8">
-              <div className="flex items-center justify-between border-b border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2.5 text-xs text-slate-600">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2.5 text-xs text-slate-600">
                 <span className="inline-flex items-center gap-1.5">
-                  <ShieldCheck className="h-4 w-4 text-[#1D4ED8]" />
-                  {canInlinePreview
-                    ? `Short-lived signed preview (${previewInfo?.expiresInSeconds || 180}s expiry)`
-                    : 'Private file (download to open in desktop editor)'}
+                  <ShieldCheck className="h-4 w-4 shrink-0 text-[#1D4ED8]" />
+                  <span className="break-words">
+                    {canInlinePreview
+                      ? `Signed preview (${previewInfo?.expiresInSeconds || 180}s expiry)`
+                      : 'Private file (download to open)'}
+                  </span>
                 </span>
-                <span className="truncate font-mono text-[11px] text-slate-500">{doc.originalFilename}</span>
+                <span className="max-w-full truncate font-mono text-[11px] text-slate-500">{doc.originalFilename}</span>
               </div>
 
-              <div className="flex min-h-[420px] items-center justify-center bg-[#F4F6F9] p-4">
+              <div className="flex min-h-[280px] items-center justify-center bg-[#F4F6F9] p-3 sm:min-h-[420px] sm:p-4">
                 {canInlinePreview ? (
                   fullPreviewUrl ? (
                     doc.mimeType.startsWith('image/') ? (
-                      <img src={fullPreviewUrl} alt={doc.title} className="max-h-[540px] w-auto rounded border border-[#D8E0E8] bg-white object-contain" />
+                      <img src={fullPreviewUrl} alt={doc.title} className="max-h-[440px] w-full rounded border border-[#D8E0E8] bg-white object-contain sm:max-h-[540px] sm:w-auto" />
                     ) : (
-                      <iframe title={doc.title} src={fullPreviewUrl} className="h-[540px] w-full rounded border border-[#D8E0E8] bg-white" />
+                      <iframe title={doc.title} src={fullPreviewUrl} className="h-[380px] w-full rounded border border-[#D8E0E8] bg-white sm:h-[540px]" />
                     )
                   ) : (
                     <Skeleton className="h-64 w-full" />

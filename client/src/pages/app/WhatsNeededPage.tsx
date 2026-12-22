@@ -112,7 +112,7 @@ export function WhatsNeededPage() {
           </p>
         </div>
 
-        <div className="flex shrink-0 flex-wrap items-center gap-2">
+        <div className="flex w-full shrink-0 flex-wrap items-center gap-2 sm:w-auto">
           <select
             aria-label={`Select file for ${item.label}`}
             value={item.matchedFile?._id || ''}
@@ -123,7 +123,7 @@ export function WhatsNeededPage() {
                 manualStatus: null,
               })
             }
-            className="max-w-[220px] rounded-md border border-[#D1D5DB] bg-white px-3 py-1.5 text-xs font-medium text-[#111827] focus:border-[#2563EB] focus:outline-none"
+            className="w-full min-w-0 rounded-md border border-[#D1D5DB] bg-white px-3 py-2 text-xs font-medium text-[#111827] focus:border-[#2563EB] focus:outline-none sm:w-auto sm:max-w-[220px] sm:py-1.5"
           >
             <option value="">Choose from My Drive...</option>
             {check?.driveFiles.map((f) => (
@@ -154,8 +154,8 @@ export function WhatsNeededPage() {
       title="What's Needed?"
       subtitle="See what papers you need and check if you already have them in My Drive."
       actions={
-        <Link to="/drive?upload=1">
-          <Button variant="blue" size="sm">
+        <Link to="/drive?upload=1" className="w-full sm:w-auto">
+          <Button variant="blue" size="sm" className="w-full sm:w-auto">
             <Upload className="h-3.5 w-3.5" />
             Upload File
           </Button>
@@ -178,7 +178,7 @@ export function WhatsNeededPage() {
               id="doc-picker"
               value={activeSlug}
               onChange={(e) => handleSelectDoc(e.target.value)}
-              className="min-w-[260px] rounded-md border border-[#D1D5DB] bg-white px-3.5 py-2 text-sm font-medium text-[#0A0A0A] focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15"
+              className="w-full min-w-0 rounded-md border border-[#D1D5DB] bg-white px-3.5 py-2 text-sm font-medium text-[#0A0A0A] focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15 sm:w-auto sm:min-w-[260px]"
             >
               {allDocs.map((d) => (
                 <option key={d._id} value={d.slug}>{d.name}</option>

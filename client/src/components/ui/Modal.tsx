@@ -20,9 +20,9 @@ export function Modal({
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-4">
       <div
-        className="fixed inset-0 bg-[#0B2545]/35"
+        className="fixed inset-0 bg-black/40"
         onClick={onClose}
         aria-hidden="true"
       />
@@ -30,20 +30,20 @@ export function Modal({
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={`relative z-10 max-h-[90vh] w-full overflow-y-auto ${maxWidth} rounded-md border border-[#CBD5E1] bg-white p-6 shadow-lg`}
+        className={`relative z-10 max-h-[92dvh] w-full overflow-y-auto ${maxWidth} rounded-t-xl border border-[#D1D5DB] bg-white p-5 safe-pb shadow-xl sm:rounded-md sm:p-6`}
       >
-        <div className="mb-4 flex items-start justify-between gap-4 border-b border-[#E2E8F0] pb-3">
-          <div>
-            <h2 className="text-base font-semibold text-[#0B2545]">{title}</h2>
-            {description && <p className="mt-0.5 text-xs text-slate-500">{description}</p>}
+        <div className="mb-4 flex items-start justify-between gap-3 border-b border-[#E5E7EB] pb-3">
+          <div className="min-w-0">
+            <h2 className="break-words text-base font-semibold text-[#0A0A0A]">{title}</h2>
+            {description && <p className="mt-0.5 text-xs text-neutral-500">{description}</p>}
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900"
             aria-label="Close modal"
           >
-            <X className="h-4 w-4" />
+            <X className="h-4.5 w-4.5" />
           </button>
         </div>
         {children}
@@ -73,12 +73,17 @@ export function ConfirmDialog({
 }) {
   return (
     <Modal open={open} onClose={onClose} title={title} maxWidth="max-w-md">
-      <p className="text-sm leading-relaxed text-slate-600">{message}</p>
-      <div className="mt-6 flex justify-end gap-2">
-        <Button variant="outline" onClick={onClose} disabled={loading}>
+      <p className="text-sm leading-relaxed text-[#4B5563]">{message}</p>
+      <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        <Button variant="outline" className="w-full sm:w-auto" onClick={onClose} disabled={loading}>
           Cancel
         </Button>
-        <Button variant={danger ? 'danger' : 'primary'} onClick={onConfirm} loading={loading}>
+        <Button
+          variant={danger ? 'danger' : 'primary'}
+          className="w-full sm:w-auto"
+          onClick={onConfirm}
+          loading={loading}
+        >
           {confirmLabel}
         </Button>
       </div>
@@ -87,6 +92,6 @@ export function ConfirmDialog({
 }
 
 export const inputClassName =
-  'w-full rounded-md border border-[#CBD5E1] bg-white px-3 py-2 text-[13px] text-[#0F172A] placeholder:text-slate-400 transition-colors focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/15';
+  'w-full min-w-0 rounded-md border border-[#D1D5DB] bg-white px-3 py-2.5 sm:py-2 text-[14px] sm:text-[13px] text-[#0A0A0A] placeholder:text-neutral-400 transition-colors focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15';
 
-export const labelClassName = 'mb-1 block text-xs font-medium text-[#334155]';
+export const labelClassName = 'mb-1 block text-xs font-medium text-[#111827]';

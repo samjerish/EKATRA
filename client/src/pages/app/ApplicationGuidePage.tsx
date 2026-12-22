@@ -101,7 +101,7 @@ export function ApplicationGuidePage() {
       </div>
 
       {/* Header Card */}
-      <Card className="border-[#E5E7EB] p-6 sm:p-8">
+      <Card className="border-[#E5E7EB] p-4 sm:p-8">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
           <div className="max-w-2xl">
             {doc?.ageLabel && (
@@ -120,9 +120,9 @@ export function ApplicationGuidePage() {
             )}
           </div>
 
-          <div className="flex shrink-0 flex-col gap-2.5 sm:min-w-[200px]">
+          <div className="flex w-full shrink-0 flex-col gap-2 sm:w-auto sm:min-w-[200px]">
             {primaryLink && (
-              <a href={primaryLink.url} target="_blank" rel="noopener noreferrer">
+              <a href={primaryLink.url} target="_blank" rel="noopener noreferrer" className="w-full">
                 <Button variant="blue" size="lg" className="w-full">
                   Apply on Official Site
                   <ExternalLink className="h-4 w-4" />
@@ -130,7 +130,7 @@ export function ApplicationGuidePage() {
               </a>
             )}
             {doc && (
-              <Link to={`/whats-needed/${doc.slug}`}>
+              <Link to={`/whats-needed/${doc.slug}`} className="w-full">
                 <Button variant="outline" size="md" className="w-full">
                   <ListChecks className="h-4 w-4 text-[#1D4ED8]" />
                   Check What's Needed
@@ -169,7 +169,7 @@ export function ApplicationGuidePage() {
 
       {/* What You Need Before You Start */}
       {doc && (
-        <Card className="border-[#E5E7EB] p-6 sm:p-7">
+        <Card className="border-[#E5E7EB] p-4 sm:p-7">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="text-lg font-semibold text-[#0A0A0A]">
@@ -229,7 +229,7 @@ export function ApplicationGuidePage() {
       )}
 
       {/* Neat Vertical Numbered Step-by-Step Guide (all steps visible at a glance!) */}
-      <Card className="border-[#E5E7EB] p-6 sm:p-7">
+      <Card className="border-[#E5E7EB] p-4 sm:p-7">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-lg font-semibold text-[#0A0A0A]">How to apply, step by step</h2>
@@ -395,10 +395,11 @@ export function ApplicationGuidePage() {
               EKATRA is an independent guide. Always confirm final fees and forms on the official .gov.in website.
             </p>
           </div>
-          <div className="flex flex-wrap gap-2.5">
+          <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
             {isAuthenticated && doc && (
               <Button
                 variant="outline"
+                className="w-full sm:w-auto"
                 loading={markChecklistMutation.isPending}
                 onClick={() => markChecklistMutation.mutate()}
               >
@@ -407,8 +408,8 @@ export function ApplicationGuidePage() {
               </Button>
             )}
             {primaryLink && (
-              <a href={primaryLink.url} target="_blank" rel="noopener noreferrer">
-                <Button variant="blue">
+              <a href={primaryLink.url} target="_blank" rel="noopener noreferrer" className="w-full sm:w-auto">
+                <Button variant="blue" className="w-full sm:w-auto">
                   Open {primaryLink.label}
                   <ExternalLink className="h-4 w-4" />
                 </Button>

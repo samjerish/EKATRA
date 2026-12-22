@@ -11,12 +11,36 @@
     -moz-osx-font-smoothing: grayscale;
     scroll-behavior: smooth;
     color-scheme: light;
+    overflow-x: clip;
   }
 
   body {
     background-color: #ffffff;
     color: #0a0a0a;
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
   }
+
+  /* Prevent iOS Safari auto-zoom on form focus */
+  @media (max-width: 639px) {
+    input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
+  }
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.safe-pb {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
 }
 
 ::-webkit-scrollbar {

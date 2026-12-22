@@ -60,12 +60,12 @@ export function DocumentsPage() {
           </label>
         </div>
 
-        {/* Age-Wise Filter Pills */}
-        <div className="mt-3 flex flex-wrap gap-1.5">
+        {/* Age-Wise Filter Pills — horizontally scrollable on small phones */}
+        <div className="no-scrollbar mt-3 flex gap-1.5 overflow-x-auto pb-0.5 sm:flex-wrap sm:overflow-visible">
           <button
             type="button"
             onClick={() => setSelectedAge('all')}
-            className={`rounded border px-2.5 py-1 text-xs font-medium transition-colors ${
+            className={`shrink-0 rounded border px-3 py-1.5 text-xs font-medium transition-colors ${
               selectedAge === 'all'
                 ? 'border-[#0A0A0A] bg-[#0A0A0A] text-white'
                 : 'border-[#D1D5DB] bg-white text-[#111827] hover:bg-[#F3F4F6]'
@@ -78,7 +78,7 @@ export function DocumentsPage() {
               key={g.id}
               type="button"
               onClick={() => setSelectedAge(g.id)}
-              className={`rounded border px-2.5 py-1 text-xs font-medium transition-colors ${
+              className={`shrink-0 rounded border px-3 py-1.5 text-xs font-medium transition-colors ${
                 selectedAge === g.id
                   ? 'border-[#2563EB] bg-[#2563EB] text-white'
                   : 'border-[#D1D5DB] bg-white text-[#111827] hover:bg-[#F3F4F6]'
@@ -113,12 +113,12 @@ export function DocumentsPage() {
                 <h2 className="text-sm font-bold tracking-wide text-[#0A0A0A] uppercase">
                   {group.label}
                 </h2>
-                <span className="text-xs text-neutral-500">
+                <span className="shrink-0 whitespace-nowrap text-xs text-neutral-500">
                   {group.docs.length} document{group.docs.length === 1 ? '' : 's'}
                 </span>
               </div>
 
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4">
                 {group.docs.map((doc) => {
                   const verification = getVerificationMeta(doc.verificationStatus);
                   return (
@@ -158,7 +158,7 @@ export function DocumentsPage() {
                             href={doc.officialApplicationUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="flex h-8 w-8 items-center justify-center rounded-md border border-[#D1D5DB] text-[#111827] hover:border-[#2563EB] hover:text-[#2563EB]"
+                            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-[#D1D5DB] text-[#111827] hover:border-[#2563EB] hover:text-[#2563EB] sm:h-8 sm:w-8"
                             title="Open official portal"
                           >
                             <ExternalLink className="h-3.5 w-3.5" />

@@ -54,7 +54,7 @@ export function LoginPage() {
         <EkatraLogo size={30} subtitle />
       </Link>
 
-      <div className="w-full max-w-md rounded-md border border-[#E5E7EB] bg-white p-7">
+      <div className="w-full max-w-md rounded-md border border-[#E5E7EB] bg-white p-5 sm:p-7">
         <h1 className="text-xl font-bold text-[#0A0A0A]">Sign in to EKATRA</h1>
         <p className="mt-1 text-xs text-[#4B5563]">
           Use your dedicated <strong>@ekatra.com</strong> email ID to sign in.

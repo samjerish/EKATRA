@@ -98,11 +98,11 @@ export function ProfileSettingsPage() {
       subtitle="Manage your citizen profile, reminder preferences, and DPDP data rights."
     >
       <div className="max-w-3xl space-y-5">
-        <div className="flex border-b border-[#D8E0E8]">
+        <div className="no-scrollbar flex overflow-x-auto border-b border-[#D8E0E8]">
           <button
             type="button"
             onClick={() => setTab('profile')}
-            className={`border-b-2 px-4 py-2.5 text-xs font-semibold transition-colors ${
+            className={`shrink-0 border-b-2 px-4 py-2.5 text-xs font-semibold transition-colors ${
               tab === 'profile'
                 ? 'border-[#1D4ED8] text-[#0B2545]'
                 : 'border-transparent text-slate-500 hover:text-[#0B2545]'
@@ -113,7 +113,7 @@ export function ProfileSettingsPage() {
           <button
             type="button"
             onClick={() => setTab('privacy')}
-            className={`border-b-2 px-4 py-2.5 text-xs font-semibold transition-colors ${
+            className={`shrink-0 border-b-2 px-4 py-2.5 text-xs font-semibold transition-colors ${
               tab === 'privacy'
                 ? 'border-[#1D4ED8] text-[#0B2545]'
                 : 'border-transparent text-slate-500 hover:text-[#0B2545]'

@@ -63,11 +63,11 @@ export function GuidesIndexPage() {
             className="w-full rounded-md border border-[#D1D5DB] bg-white py-2 pr-3 pl-9 text-[13px] text-[#0A0A0A] focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15"
           />
         </div>
-        <div className="mt-3 flex flex-wrap gap-1.5">
+        <div className="no-scrollbar mt-3 flex gap-1.5 overflow-x-auto pb-0.5 sm:flex-wrap sm:overflow-visible">
           <button
             type="button"
             onClick={() => setSelectedAge('all')}
-            className={`rounded border px-2.5 py-1 text-xs font-medium ${
+            className={`shrink-0 rounded border px-3 py-1.5 text-xs font-medium ${
               selectedAge === 'all'
                 ? 'border-[#0A0A0A] bg-[#0A0A0A] text-white'
                 : 'border-[#D1D5DB] bg-white text-[#111827] hover:bg-[#F3F4F6]'
@@ -80,7 +80,7 @@ export function GuidesIndexPage() {
               key={g.id}
               type="button"
               onClick={() => setSelectedAge(g.id)}
-              className={`rounded border px-2.5 py-1 text-xs font-medium ${
+              className={`shrink-0 rounded border px-3 py-1.5 text-xs font-medium ${
                 selectedAge === g.id
                   ? 'border-[#2563EB] bg-[#2563EB] text-white'
                   : 'border-[#D1D5DB] bg-white text-[#111827] hover:bg-[#F3F4F6]'
@@ -144,7 +144,7 @@ export function GuidesIndexPage() {
                             href={g.officialLinks[0].url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="flex h-8 w-8 items-center justify-center rounded-md border border-[#D1D5DB] text-[#111827] hover:border-[#2563EB] hover:text-[#2563EB]"
+                            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-[#D1D5DB] text-[#111827] hover:border-[#2563EB] hover:text-[#2563EB] sm:h-8 sm:w-8"
                             title="Open official portal"
                           >
                             <ExternalLink className="h-3.5 w-3.5" />

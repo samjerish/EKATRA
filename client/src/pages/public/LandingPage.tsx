@@ -30,10 +30,10 @@ export function LandingPage() {
     <div className="flex min-h-screen flex-col justify-between bg-white text-[#0A0A0A]">
       <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-center px-6 py-12 text-center">
         {/* Centered Big Brand Mark */}
-        <EkatraLogo size={60} textClassName="text-4xl sm:text-5xl font-bold tracking-[0.04em]" />
+        <EkatraLogo size={48} textClassName="text-3xl sm:text-5xl font-bold tracking-[0.04em]" />
 
         {/* Single-line Headline */}
-        <h1 className="mt-10 text-2xl font-semibold tracking-[-0.025em] text-[#0A0A0A] sm:text-4xl md:whitespace-nowrap md:text-[44px]">
+        <h1 className="mt-8 text-[22px] font-semibold tracking-[-0.025em] text-[#0A0A0A] sm:mt-10 sm:text-4xl md:whitespace-nowrap md:text-[44px]">
           Everything. Together. <span className="text-[#1D4ED8]">Simplified.</span>
         </h1>
 
@@ -56,7 +56,7 @@ export function LandingPage() {
         </div>
 
         {/* Clean Boxed Overview — non-clickable, minimal borders */}
-        <div className="mt-14 grid w-full grid-cols-1 gap-4 text-left sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-10 grid w-full grid-cols-1 gap-3.5 text-left sm:mt-14 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
           {CAPABILITIES.map((item) => (
             <div
               key={item.num}

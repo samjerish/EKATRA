@@ -30,9 +30,9 @@ export function Button({
   };
 
   const sizes = {
-    sm: 'h-8 px-3 text-xs',
-    md: 'h-9 px-3.5 text-[13px]',
-    lg: 'h-10.5 px-5 text-sm',
+    sm: 'min-h-[36px] sm:min-h-0 sm:h-8 px-3 text-xs',
+    md: 'min-h-[40px] sm:min-h-0 sm:h-9 px-3.5 text-[13px]',
+    lg: 'min-h-[44px] sm:min-h-0 sm:h-10.5 px-5 text-sm',
   };
 
   return (

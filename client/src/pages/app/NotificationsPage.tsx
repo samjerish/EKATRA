@@ -81,13 +81,13 @@ export function NotificationsPage() {
       title="Notifications"
       subtitle="Renewal alerts, checklist reminders, and custom follow-ups."
       actions={
-        <div className="flex items-center gap-2">
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           {Boolean(data?.unreadCount) && (
-            <Button variant="outline" size="sm" onClick={() => markAllMutation.mutate()}>
+            <Button variant="outline" size="sm" className="flex-1 sm:flex-none" onClick={() => markAllMutation.mutate()}>
               <CheckCheck className="h-3.5 w-3.5" /> Mark all read
             </Button>
           )}
-          <Button variant="primary" size="sm" onClick={() => setModalOpen(true)}>
+          <Button variant="primary" size="sm" className="flex-1 sm:flex-none" onClick={() => setModalOpen(true)}>
             <Plus className="h-4 w-4" /> New Reminder
           </Button>
         </div>
