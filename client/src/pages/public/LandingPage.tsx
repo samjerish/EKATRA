@@ -126,12 +126,8 @@ export function LandingPage() {
         <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
           {/* Left Column */}
           <div className="lg:col-span-6">
-            <h1 className="text-4xl font-extrabold tracking-[-0.035em] text-[#0A0A0A] sm:text-5xl lg:text-[54px] lg:leading-[1.06]">
-              Everything.
-              <br />
-              Together.
-              <br />
-              <span className="text-[#2563EB]">Simplified.</span>
+            <h1 className="text-3xl font-extrabold tracking-[-0.03em] text-[#0A0A0A] sm:text-4xl lg:whitespace-nowrap lg:text-[42px] xl:text-[46px]">
+              Everything. Together. <span className="text-[#2563EB]">Simplified.</span>
             </h1>
 
             <p className="mt-4 max-w-lg text-[15px] leading-[1.6] text-[#4B5563]">

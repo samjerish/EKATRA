@@ -158,15 +158,20 @@ export function MyDrivePage() {
         fd.append('category', uploadCategory);
         if (currentFolderId) fd.append('folderId', currentFolderId);
         if (uploadDescription.trim()) fd.append('description', uploadDescription.trim());
-        if (uploadExpiry) fd.append('expiryDate', uploadExpiry);
+        fd.append('expiryDate', uploadExpiry);
 
-        await api.post('/vault/upload', fd, {
+        const res = await api.post('/vault/upload', fd, {
           headers: { 'Content-Type': 'multipart/form-data' },
           onUploadProgress: (e) => {
             if (e.total) setUploadProgress(Math.round((e.loaded / e.total) * 100));
           },
         });
-        return { uploaded: 1, rejected: 0 };
+        return {
+          uploaded: 1,
+          rejected: 0,
+          rejectedList: [] as Array<{ filename: string; reason: string }>,
+          expiryAlert: res.data.expiryAlert as { withinTwoMonths?: boolean; expired?: boolean; daysRemaining?: number } | undefined,
+        };
       }
 
       const fd = new FormData();
@@ -174,6 +179,7 @@ export function MyDrivePage() {
       fd.append('category', uploadCategory);
       if (currentFolderId) fd.append('folderId', currentFolderId);
       if (uploadDescription.trim()) fd.append('description', uploadDescription.trim());
+      fd.append('expiryDate', uploadExpiry);
 
       const res = await api.post('/vault/upload-multiple', fd, {
         headers: { 'Content-Type': 'multipart/form-data' },
@@ -185,6 +191,7 @@ export function MyDrivePage() {
         uploaded: res.data.data.length,
         rejected: res.data.rejected?.length || 0,
         rejectedList: (res.data.rejected || []) as Array<{ filename: string; reason: string }>,
+        expiryAlert: res.data.expiryAlert as { withinTwoMonths?: boolean; expired?: boolean; daysRemaining?: number } | undefined,
       };
     },
     onSuccess: (summary) => {
@@ -213,6 +220,15 @@ export function MyDrivePage() {
             : 'Passed format, signature, integrity & safety checks.',
         variant: summary.rejected > 0 ? 'info' : 'success',
       });
+      if (summary.expiryAlert?.withinTwoMonths) {
+        toast({
+          title: summary.expiryAlert.expired ? 'Document Expired — Reminder Added' : 'Expiring Within 2 Months — Reminder Added',
+          description: summary.expiryAlert.expired
+            ? 'Added to Notifications immediately. Please renew and upload a fresh copy.'
+            : `Expires in ${Math.max(summary.expiryAlert.daysRemaining || 0, 0)} day(s). Added to Notifications automatically.`,
+          variant: 'info',
+        });
+      }
     },
     onError: (err: unknown) => {
       setUploadProgress(null);
@@ -262,20 +278,29 @@ export function MyDrivePage() {
 
   const editFileMutation = useMutation({
     mutationFn: async () => {
-      if (!editTarget) return;
-      await api.patch(`/vault/${editTarget._id}`, {
+      if (!editTarget) return null;
+      const res = await api.patch(`/vault/${editTarget._id}`, {
         title: editTitle.trim(),
         category: editCategory,
         description: editDescription.trim(),
-        expiryDate: editExpiry || null,
+        expiryDate: editExpiry,
         folderId: editFolderId || null,
       });
+      return res.data.expiryAlert as { withinTwoMonths?: boolean; expired?: boolean; daysRemaining?: number } | undefined;
     },
-    onSuccess: () => {
+    onSuccess: (expiryAlert) => {
       qc.invalidateQueries({ queryKey: ['vault'] });
       qc.invalidateQueries({ queryKey: ['dashboard-summary'] });
+      qc.invalidateQueries({ queryKey: ['notifications'] });
       setEditTarget(null);
       toast({ title: 'File details updated' });
+      if (expiryAlert?.withinTwoMonths) {
+        toast({
+          title: expiryAlert.expired ? 'Document Expired — Reminder Added' : 'Expiring Within 2 Months — Reminder Added',
+          description: 'Added to your Notifications automatically.',
+          variant: 'info',
+        });
+      }
     },
     onError: (err) => {
       toast({ title: 'Update failed', description: getApiErrorMessage(err), variant: 'error' });
@@ -656,14 +681,19 @@ export function MyDrivePage() {
               </select>
             </div>
             <div>
-              <label className={labelClassName}>Expiry Date (single file, optional)</label>
+              <label className={labelClassName}>
+                Expiry Date <span className="text-[#DC2626]">*</span>
+              </label>
               <input
                 type="date"
+                required
                 value={uploadExpiry}
                 onChange={(e) => setUploadExpiry(e.target.value)}
-                disabled={selectedFiles.length > 1}
-                className={`${inputClassName} disabled:opacity-50`}
+                className={inputClassName}
               />
+              <p className="mt-1 text-[10.5px] text-[#6B7280]">
+                Auto-adds reminder &amp; alert if within 2 months of expiry.
+              </p>
             </div>
           </div>
 
@@ -724,8 +754,8 @@ export function MyDrivePage() {
             </Button>
             <Button
               type="submit"
-              variant="primary"
-              disabled={selectedFiles.length === 0}
+              variant="blue"
+              disabled={selectedFiles.length === 0 || !uploadExpiry}
               loading={uploadMutation.isPending}
             >
               Upload {selectedFiles.length > 1 ? `${selectedFiles.length} Files` : 'File'}
@@ -814,8 +844,16 @@ export function MyDrivePage() {
             </select>
           </div>
           <div>
-            <label className={labelClassName}>Expiry Date (optional)</label>
-            <input type="date" value={editExpiry} onChange={(e) => setEditExpiry(e.target.value)} className={inputClassName} />
+            <label className={labelClassName}>
+              Expiry Date <span className="text-[#DC2626]">*</span>
+            </label>
+            <input
+              type="date"
+              required
+              value={editExpiry}
+              onChange={(e) => setEditExpiry(e.target.value)}
+              className={inputClassName}
+            />
           </div>
           <div>
             <label className={labelClassName}>Description</label>

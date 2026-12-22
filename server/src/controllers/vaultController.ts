@@ -23,6 +23,70 @@ function sanitizeFilename(name: string): string {
   return name.replace(/[^a-zA-Z0-9._-\s]/g, '').trim().slice(0, 120) || 'document';
 }
 
+const TWO_MONTHS_MS = 60 * 24 * 60 * 60 * 1000;
+
+function parseRequiredExpiryDate(raw: string | undefined): Date {
+  if (!raw || !raw.trim()) {
+    throw new AppError('Expiry date is required for every document upload.', 400, 'EXPIRY_DATE_REQUIRED');
+  }
+  const parsed = new Date(raw);
+  if (Number.isNaN(parsed.getTime())) {
+    throw new AppError('Please provide a valid expiry date.', 400, 'INVALID_EXPIRY_DATE');
+  }
+  return parsed;
+}
+
+async function syncExpiryReminder(params: {
+  userId: string;
+  title: string;
+  documentId?: unknown;
+  expiryDate: Date;
+}): Promise<{ withinTwoMonths: boolean; expired: boolean; daysRemaining: number; message: string }> {
+  const now = new Date();
+  const diffMs = params.expiryDate.getTime() - now.getTime();
+  const daysRemaining = Math.ceil(diffMs / 86400000);
+  const expired = diffMs < 0;
+  const withinTwoMonths = diffMs <= TWO_MONTHS_MS;
+  const dateLabel = params.expiryDate.toISOString().slice(0, 10);
+
+  const reminderTitle = expired
+    ? `Expired document: ${params.title}`
+    : withinTwoMonths
+      ? `Expiring soon: ${params.title}`
+      : `Renewal reminder: ${params.title}`;
+
+  const message = expired
+    ? `Your document "${params.title}" expired on ${dateLabel}. Please renew and upload an updated copy.`
+    : withinTwoMonths
+      ? `Your document "${params.title}" expires in ${Math.max(daysRemaining, 0)} day${daysRemaining === 1 ? '' : 's'} (${dateLabel}). Please renew it soon.`
+      : `Your document "${params.title}" is set to expire on ${dateLabel}. Review renewal procedures early.`;
+
+  const scheduledAt = withinTwoMonths
+    ? now
+    : new Date(params.expiryDate.getTime() - TWO_MONTHS_MS);
+
+  await Notification.findOneAndUpdate(
+    {
+      userId: params.userId,
+      notificationType: 'expiry_reminder',
+      title: { $regex: new RegExp(`${params.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') },
+    },
+    {
+      $set: {
+        title: reminderTitle,
+        message,
+        scheduledAt,
+        relatedDocumentId: params.documentId || undefined,
+        channel: 'in_app',
+      },
+      $unset: { readAt: 1 },
+    },
+    { upsert: true, new: true },
+  );
+
+  return { withinTwoMonths, expired, daysRemaining, message };
+}
+
 function serializeVaultDoc(doc: InstanceType<typeof UserDocument>) {
   const isExpired = Boolean(doc.expiryDate && doc.expiryDate < new Date());
   return {
@@ -253,8 +317,8 @@ export async function uploadVaultDocument(
       return;
     }
 
-    const parsedExpiry = expiryDate ? new Date(expiryDate) : undefined;
-    const isAlreadyExpired = Boolean(parsedExpiry && parsedExpiry < new Date());
+    const parsedExpiry = parseRequiredExpiryDate(expiryDate);
+    const isAlreadyExpired = parsedExpiry < new Date();
 
     const doc = await UserDocument.create({
       userId,
@@ -283,19 +347,12 @@ export async function uploadVaultDocument(
       uploadedAt: new Date(),
     });
 
-    if (parsedExpiry && !isAlreadyExpired) {
-      const leadDays = req.user?.reminderDaysBeforeExpiry || 60;
-      const reminderDate = new Date(parsedExpiry.getTime() - leadDays * 86400000);
-      await Notification.create({
-        userId,
-        title: `Renewal reminder: ${cleanTitle}`,
-        message: `Your file "${cleanTitle}" in My Drive is set to expire on ${parsedExpiry.toISOString().slice(0, 10)}. Review renewal procedures early.`,
-        notificationType: 'expiry_reminder',
-        relatedDocumentId: doc.documentId,
-        scheduledAt: reminderDate > new Date() ? reminderDate : new Date(),
-        channel: 'in_app',
-      });
-    }
+    const expiryAlert = await syncExpiryReminder({
+      userId,
+      title: cleanTitle,
+      documentId: doc.documentId,
+      expiryDate: parsedExpiry,
+    });
 
     await logAudit({
       userId,
@@ -306,7 +363,7 @@ export async function uploadVaultDocument(
       metadata: { mimeType: file.mimetype, fileSize: file.size, driver: stored.driver },
     });
 
-    res.status(201).json({ success: true, data: serializeVaultDoc(doc) });
+    res.status(201).json({ success: true, data: serializeVaultDoc(doc), expiryAlert });
   } catch (err) {
     next(err);
   }
@@ -324,7 +381,9 @@ export async function uploadMultipleVaultDocuments(
       throw new AppError('Please attach at least one supported file.', 400, 'FILE_REQUIRED');
     }
 
-    const { category, folderId, description } = req.body as Record<string, string | undefined>;
+    const { category, folderId, description, expiryDate } = req.body as Record<string, string | undefined>;
+    const parsedExpiry = parseRequiredExpiryDate(expiryDate);
+    const isAlreadyExpired = parsedExpiry < new Date();
     let validFolderId: string | null = null;
     if (folderId && isValidObjectId(folderId)) {
       const folder = await DriveFolder.findOne({ _id: folderId, userId });
@@ -371,7 +430,8 @@ export async function uploadMultipleVaultDocuments(
         mimeType: file.mimetype,
         fileExtension: getExtensionLabel(safeFilename, file.mimetype),
         fileSize: file.size,
-        verificationStatus: 'uploaded',
+        expiryDate: parsedExpiry,
+        verificationStatus: isAlreadyExpired ? 'expired' : 'uploaded',
         verificationReport: {
           status: verification.status,
           score: verification.score,
@@ -382,8 +442,21 @@ export async function uploadMultipleVaultDocuments(
         versionNumber: 1,
         uploadedAt: new Date(),
       });
+      await syncExpiryReminder({
+        userId,
+        title: doc.title,
+        documentId: doc.documentId,
+        expiryDate: parsedExpiry,
+      });
       created.push(serializeVaultDoc(doc));
     }
+
+    const diffMs = parsedExpiry.getTime() - Date.now();
+    const expiryAlert = {
+      withinTwoMonths: diffMs <= TWO_MONTHS_MS,
+      expired: diffMs < 0,
+      daysRemaining: Math.ceil(diffMs / 86400000),
+    };
 
     await logAudit({
       userId,
@@ -397,6 +470,7 @@ export async function uploadMultipleVaultDocuments(
       success: true,
       data: created,
       rejected,
+      expiryAlert,
     });
   } catch (err) {
     next(err);
@@ -450,10 +524,23 @@ export async function updateVaultDocument(
       doc.issueDate = data.issueDate ? new Date(data.issueDate) : undefined;
     }
     if (data.expiryDate !== undefined) {
-      doc.expiryDate = data.expiryDate ? new Date(data.expiryDate) : undefined;
+      if (!data.expiryDate) {
+        throw new AppError('Expiry date is required and cannot be cleared.', 400, 'EXPIRY_DATE_REQUIRED');
+      }
+      doc.expiryDate = parseRequiredExpiryDate(data.expiryDate);
     }
 
     await doc.save();
+
+    let expiryAlert = null;
+    if (doc.expiryDate) {
+      expiryAlert = await syncExpiryReminder({
+        userId,
+        title: doc.title,
+        documentId: doc.documentId,
+        expiryDate: doc.expiryDate,
+      });
+    }
 
     await logAudit({
       userId,
@@ -463,7 +550,7 @@ export async function updateVaultDocument(
       ipAddress: req.ip,
     });
 
-    res.json({ success: true, data: serializeVaultDoc(doc) });
+    res.json({ success: true, data: serializeVaultDoc(doc), expiryAlert });
   } catch (err) {
     next(err);
   }

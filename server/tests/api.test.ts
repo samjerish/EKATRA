@@ -32,7 +32,7 @@ describe('EKATRA API & Security Workflows', () => {
 
   afterAll(async () => {
     await disconnectDatabase();
-    await fs.rm(path.resolve(env.privateStorageDir), { recursive: true, force: true }).catch(() => {});
+    await fs.rm(path.resolve(env.privateStorageDir), { recursive: true, force: true }).catch(() => { });
   });
 
   it('responds healthy on GET /api/health', async () => {
@@ -183,6 +183,7 @@ describe('EKATRA API & Security Workflows', () => {
     expect(uploadRes.body.data.verificationStatus).toBe('uploaded'); // never claims government-verified
     expect(uploadRes.body.data.verificationReport.status).toBe('passed_integrity_check');
     expect(uploadRes.body.data.verificationReport.score).toBe(100);
+    expect(uploadRes.body.expiryAlert.withinTwoMonths).toBe(true);
     uploadedVaultId = uploadRes.body.data._id;
 
     // Owner gets short-lived signed download URL
@@ -255,11 +256,22 @@ describe('EKATRA API & Security Workflows', () => {
     expect(renameRes.body.data.title).toBe('Passport Address Proof Scan');
     expect(renameRes.body.data.folderId).toBe(subFolder.body.data._id);
 
-    // 3. Multi-file upload (valid TXT + CSV)
+    // Reject upload missing required expiryDate
+    const missingExpiry = await request(app)
+      .post('/api/vault/upload')
+      .set('Authorization', `Bearer ${citizenToken}`)
+      .field('title', 'No Expiry File')
+      .field('category', 'Identity Documents')
+      .attach('file', VALID_PNG, { filename: 'noexp.png', contentType: 'image/png' });
+    expect(missingExpiry.status).toBe(400);
+    expect(missingExpiry.body.error.code).toBe('EXPIRY_DATE_REQUIRED');
+
+    // 3. Multi-file upload (valid TXT + CSV) with expiry within 2 months
     const batchRes = await request(app)
       .post('/api/vault/upload-multiple')
       .set('Authorization', `Bearer ${citizenToken}`)
       .field('category', 'Personal Records')
+      .field('expiryDate', new Date(Date.now() + 25 * 86400000).toISOString())
       .attach('files', Buffer.from('Sample citizen note text', 'utf8'), {
         filename: 'notes.txt',
         contentType: 'text/plain',
@@ -270,6 +282,7 @@ describe('EKATRA API & Security Workflows', () => {
       });
     expect(batchRes.status).toBe(201);
     expect(batchRes.body.data.length).toBe(2);
+    expect(batchRes.body.expiryAlert.withinTwoMonths).toBe(true);
 
     // 4. Storage stats included in Drive listing
     const driveList = await request(app)
