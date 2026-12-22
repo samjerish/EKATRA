@@ -3,7 +3,6 @@ import { NavLink, Link, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
   FileText,
-  BookOpen,
   CheckSquare,
   HardDrive,
   Bell,
@@ -20,7 +19,6 @@ import { useToast } from '../../context/ToastContext';
 const MAIN_NAV = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/documents', label: 'Government Documents', icon: FileText },
-  { to: '/guides', label: 'Application Guides', icon: BookOpen },
   { to: '/checklist', label: 'My Checklist', icon: CheckSquare },
   { to: '/drive', label: 'My Drive', icon: HardDrive },
   { to: '/notifications', label: 'Notifications', icon: Bell },

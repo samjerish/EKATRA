@@ -20,9 +20,6 @@ export function PublicNavbar() {
           <Link to="/documents" className="text-[13.5px] font-medium text-[#111827] hover:text-[#2563EB]">
             Government Documents
           </Link>
-          <Link to="/guides" className="text-[13.5px] font-medium text-[#111827] hover:text-[#2563EB]">
-            Application Guides
-          </Link>
         </nav>
 
         <div className="hidden items-center gap-2.5 md:flex">
@@ -57,9 +54,6 @@ export function PublicNavbar() {
           <div className="flex flex-col gap-3">
             <Link to="/documents" onClick={() => setMobileOpen(false)} className="text-sm font-medium text-[#111827]">
               Government Documents
-            </Link>
-            <Link to="/guides" onClick={() => setMobileOpen(false)} className="text-sm font-medium text-[#111827]">
-              Application Guides
             </Link>
             <div className="flex items-center gap-2 border-t border-[#E5E7EB] pt-3">
               {isAuthenticated ? (

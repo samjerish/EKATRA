@@ -3,7 +3,6 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Info } from 'lucide-react';
 import { EkatraLogo } from '../../components/brand/EkatraLogo';
 import { Button } from '../../components/ui/Button';
 import { inputClassName, labelClassName } from '../../components/ui/Modal';
@@ -77,7 +76,7 @@ export function LoginPage() {
                 id="emailHandle"
                 type="text"
                 autoComplete="username"
-                placeholder="arjun"
+                placeholder="yourname"
                 className="w-full rounded-l-md border-0 bg-transparent px-3 py-2 text-[13px] text-[#0A0A0A] placeholder:text-neutral-400 focus:outline-none"
                 {...register('emailHandle')}
               />
@@ -116,23 +115,6 @@ export function LoginPage() {
             Sign In
           </Button>
         </form>
-
-        <div className="mt-5 rounded border border-[#E5E7EB] bg-[#F9FAFB] p-3 text-[11px] text-[#4B5563]">
-          <div className="flex items-start gap-2">
-            <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#2563EB]" />
-            <div>
-              <p className="font-semibold text-[#0A0A0A]">Demo @ekatra.com accounts</p>
-              <p className="mt-1">
-                Citizen: <code className="font-mono text-[#0A0A0A]">arjun@ekatra.com</code> /{' '}
-                <code className="font-mono text-[#0A0A0A]">ChangeMe@Demo123</code>
-              </p>
-              <p className="mt-0.5">
-                Admin: <code className="font-mono text-[#0A0A0A]">admin@ekatra.com</code> /{' '}
-                <code className="font-mono text-[#0A0A0A]">ChangeMe@Admin123</code>
-              </p>
-            </div>
-          </div>
-        </div>
 
         <p className="mt-5 text-center text-xs text-[#4B5563]">
           New to EKATRA?{' '}
