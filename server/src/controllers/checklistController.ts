@@ -28,24 +28,52 @@ export async function listChecklist(
       .sort({ createdAt: -1 })
       .lean();
 
-    const allUserItems = await UserChecklist.find({ userId }).select('status').lean();
-    const applicable = allUserItems.filter((i) => i.status !== 'not_applicable');
-    const completed = applicable.filter((i) => i.status === 'completed').length;
-    const pending = applicable.filter(
-      (i) => i.status === 'pending' || i.status === 'in_progress',
-    ).length;
+    const [allUserItems, publishedDocs] = await Promise.all([
+      UserChecklist.find({ userId }).select('documentId isCustom status').lean(),
+      GovernmentDocument.find({ publishedStatus: 'published' }).select('_id').lean(),
+    ]);
+
+    const statusByDocId = new Map<string, string>();
+    const customItems = [];
+    for (const row of allUserItems) {
+      if (row.isCustom) {
+        customItems.push(row);
+      } else if (row.documentId) {
+        statusByDocId.set(row.documentId.toString(), row.status);
+      }
+    }
+
+    let applicable = 0;
+    let completed = 0;
+    let notApplicable = 0;
+
+    for (const doc of publishedDocs) {
+      const st = statusByDocId.get(doc._id.toString()) || 'pending';
+      if (st === 'not_applicable') notApplicable += 1;
+      else {
+        applicable += 1;
+        if (st === 'completed') completed += 1;
+      }
+    }
+    for (const custom of customItems) {
+      if (custom.status === 'not_applicable') notApplicable += 1;
+      else {
+        applicable += 1;
+        if (custom.status === 'completed') completed += 1;
+      }
+    }
+    const pending = Math.max(0, applicable - completed);
 
     res.json({
       success: true,
       data: items,
       summary: {
-        total: allUserItems.length,
-        applicable: applicable.length,
+        total: applicable + notApplicable,
+        applicable,
         completed,
         pending,
-        notApplicable: allUserItems.length - applicable.length,
-        completionPercentage:
-          applicable.length > 0 ? Math.round((completed / applicable.length) * 100) : 0,
+        notApplicable,
+        completionPercentage: applicable > 0 ? Math.round((completed / applicable) * 100) : 0,
       },
     });
   } catch (err) {

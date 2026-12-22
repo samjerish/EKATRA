@@ -63,30 +63,24 @@ export function DashboardPage() {
 
             <Card className="p-4">
               <div className="flex items-center justify-between text-xs font-medium text-slate-600">
-                <span>Completed checklist items</span>
+                <span>Completed</span>
                 <CheckSquare className="h-4 w-4 text-[#047857]" />
               </div>
               <p className="mt-2 text-2xl font-bold tabular-nums text-[#0B2545]">
-                {data.stats.completed}
-                <span className="ml-1.5 text-sm font-normal text-slate-500">
-                  / {data.stats.totalRequired}
-                </span>
+                {data.stats.completed}/{data.stats.totalRequired}
               </p>
               <p className="mt-1 text-[11px] text-slate-500">
-                {data.stats.completionPercentage}% of required items completed
+                {data.stats.completionPercentage}% of checklist completed
               </p>
             </Card>
 
             <Card className="p-4">
               <div className="flex items-center justify-between text-xs font-medium text-slate-600">
-                <span>Pending documents</span>
+                <span>Pending</span>
                 <Clock className="h-4 w-4 text-[#B45309]" />
               </div>
               <p className="mt-2 text-2xl font-bold tabular-nums text-[#0B2545]">
-                {data.stats.pending}
-                <span className="ml-1.5 text-sm font-normal text-slate-500">
-                  / {data.stats.totalRequired}
-                </span>
+                {data.stats.pending}/{data.stats.totalRequired}
               </p>
               <p className="mt-1 text-[11px] text-slate-500">
                 {data.stats.totalRequired > 0
