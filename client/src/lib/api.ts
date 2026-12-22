@@ -1,0 +1,85 @@
+import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
+
+export const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
+
+// Keep short-lived access token strictly in memory (never in localStorage!)
+let accessTokenMemory: string | null = null;
+
+export function setAccessToken(token: string | null): void {
+  accessTokenMemory = token;
+}
+
+export function getAccessToken(): string | null {
+  return accessTokenMemory;
+}
+
+export const api = axios.create({
+  baseURL: API_BASE_URL,
+  withCredentials: true,
+  headers: {
+    'Content-Type': 'application/json',
+  },
+});
+
+api.interceptors.request.use((config: InternalAxiosRequestConfig) => {
+  if (accessTokenMemory) {
+    config.headers.Authorization = `Bearer ${accessTokenMemory}`;
+  }
+  return config;
+});
+
+let refreshPromise: Promise<string | null> | null = null;
+
+async function refreshAccessToken(): Promise<string | null> {
+  try {
+    const res = await axios.post(
+      `${API_BASE_URL}/auth/refresh`,
+      {},
+      { withCredentials: true },
+    );
+    const token = res.data?.data?.accessToken as string | undefined;
+    if (token) {
+      setAccessToken(token);
+      return token;
+    }
+    return null;
+  } catch {
+    setAccessToken(null);
+    return null;
+  }
+}
+
+api.interceptors.response.use(
+  (response) => response,
+  async (error: AxiosError) => {
+    const original = error.config as (InternalAxiosRequestConfig & { _retry?: boolean }) | undefined;
+    const isAuthRoute =
+      original?.url?.includes('/auth/login') ||
+      original?.url?.includes('/auth/register') ||
+      original?.url?.includes('/auth/refresh');
+
+    if (error.response?.status === 401 && original && !original._retry && !isAuthRoute) {
+      original._retry = true;
+      if (!refreshPromise) {
+        refreshPromise = refreshAccessToken().finally(() => {
+          refreshPromise = null;
+        });
+      }
+      const newToken = await refreshPromise;
+      if (newToken) {
+        original.headers.Authorization = `Bearer ${newToken}`;
+        return api(original);
+      }
+    }
+    return Promise.reject(error);
+  },
+);
+
+export function getApiErrorMessage(err: unknown, fallback = 'Something went wrong. Please try again.'): string {
+  if (axios.isAxiosError(err)) {
+    const payload = err.response?.data as { error?: { message?: string }; message?: string } | undefined;
+    return payload?.error?.message || payload?.message || err.message || fallback;
+  }
+  if (err instanceof Error) return err.message;
+  return fallback;
+}
