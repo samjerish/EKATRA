@@ -203,12 +203,22 @@ export function ChecklistPage() {
 
             <div className="flex gap-6 md:col-span-2 md:justify-end">
               <div>
-                <p className="text-[11px] font-medium text-neutral-500 uppercase">Total Listed</p>
-                <p className="text-lg font-bold tabular-nums text-[#0A0A0A]">{allRows.length}</p>
+                <p className="text-[11px] font-medium text-neutral-500 uppercase">Total Checklist</p>
+                <p className="text-lg font-bold tabular-nums text-[#0A0A0A]">{applicableRows.length}</p>
               </div>
               <div>
                 <p className="text-[11px] font-medium text-neutral-500 uppercase">Completed</p>
-                <p className="text-lg font-bold tabular-nums text-[#059669]">{completedCount}</p>
+                <p className="text-lg font-bold tabular-nums text-[#059669]">
+                  {completedCount}
+                  <span className="ml-1 text-xs font-normal text-neutral-500">/{applicableRows.length}</span>
+                </p>
+              </div>
+              <div>
+                <p className="text-[11px] font-medium text-neutral-500 uppercase">Pending</p>
+                <p className="text-lg font-bold tabular-nums text-[#B45309]">
+                  {pendingCount}
+                  <span className="ml-1 text-xs font-normal text-neutral-500">/{applicableRows.length}</span>
+                </p>
               </div>
               <div>
                 <p className="text-[11px] font-medium text-neutral-500 uppercase">N/A</p>

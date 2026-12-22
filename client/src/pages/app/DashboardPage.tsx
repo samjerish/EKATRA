@@ -84,10 +84,18 @@ export function DashboardPage() {
               </div>
               <p className="mt-2 text-2xl font-bold tabular-nums text-[#0B2545]">
                 {data.stats.pending}
+                <span className="ml-1.5 text-sm font-normal text-slate-500">
+                  / {data.stats.totalRequired}
+                </span>
               </p>
-              <Link to="/checklist" className="mt-1 inline-block text-[11px] font-medium text-[#1D4ED8] hover:underline">
-                Review checklist →
-              </Link>
+              <p className="mt-1 text-[11px] text-slate-500">
+                {data.stats.totalRequired > 0
+                  ? Math.round((data.stats.pending / data.stats.totalRequired) * 100)
+                  : 0}% remaining ·{' '}
+                <Link to="/checklist" className="font-medium text-[#1D4ED8] hover:underline">
+                  Review checklist →
+                </Link>
+              </p>
             </Card>
 
             <Card className="p-4">
