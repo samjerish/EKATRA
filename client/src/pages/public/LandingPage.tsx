@@ -74,14 +74,6 @@ export function LandingPage() {
             </div>
           ))}
         </div>
-
-        {/* Small Quiet Meaning Box */}
-        <div className="mt-12 rounded-md border border-[#E5E7EB] bg-[#FAFAFA] px-5 py-2.5">
-          <p className="text-[12.5px] text-[#3F3F46]">
-            <span className="font-semibold text-[#0A0A0A]">Ekatra</span> (एकत्र) — Sanskrit for{' '}
-            <em>gathered in one place</em>.
-          </p>
-        </div>
       </main>
     </div>
   );
