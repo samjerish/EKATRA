@@ -116,21 +116,11 @@ export function LandingPage() {
               copies organized in My Drive.
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center gap-3">
+            <div className="mt-8">
               <Link to="/register">
-                <Button variant="blue" size="lg">
+                <Button variant="blue" size="lg" className="h-13 px-9 text-base font-semibold">
                   Get Started
-                  <ArrowRight className="h-4 w-4" />
-                </Button>
-              </Link>
-              <Link to="/documents">
-                <Button variant="outline" size="lg">
-                  Explore Documents
-                </Button>
-              </Link>
-              <Link to="/login">
-                <Button variant="ghost" size="lg">
-                  Sign In
+                  <ArrowRight className="h-5 w-5" />
                 </Button>
               </Link>
             </div>
