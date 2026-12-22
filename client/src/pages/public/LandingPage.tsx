@@ -17,7 +17,7 @@ import { Button } from '../../components/ui/Button';
 const SHOWCASE_SLIDES = [
   {
     id: 'age',
-    label: 'Age-Wise Catalog',
+    label: 'Age-Wise',
     title: 'Documents for Every Age',
     icon: FileText,
     metric: '18 guides',
@@ -105,60 +105,60 @@ export function LandingPage() {
   const current = SHOWCASE_SLIDES[activeSlide];
 
   return (
-    <div className="relative flex min-h-screen flex-col justify-between overflow-x-hidden bg-white text-[#0A0A0A] lg:h-screen lg:overflow-hidden">
+    <div className="relative flex min-h-screen flex-col justify-between bg-white text-[#0A0A0A]">
       {/* Subtle architectural dot background */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-[0.3]"
+        className="pointer-events-none absolute inset-0 opacity-[0.28]"
         style={{
           backgroundImage: 'radial-gradient(#CBD5E1 1px, transparent 1px)',
           backgroundSize: '28px 28px',
         }}
       />
 
-      {/* Big clean EKATRA logo (no top menu) */}
-      <header className="relative z-10 mx-auto w-full max-w-7xl px-5 pt-6 sm:px-8 lg:px-10">
-        <EkatraLogo size={50} textClassName="text-4xl tracking-[0.03em]" />
+      {/* Centered Big EKATRA Logo & Name */}
+      <header className="relative z-10 flex w-full justify-center px-5 pt-7 pb-2">
+        <EkatraLogo size={54} textClassName="text-4xl sm:text-5xl tracking-[0.04em]" />
       </header>
 
-      {/* Main Content Fitted Cleanly Inside Viewport */}
-      <main className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-5 py-6 sm:px-8 lg:px-10">
-        <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
+      {/* Main Content — neatly fitted, balanced & 100% visible */}
+      <main className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-5 py-5 sm:px-8">
+        <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-10">
           {/* Left Column */}
-          <div className="lg:col-span-6">
-            <h1 className="text-3xl font-extrabold tracking-[-0.03em] text-[#0A0A0A] sm:text-4xl lg:whitespace-nowrap lg:text-[42px] xl:text-[46px]">
+          <div className="text-center lg:col-span-6 lg:text-left">
+            <h1 className="text-3xl font-extrabold tracking-[-0.03em] text-[#0A0A0A] sm:text-4xl lg:text-[38px] lg:whitespace-nowrap">
               Everything. Together. <span className="text-[#2563EB]">Simplified.</span>
             </h1>
 
-            <p className="mt-4 max-w-lg text-[15px] leading-[1.6] text-[#4B5563]">
+            <p className="mx-auto mt-4 max-w-lg text-[15px] leading-relaxed text-[#4B5563] lg:mx-0">
               Discover essential Indian government documents organized by age, check what is
               required before applying, follow official step-by-step guides, and keep personal
               copies organized in My Drive.
             </p>
 
-            <div className="mt-7">
+            <div className="mt-6 flex justify-center lg:justify-start">
               <Link to="/register">
                 <Button
                   variant="blue"
                   size="lg"
-                  className="h-13 rounded-lg px-9 text-base font-semibold shadow-[0_8px_24px_-6px_rgba(37,99,235,0.45)] transition-transform hover:-translate-y-0.5"
+                  className="h-12 rounded-lg px-9 text-[15px] font-semibold shadow-[0_8px_22px_-6px_rgba(37,99,235,0.45)] transition-transform hover:-translate-y-0.5"
                 >
                   Get Started
-                  <ArrowRight className="h-5 w-5" />
+                  <ArrowRight className="h-4.5 w-4.5" />
                 </Button>
               </Link>
             </div>
           </div>
 
-          {/* Right Column: Clean Interactive App Showcase (no comparison view) */}
+          {/* Right Column: Compact Clean Showcase */}
           <div className="lg:col-span-6">
-            <div className="rounded-xl border border-[#E5E7EB] bg-white p-2 shadow-[0_20px_50px_-20px_rgba(10,10,10,0.13)]">
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-t-lg border-b border-[#E5E7EB] bg-[#F9FAFB] px-4 py-2.5">
+            <div className="rounded-xl border border-[#E5E7EB] bg-white p-1.5 shadow-[0_18px_44px_-18px_rgba(10,10,10,0.12)]">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-t-lg border-b border-[#E5E7EB] bg-[#F9FAFB] px-3.5 py-2">
                 <div className="flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#E5E7EB]" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#E5E7EB]" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#E5E7EB]" />
-                  <span className="ml-2 text-[11px] font-medium text-[#6B7280]">ekatra.app</span>
+                  <span className="h-2 w-2 rounded-full bg-[#D1D5DB]" />
+                  <span className="h-2 w-2 rounded-full bg-[#D1D5DB]" />
+                  <span className="h-2 w-2 rounded-full bg-[#D1D5DB]" />
+                  <span className="ml-1.5 text-[11px] font-medium text-[#6B7280]">ekatra.app</span>
                 </div>
                 <div className="flex items-center gap-1">
                   {SHOWCASE_SLIDES.map((s, idx) => (
@@ -166,7 +166,7 @@ export function LandingPage() {
                       key={s.id}
                       type="button"
                       onClick={() => setActiveSlide(idx)}
-                      className={`cursor-pointer rounded px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                      className={`cursor-pointer rounded px-2 py-0.5 text-[11px] font-medium transition-colors ${
                         idx === activeSlide
                           ? 'bg-[#2563EB] text-white'
                           : 'text-[#4B5563] hover:bg-[#E5E7EB] hover:text-[#0A0A0A]'
@@ -178,26 +178,26 @@ export function LandingPage() {
                 </div>
               </div>
 
-              <div key={current.id} className="animate-[fadeSlide_0.35s_ease-out] p-5">
-                <div className="flex items-center justify-between border-b border-[#F3F4F6] pb-3">
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#EFF6FF] text-[#2563EB]">
-                      <current.icon className="h-4.5 w-4.5" />
+              <div key={current.id} className="animate-[fadeSlide_0.35s_ease-out] px-4 py-3.5">
+                <div className="flex items-center justify-between border-b border-[#F3F4F6] pb-2.5">
+                  <div className="flex items-center gap-2.5">
+                    <div className="flex h-8 w-8 items-center justify-center rounded-md bg-[#EFF6FF] text-[#2563EB]">
+                      <current.icon className="h-4 w-4" />
                     </div>
                     <div>
-                      <p className="text-[10.5px] font-semibold tracking-wider text-[#2563EB] uppercase">
+                      <p className="text-[10px] font-semibold tracking-wider text-[#2563EB] uppercase">
                         {current.label}
                       </p>
-                      <h2 className="text-sm font-bold text-[#0A0A0A]">{current.title}</h2>
+                      <h2 className="text-xs font-bold text-[#0A0A0A]">{current.title}</h2>
                     </div>
                   </div>
-                  <span className="inline-flex items-center gap-1 rounded-full border border-[#BFDBFE] bg-[#EFF6FF] px-2.5 py-0.5 text-[11px] font-semibold text-[#1D4ED8]">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-[#BFDBFE] bg-[#EFF6FF] px-2 py-0.5 text-[10.5px] font-semibold text-[#1D4ED8]">
                     {current.id === 'drive' && <ShieldCheck className="h-3 w-3" />}
                     {current.metric}
                   </span>
                 </div>
 
-                <ul className="mt-2 divide-y divide-[#F3F4F6]">
+                <ul className="mt-1.5 divide-y divide-[#F3F4F6]">
                   {current.rows.map((row) => {
                     const RowIcon =
                       current.id === 'drive'
@@ -206,22 +206,22 @@ export function LandingPage() {
                           ? CheckCircle2
                           : Circle;
                     return (
-                      <li key={row.title} className="flex items-center justify-between gap-3 py-2.5">
-                        <div className="flex min-w-0 items-center gap-2.5">
+                      <li key={row.title} className="flex items-center justify-between gap-2.5 py-2">
+                        <div className="flex min-w-0 items-center gap-2">
                           <RowIcon
-                            className={`h-4 w-4 shrink-0 ${
+                            className={`h-3.5 w-3.5 shrink-0 ${
                               row.tone === 'ok' ? 'text-[#059669]' : 'text-[#2563EB]'
                             }`}
                           />
                           <div className="min-w-0">
-                            <p className="truncate text-[12.5px] font-semibold text-[#0A0A0A]">
+                            <p className="truncate text-xs font-semibold text-[#0A0A0A]">
                               {row.title}
                             </p>
-                            <p className="truncate text-[11px] text-[#6B7280]">{row.sub}</p>
+                            <p className="truncate text-[10.5px] text-[#6B7280]">{row.sub}</p>
                           </div>
                         </div>
                         <span
-                          className={`shrink-0 rounded border px-2 py-0.5 text-[10.5px] font-semibold ${tagClass(row.tone)}`}
+                          className={`shrink-0 rounded border px-2 py-0.5 text-[10px] font-semibold ${tagClass(row.tone)}`}
                         >
                           {row.tag}
                         </span>
@@ -230,7 +230,7 @@ export function LandingPage() {
                   })}
                 </ul>
 
-                <div className="mt-4 grid grid-cols-3 gap-2">
+                <div className="mt-3 grid grid-cols-3 gap-1.5">
                   {SHOWCASE_SLIDES.map((s, idx) => (
                     <button
                       key={s.id}
@@ -248,20 +248,32 @@ export function LandingPage() {
           </div>
         </div>
 
-        {/* 4 Static Informational Feature Cards (non-clickable — do not redirect) */}
-        <div className="mt-9 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+        {/* 4 Static Informational Feature Cards */}
+        <div className="mt-7 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {FEATURES.map((item) => (
             <div
               key={item.title}
-              className="rounded-lg border border-[#E5E7EB] bg-white p-4"
+              className="rounded-lg border border-[#E5E7EB] bg-white px-4 py-3.5"
             >
-              <div className="flex h-8 w-8 items-center justify-center rounded-md bg-[#EFF6FF] text-[#2563EB]">
-                <item.icon className="h-4 w-4" />
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#EFF6FF] text-[#2563EB]">
+                  <item.icon className="h-4 w-4" />
+                </div>
+                <h2 className="text-[13px] font-bold text-[#0A0A0A]">{item.title}</h2>
               </div>
-              <h2 className="mt-3 text-sm font-bold text-[#0A0A0A]">{item.title}</h2>
-              <p className="mt-0.5 text-xs leading-relaxed text-[#4B5563]">{item.desc}</p>
+              <p className="mt-1.5 text-xs leading-snug text-[#4B5563]">{item.desc}</p>
             </div>
           ))}
+        </div>
+
+        {/* Small Neat Meaning Box */}
+        <div className="mx-auto mt-5 w-full max-w-2xl rounded-lg border border-[#BFDBFE] bg-[#EFF6FF] px-5 py-2.5 text-center">
+          <p className="text-xs text-[#111827]">
+            <strong className="font-bold text-[#0A0A0A]">EKATRA</strong>{' '}
+            <span className="text-[#1D4ED8] font-medium">(एकत्र)</span> means{' '}
+            <strong>&ldquo;together, united, or gathered in one place&rdquo;</strong> — bringing
+            essential documents, official guides, and personal copies into one simple portal.
+          </p>
         </div>
       </main>
     </div>
