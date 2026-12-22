@@ -94,10 +94,10 @@ export function LandingPage() {
 
   return (
     <div className="flex min-h-screen flex-col justify-between bg-white text-[#0A0A0A]">
-      {/* Minimal corner brand mark only — no top menu */}
-      <div className="mx-auto w-full max-w-7xl px-4 pt-7 sm:px-6 lg:px-8">
+      {/* Big clean corner brand mark — no top menu */}
+      <div className="mx-auto w-full max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
         <Link to="/" className="inline-flex focus:outline-none">
-          <EkatraLogo size={30} />
+          <EkatraLogo size={54} textClassName="text-4xl tracking-[0.03em]" />
         </Link>
       </div>
 

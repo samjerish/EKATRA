@@ -3,14 +3,16 @@ export function EkatraLogo({
   showText = true,
   subtitle = false,
   className = '',
+  textClassName = '',
 }: {
   size?: number;
   showText?: boolean;
   subtitle?: boolean;
   className?: string;
+  textClassName?: string;
 }) {
   return (
-    <div className={`inline-flex items-center gap-2.5 select-none ${className}`}>
+    <div className={`inline-flex items-center gap-3 select-none ${className}`}>
       <svg
         width={size}
         height={size}
@@ -29,11 +31,13 @@ export function EkatraLogo({
       </svg>
       {showText && (
         <div className="flex flex-col leading-none">
-          <span className="text-[17px] font-bold tracking-[0.02em] text-[#0A0A0A]">
+          <span
+            className={`font-bold tracking-[0.02em] text-[#0A0A0A] ${textClassName || 'text-[17px]'}`}
+          >
             EKATRA
           </span>
           {subtitle && (
-            <span className="mt-0.5 text-[10px] font-medium text-neutral-500">
+            <span className="mt-1 text-[11px] font-medium text-neutral-500">
               Everything. Together. Simplified.
             </span>
           )}
