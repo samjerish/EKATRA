@@ -4,7 +4,8 @@ import { AuthRequest } from '../middleware/auth.js';
 import { UserDocument } from '../models/UserDocument.js';
 import { DriveFolder } from '../models/DriveFolder.js';
 import { Notification } from '../models/Notification.js';
-import { verifyFileMagicBytes, getExtensionLabel } from '../middleware/upload.js';
+import { getExtensionLabel } from '../middleware/upload.js';
+import { verifyUploadedDocument } from '../services/documentVerifier.js';
 import {
   storePrivateFile,
   deletePrivateFile,
@@ -39,6 +40,7 @@ function serializeVaultDoc(doc: InstanceType<typeof UserDocument>) {
     issueDate: doc.issueDate,
     expiryDate: doc.expiryDate,
     verificationStatus: isExpired ? 'expired' : doc.verificationStatus,
+    verificationReport: doc.verificationReport,
     versionNumber: doc.versionNumber,
     previousVersions: doc.previousVersions.map((v) => ({
       versionNumber: v.versionNumber,
@@ -139,11 +141,30 @@ export async function uploadVaultDocument(
       throw new AppError('Please attach a supported document file.', 400, 'FILE_REQUIRED');
     }
 
-    if (!verifyFileMagicBytes(file.buffer, file.mimetype)) {
+    const verification = verifyUploadedDocument({
+      buffer: file.buffer,
+      originalFilename: file.originalname,
+      mimeType: file.mimetype,
+      size: file.size,
+    });
+
+    if (!verification.approved) {
+      await logAudit({
+        userId,
+        action: 'DRIVE_UPLOAD_REJECTED',
+        resourceType: 'UserDocument',
+        ipAddress: req.ip,
+        metadata: {
+          filename: file.originalname,
+          mimeType: file.mimetype,
+          reason: verification.failureReason,
+        },
+      });
       throw new AppError(
-        'File content does not match the declared file type.',
+        verification.failureReason || 'Document failed integrity verification and was not approved.',
         400,
         'FILE_SIGNATURE_MISMATCH',
+        verification,
       );
     }
 
@@ -210,6 +231,13 @@ export async function uploadVaultDocument(
       if (expiryDate) existing.expiryDate = new Date(expiryDate);
       if (issueDate) existing.issueDate = new Date(issueDate);
       existing.verificationStatus = 'uploaded';
+      existing.verificationReport = {
+        status: verification.status,
+        score: verification.score,
+        checks: verification.checks,
+        checkedAt: verification.checkedAt,
+        disclaimer: verification.disclaimer,
+      };
       await existing.save();
 
       await logAudit({
@@ -244,6 +272,13 @@ export async function uploadVaultDocument(
       issueDate: issueDate ? new Date(issueDate) : undefined,
       expiryDate: parsedExpiry,
       verificationStatus: isAlreadyExpired ? 'expired' : 'uploaded',
+      verificationReport: {
+        status: verification.status,
+        score: verification.score,
+        checks: verification.checks,
+        checkedAt: verification.checkedAt,
+        disclaimer: verification.disclaimer,
+      },
       versionNumber: 1,
       uploadedAt: new Date(),
     });
@@ -303,10 +338,17 @@ export async function uploadMultipleVaultDocuments(
     const rejected: Array<{ filename: string; reason: string }> = [];
 
     for (const file of files) {
-      if (!verifyFileMagicBytes(file.buffer, file.mimetype)) {
+      const verification = verifyUploadedDocument({
+        buffer: file.buffer,
+        originalFilename: file.originalname,
+        mimeType: file.mimetype,
+        size: file.size,
+      });
+
+      if (!verification.approved) {
         rejected.push({
           filename: file.originalname,
-          reason: 'File content does not match declared file format.',
+          reason: verification.failureReason || 'Document failed integrity verification.',
         });
         continue;
       }
@@ -330,6 +372,13 @@ export async function uploadMultipleVaultDocuments(
         fileExtension: getExtensionLabel(safeFilename, file.mimetype),
         fileSize: file.size,
         verificationStatus: 'uploaded',
+        verificationReport: {
+          status: verification.status,
+          score: verification.score,
+          checks: verification.checks,
+          checkedAt: verification.checkedAt,
+          disclaimer: verification.disclaimer,
+        },
         versionNumber: 1,
         uploadedAt: new Date(),
       });

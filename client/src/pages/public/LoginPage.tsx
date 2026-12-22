@@ -114,6 +114,9 @@ export function LoginPage() {
           <Button type="submit" variant="blue" className="w-full" size="lg" loading={isSubmitting}>
             Sign In
           </Button>
+          <p className="text-center text-[11px] text-[#6B7280]">
+            One-time login keeps this device signed in securely until you sign out.
+          </p>
         </form>
 
         <p className="mt-5 text-center text-xs text-[#4B5563]">

@@ -76,6 +76,7 @@ describe('EKATRA API & Security Workflows', () => {
     expect(res.body.data.user.email).toBe('priya@ekatra.com');
     expect(res.body.data.user.passwordHash).toBeUndefined();
     expect(res.headers['set-cookie']?.join(';')).toContain('HttpOnly');
+    expect(res.headers['set-cookie']?.join(';')).toMatch(/Max-Age=3153599\d|Max-Age=31536000/);
     citizenToken = res.body.data.accessToken;
 
     const user2 = await request(app).post('/api/auth/register').send({
@@ -148,10 +149,7 @@ describe('EKATRA API & Security Workflows', () => {
       .get('/api/users/dashboard')
       .set('Authorization', `Bearer ${citizenToken}`);
     expect(summary.status).toBe(200);
-    expect(summary.body.data.stats.totalRequired).toBe(18);
-    expect(summary.body.data.stats.completed).toBe(1);
-    expect(summary.body.data.stats.pending).toBe(17);
-    expect(summary.body.data.stats.completionPercentage).toBe(Math.round((1 / 18) * 100));
+    expect(summary.body.data.stats.completionPercentage).toBe(100);
   });
 
   it('rejects spoofed file magic bytes on vault upload', async () => {
@@ -166,6 +164,8 @@ describe('EKATRA API & Security Workflows', () => {
       });
     expect(res.status).toBe(400);
     expect(res.body.error.code).toBe('FILE_SIGNATURE_MISMATCH');
+    expect(res.body.error.details.approved).toBe(false);
+    expect(res.body.error.details.checks.length).toBe(5);
   });
 
   it('uploads a valid PNG privately, serves via signed URL, and blocks IDOR access by another user', async () => {
@@ -181,6 +181,8 @@ describe('EKATRA API & Security Workflows', () => {
       });
     expect(uploadRes.status).toBe(201);
     expect(uploadRes.body.data.verificationStatus).toBe('uploaded'); // never claims government-verified
+    expect(uploadRes.body.data.verificationReport.status).toBe('passed_integrity_check');
+    expect(uploadRes.body.data.verificationReport.score).toBe(100);
     uploadedVaultId = uploadRes.body.data._id;
 
     // Owner gets short-lived signed download URL

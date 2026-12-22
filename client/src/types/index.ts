@@ -159,6 +159,14 @@ export interface StorageStats {
   usedPercentage: number;
 }
 
+export interface VerificationReport {
+  status: 'passed_integrity_check' | 'rejected';
+  score: number;
+  checks: Array<{ id: string; label: string; passed: boolean; detail: string }>;
+  checkedAt: string;
+  disclaimer: string;
+}
+
 export interface VaultDocument {
   _id: string;
   documentId?: { _id: string; name: string; slug: string; officialApplicationUrl?: string } | string;
@@ -174,6 +182,7 @@ export interface VaultDocument {
   issueDate?: string;
   expiryDate?: string;
   verificationStatus: VaultStatus;
+  verificationReport?: VerificationReport;
   versionNumber: number;
   previousVersions: Array<{
     versionNumber: number;

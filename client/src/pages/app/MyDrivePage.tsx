@@ -17,6 +17,8 @@ import {
   Pencil,
   Trash2,
   ShieldCheck,
+  CheckCircle2,
+  XCircle,
   X,
 } from 'lucide-react';
 import { AppShell } from '../../components/layout/AppShell';
@@ -70,6 +72,10 @@ export function MyDrivePage() {
   const [uploadDescription, setUploadDescription] = useState('');
   const [uploadExpiry, setUploadExpiry] = useState('');
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
+  const [verificationError, setVerificationError] = useState<{
+    message: string;
+    checks?: Array<{ id: string; label: string; passed: boolean; detail: string }>;
+  } | null>(null);
 
   // Folder modals
   const [folderOpen, setFolderOpen] = useState(false);
@@ -131,6 +137,7 @@ export function MyDrivePage() {
     setUploadOpen(false);
     setSelectedFiles([]);
     setUploadProgress(null);
+    setVerificationError(null);
     setUploadDescription('');
     setUploadExpiry('');
     if (searchParams.get('upload')) {
@@ -174,25 +181,50 @@ export function MyDrivePage() {
           if (e.total) setUploadProgress(Math.round((e.loaded / e.total) * 100));
         },
       });
-      return { uploaded: res.data.data.length, rejected: res.data.rejected?.length || 0 };
+      return {
+        uploaded: res.data.data.length,
+        rejected: res.data.rejected?.length || 0,
+        rejectedList: (res.data.rejected || []) as Array<{ filename: string; reason: string }>,
+      };
     },
     onSuccess: (summary) => {
       qc.invalidateQueries({ queryKey: ['vault'] });
       qc.invalidateQueries({ queryKey: ['dashboard-summary'] });
       qc.invalidateQueries({ queryKey: ['notifications'] });
+      if (summary.uploaded === 0 && summary.rejected > 0) {
+        setUploadProgress(null);
+        setVerificationError({
+          message: `All ${summary.rejected} file(s) were rejected by document verification.`,
+          checks: (summary.rejectedList || []).map((r, i) => ({
+            id: `rej_${i}`,
+            label: r.filename,
+            passed: false,
+            detail: r.reason,
+          })),
+        });
+        return;
+      }
       closeUploadModal();
       toast({
-        title: `${summary.uploaded} file${summary.uploaded === 1 ? '' : 's'} uploaded to My Drive`,
+        title: `${summary.uploaded} file${summary.uploaded === 1 ? '' : 's'} verified & approved`,
         description:
           summary.rejected > 0
-            ? `${summary.rejected} file(s) rejected due to invalid content signature.`
-            : 'Stored privately with signed access control.',
+            ? `${summary.rejected} file(s) failed screening and were rejected.`
+            : 'Passed format, signature, integrity & safety checks.',
         variant: summary.rejected > 0 ? 'info' : 'success',
       });
     },
-    onError: (err) => {
+    onError: (err: unknown) => {
       setUploadProgress(null);
-      toast({ title: 'Upload failed', description: getApiErrorMessage(err), variant: 'error' });
+      const axErr = err as { response?: { data?: { error?: { message?: string; details?: { checks?: Array<{ id: string; label: string; passed: boolean; detail: string }> } } } } };
+      const details = axErr?.response?.data?.error?.details;
+      const msg = getApiErrorMessage(err);
+      if (details?.checks) {
+        setVerificationError({ message: msg, checks: details.checks });
+      } else {
+        setVerificationError({ message: msg });
+      }
+      toast({ title: 'Document not approved', description: msg, variant: 'error' });
     },
   });
 
@@ -647,14 +679,44 @@ export function MyDrivePage() {
           </div>
 
           {uploadProgress !== null && (
-            <div>
-              <div className="mb-1 flex justify-between text-[11px] text-slate-600">
-                <span>Uploading securely...</span>
+            <div className="rounded-md border border-[#BFDBFE] bg-[#EFF6FF] p-3">
+              <div className="mb-1 flex justify-between text-[11px] text-[#1D4ED8]">
+                <span>Uploading &amp; verifying document integrity...</span>
                 <span className="tabular-nums font-semibold">{uploadProgress}%</span>
               </div>
               <ProgressBar value={uploadProgress} />
             </div>
           )}
+
+          {verificationError && (
+            <div className="rounded-md border border-[#FECACA] bg-[#FEF2F2] p-3 text-xs">
+              <p className="font-semibold text-[#991B1B]">
+                Upload Rejected — Document Did Not Pass Verification
+              </p>
+              <p className="mt-0.5 text-[11px] text-[#B91C1C]">{verificationError.message}</p>
+              {verificationError.checks && (
+                <ul className="mt-2.5 space-y-1.5 border-t border-[#FECACA] pt-2">
+                  {verificationError.checks.map((c) => (
+                    <li key={c.id} className="flex items-start gap-2 text-[11px]">
+                      {c.passed ? (
+                        <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#059669]" />
+                      ) : (
+                        <XCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#DC2626]" />
+                      )}
+                      <div>
+                        <span className="font-medium text-[#0A0A0A]">{c.label}:</span>{' '}
+                        <span className="text-[#4B5563]">{c.detail}</span>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
+
+          <p className="text-[11px] text-[#6B7280]">
+            Every file is screened for valid format, binary signature, file integrity, and safety before approval. Passing checks does not represent government verification.
+          </p>
 
           <div className="flex justify-end gap-2 pt-2">
             <Button type="button" variant="outline" onClick={closeUploadModal}>

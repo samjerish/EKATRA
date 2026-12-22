@@ -17,6 +17,14 @@ export interface IDocumentVersion {
   note?: string;
 }
 
+export interface IVerificationReport {
+  status: 'passed_integrity_check' | 'rejected';
+  score: number;
+  checks: Array<{ id: string; label: string; passed: boolean; detail: string }>;
+  checkedAt: Date;
+  disclaimer: string;
+}
+
 export interface IUserDocument extends Document {
   _id: Types.ObjectId;
   userId: Types.ObjectId;
@@ -34,6 +42,7 @@ export interface IUserDocument extends Document {
   issueDate?: Date;
   expiryDate?: Date;
   verificationStatus: VaultVerificationStatus;
+  verificationReport?: IVerificationReport;
   versionNumber: number;
   previousVersions: IDocumentVersion[];
   uploadedAt: Date;
@@ -95,6 +104,21 @@ const userDocumentSchema = new Schema<IUserDocument>(
       ],
       default: 'uploaded',
       index: true,
+    },
+    verificationReport: {
+      status: { type: String, enum: ['passed_integrity_check', 'rejected'] },
+      score: { type: Number },
+      checks: [
+        {
+          id: String,
+          label: String,
+          passed: Boolean,
+          detail: String,
+          _id: false,
+        },
+      ],
+      checkedAt: { type: Date },
+      disclaimer: { type: String },
     },
     versionNumber: { type: Number, default: 1 },
     previousVersions: [documentVersionSchema],

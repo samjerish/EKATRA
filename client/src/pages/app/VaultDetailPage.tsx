@@ -8,6 +8,8 @@ import {
   Upload,
   Clock,
   ShieldCheck,
+  CheckCircle2,
+  XCircle,
   History,
   FileText,
 } from 'lucide-react';
@@ -189,6 +191,37 @@ export function VaultDetailPage() {
                   <p className="mt-3.5 border-t border-[#E2E8F0] pt-3 text-xs text-slate-600">{doc.description}</p>
                 )}
               </Card>
+
+              {doc.verificationReport && (
+                <Card className="p-5">
+                  <div className="flex items-center justify-between">
+                    <h3 className="flex items-center gap-1.5 text-xs font-semibold tracking-wider text-[#0A0A0A] uppercase">
+                      <ShieldCheck className="h-4 w-4 text-[#059669]" /> Document Check Report
+                    </h3>
+                    <Badge className="border-[#A7F3D0] bg-[#ECFDF5] text-[#065F46]">
+                      {doc.verificationReport.score}% Passed
+                    </Badge>
+                  </div>
+                  <ul className="mt-3 space-y-2 text-xs">
+                    {doc.verificationReport.checks.map((c) => (
+                      <li key={c.id} className="flex items-start gap-2">
+                        {c.passed ? (
+                          <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#059669]" />
+                        ) : (
+                          <XCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#DC2626]" />
+                        )}
+                        <div>
+                          <p className="font-medium text-[#0A0A0A]">{c.label}</p>
+                          <p className="text-[11px] text-[#6B7280]">{c.detail}</p>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="mt-3 border-t border-[#E5E7EB] pt-2.5 text-[10.5px] text-[#6B7280]">
+                    {doc.verificationReport.disclaimer}
+                  </p>
+                </Card>
+              )}
 
               <Card className="p-5">
                 <h3 className="flex items-center gap-1.5 text-xs font-semibold tracking-wider text-slate-500 uppercase">

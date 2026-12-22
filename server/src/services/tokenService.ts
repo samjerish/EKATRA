@@ -38,13 +38,15 @@ export const verifyAccessToken = (token: string): AccessTokenPayload => {
   return decoded;
 };
 
+const DEVICE_SESSION_DAYS = Number(process.env.DEVICE_SESSION_DAYS) || 365;
+
 export async function issueRefreshToken(
   userId: string,
   meta?: { userAgent?: string; ipAddress?: string },
 ): Promise<{ rawToken: string; expiresAt: Date }> {
   const rawToken = crypto.randomBytes(48).toString('hex');
   const tokenHash = hashToken(rawToken);
-  const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+  const expiresAt = new Date(Date.now() + DEVICE_SESSION_DAYS * 24 * 60 * 60 * 1000);
 
   await RefreshToken.create({
     userId,

@@ -2,7 +2,6 @@ import { Response, NextFunction } from 'express';
 import { AuthRequest } from '../middleware/auth.js';
 import { User } from '../models/User.js';
 import { UserChecklist } from '../models/UserChecklist.js';
-import { GovernmentDocument } from '../models/GovernmentDocument.js';
 import { UserDocument } from '../models/UserDocument.js';
 import { Notification } from '../models/Notification.js';
 import { DriveFolder } from '../models/DriveFolder.js';
@@ -102,7 +101,6 @@ export async function getDashboardSummary(
 
     const [
       checklistItems,
-      publishedDocs,
       vaultDocs,
       recommendations,
       upcomingReminders,
@@ -113,7 +111,6 @@ export async function getDashboardSummary(
         select: 'name slug categoryId hasExpiry',
         populate: { path: 'categoryId', select: 'name slug' },
       }),
-      GovernmentDocument.find({ publishedStatus: 'published' }).select('_id').lean(),
       UserDocument.find({ userId }).sort({ uploadedAt: -1 }).lean(),
       UserRecommendation.find({ userId, status: 'active' })
         .populate({
@@ -129,39 +126,15 @@ export async function getDashboardSummary(
       Notification.countDocuments({ userId, readAt: { $exists: false } }),
     ]);
 
-    const statusByDocId = new Map<string, string>();
-    const customItems = [];
-    for (const item of checklistItems) {
-      if (item.isCustom) {
-        customItems.push(item);
-      } else if (item.documentId) {
-        const docRef = item.documentId as { _id?: { toString: () => string } };
-        const idStr = docRef._id ? docRef._id.toString() : String(item.documentId);
-        statusByDocId.set(idStr, item.status);
-      }
-    }
-
-    let totalRequired = 0;
-    let completedCount = 0;
-
-    for (const doc of publishedDocs) {
-      const status = statusByDocId.get(doc._id.toString()) || 'pending';
-      if (status !== 'not_applicable') {
-        totalRequired += 1;
-        if (status === 'completed') completedCount += 1;
-      }
-    }
-
-    for (const custom of customItems) {
-      if (custom.status !== 'not_applicable') {
-        totalRequired += 1;
-        if (custom.status === 'completed') completedCount += 1;
-      }
-    }
-
-    const pendingCount = Math.max(0, totalRequired - completedCount);
+    const applicableChecklist = checklistItems.filter((c) => c.status !== 'not_applicable');
+    const completedCount = applicableChecklist.filter((c) => c.status === 'completed').length;
+    const pendingCount = applicableChecklist.filter(
+      (c) => c.status === 'pending' || c.status === 'in_progress',
+    ).length;
     const completionPercentage =
-      totalRequired > 0 ? Math.round((completedCount / totalRequired) * 100) : 0;
+      applicableChecklist.length > 0
+        ? Math.round((completedCount / applicableChecklist.length) * 100)
+        : 0;
 
     const expiringDocs = vaultDocs.filter(
       (d) => d.expiryDate && new Date(d.expiryDate) >= now && new Date(d.expiryDate) <= soonDate,
@@ -172,7 +145,7 @@ export async function getDashboardSummary(
       success: true,
       data: {
         stats: {
-          totalRequired,
+          totalRequired: applicableChecklist.length,
           completed: completedCount,
           pending: pendingCount,
           expiringSoon: expiringDocs.length,

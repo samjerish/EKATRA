@@ -24,11 +24,13 @@ import { syncRecommendationsForUser } from '../services/recommendationEngine.js'
 const REFRESH_COOKIE_NAME = 'ekatra_refresh';
 
 function setRefreshCookie(res: Response, token: string, expiresAt: Date): void {
+  const maxAge = Math.max(0, expiresAt.getTime() - Date.now());
   res.cookie(REFRESH_COOKIE_NAME, token, {
     httpOnly: true,
     secure: env.cookieSecure,
     sameSite: env.cookieSameSite,
     expires: expiresAt,
+    maxAge,
     path: '/api/auth',
   });
 }
