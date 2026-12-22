@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { NavLink, Link, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -7,6 +7,7 @@ import {
   HardDrive,
   Bell,
   UserCog,
+  Settings,
   LogOut,
   Menu,
   X,
@@ -15,6 +16,7 @@ import {
 import { EkatraLogo } from '../brand/EkatraLogo';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
+import { API_BASE_URL } from '../../lib/api';
 
 const MAIN_NAV = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -32,6 +34,93 @@ const BOTTOM_NAV = [
   { to: '/drive', label: 'My Drive', icon: HardDrive },
 ];
 
+function resolveAvatarSrc(avatarUrl?: string): string {
+  if (!avatarUrl) return '';
+  if (avatarUrl.startsWith('http')) return avatarUrl;
+  return `${API_BASE_URL.replace(/\/api$/, '')}${avatarUrl}`;
+}
+
+export function ProfileAvatarButton({
+  size = 'h-9 w-9',
+}: {
+  size?: string;
+}) {
+  const { user, logout } = useAuth();
+  const { toast } = useToast();
+  const navigate = useNavigate();
+  const [open, setOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const onDocClick = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onDocClick);
+    return () => document.removeEventListener('mousedown', onDocClick);
+  }, []);
+
+  const initials = (user?.fullName || 'U')
+    .split(' ')
+    .map((p) => p[0])
+    .slice(0, 2)
+    .join('')
+    .toUpperCase();
+
+  const avatarSrc = resolveAvatarSrc(user?.avatarUrl);
+
+  const handleSignOut = async () => {
+    setOpen(false);
+    await logout();
+    toast({ title: 'Signed out', description: 'Your session has been securely ended.' });
+    navigate('/');
+  };
+
+  return (
+    <div className="relative" ref={menuRef}>
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-label="Open profile menu"
+        aria-expanded={open}
+        className={`flex ${size} shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-[#CBD5E1] bg-[#0A0A0A] text-xs font-semibold text-white transition-all hover:border-[#2563EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]`}
+      >
+        {avatarSrc ? (
+          <img src={avatarSrc} alt={user?.fullName || 'Profile'} className="h-full w-full object-cover" />
+        ) : (
+          initials
+        )}
+      </button>
+
+      {open && (
+        <div className="absolute top-11 right-0 z-50 w-56 rounded-md border border-[#E5E7EB] bg-white py-1.5 shadow-lg">
+          <div className="border-b border-[#F3F4F6] px-3.5 py-2">
+            <p className="truncate text-xs font-semibold text-[#0A0A0A]">{user?.fullName}</p>
+            <p className="truncate text-[11px] text-[#6B7280]">{user?.email}</p>
+          </div>
+          <Link
+            to="/settings"
+            onClick={() => setOpen(false)}
+            className="flex min-h-[38px] items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-[#111827] hover:bg-[#F3F4F6]"
+          >
+            <Settings className="h-4 w-4 text-[#1D4ED8]" />
+            Settings
+          </Link>
+          <button
+            type="button"
+            onClick={handleSignOut}
+            className="flex min-h-[38px] w-full cursor-pointer items-center gap-2.5 px-3.5 py-2 text-left text-xs font-medium text-[#DC2626] hover:bg-[#FEF2F2]"
+          >
+            <LogOut className="h-4 w-4" />
+            Sign Out
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function AppShell({
   title,
   subtitle,
@@ -48,13 +137,8 @@ export function AppShell({
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  // Prevent background scroll when mobile menu drawer is open
   useEffect(() => {
-    if (sidebarOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
+    document.body.style.overflow = sidebarOpen ? 'hidden' : '';
     return () => {
       document.body.style.overflow = '';
     };
@@ -147,10 +231,7 @@ export function AppShell({
         }`}
         aria-hidden={!sidebarOpen}
       >
-        <div
-          className="fixed inset-0 bg-black/40"
-          onClick={() => setSidebarOpen(false)}
-        />
+        <div className="fixed inset-0 bg-black/40" onClick={() => setSidebarOpen(false)} />
         <aside
           className={`relative z-10 h-full w-[min(82vw,290px)] bg-white shadow-xl transition-transform duration-200 ease-out ${
             sidebarOpen ? 'translate-x-0' : '-translate-x-full'
@@ -167,14 +248,8 @@ export function AppShell({
           <Link to="/dashboard" className="shrink-0">
             <EkatraLogo size={24} />
           </Link>
-          <div className="flex items-center gap-1.5">
-            <Link
-              to="/notifications"
-              className="flex h-9 w-9 items-center justify-center rounded-md text-[#111827] hover:bg-[#F3F4F6]"
-              aria-label="Notifications"
-            >
-              <Bell className="h-4.5 w-4.5" />
-            </Link>
+          <div className="flex items-center gap-2">
+            <ProfileAvatarButton size="h-8 w-8" />
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
@@ -186,7 +261,7 @@ export function AppShell({
           </div>
         </div>
 
-        {/* Page Title Header */}
+        {/* Page Title Header (with top-right Profile logo menu on desktop) */}
         <header className="flex flex-col gap-3 border-b border-[#E5E7EB] bg-white px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:sticky lg:top-0 lg:z-20 lg:min-h-16 lg:px-8">
           <div className="min-w-0">
             <h1 className="break-words text-[17px] font-semibold tracking-tight text-[#0A0A0A] sm:text-lg">
@@ -196,12 +271,14 @@ export function AppShell({
               <p className="mt-0.5 break-words text-xs text-neutral-500">{subtitle}</p>
             )}
           </div>
-          {actions && (
-            <div className="flex flex-wrap items-center gap-2 sm:shrink-0">{actions}</div>
-          )}
+          <div className="flex flex-wrap items-center gap-2.5 sm:shrink-0">
+            {actions}
+            <div className="hidden lg:block">
+              <ProfileAvatarButton />
+            </div>
+          </div>
         </header>
 
-        {/* Scrollable Content with Mobile Bottom Nav Clearance */}
         <main className="mx-auto w-full max-w-7xl flex-1 px-3.5 py-4 pb-24 sm:px-6 sm:py-6 lg:px-8 lg:pb-8">
           {children}
         </main>

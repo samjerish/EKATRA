@@ -1,6 +1,6 @@
-import { Response, NextFunction } from 'express';
+import { Request, Response, NextFunction } from 'express';
 import { AuthRequest } from '../middleware/auth.js';
-import { User } from '../models/User.js';
+import { User, IUser } from '../models/User.js';
 import { UserChecklist } from '../models/UserChecklist.js';
 import { GovernmentDocument } from '../models/GovernmentDocument.js';
 import { UserDocument } from '../models/UserDocument.js';
@@ -9,31 +9,46 @@ import { DriveFolder } from '../models/DriveFolder.js';
 import { RequirementMatch } from '../models/RequirementMatch.js';
 import { UserRecommendation } from '../models/UserRecommendation.js';
 import { RefreshToken } from '../models/RefreshToken.js';
-import { updateProfileSchema } from '../utils/validation.js';
+import { updateProfileSchema, ageToAgeRange } from '../utils/validation.js';
 import { syncRecommendationsForUser } from '../services/recommendationEngine.js';
-import { deletePrivateFile } from '../services/storageService.js';
+import {
+  deletePrivateFile,
+  readPrivateFile,
+  storePrivateFile,
+} from '../services/storageService.js';
+import { verifyFileMagicBytes } from '../middleware/upload.js';
 import { logAudit } from '../services/auditService.js';
-import { AppError } from '../utils/errors.js';
+import { AppError, isValidObjectId } from '../utils/errors.js';
+
+const AVATAR_ALLOWED_MIMES = new Set(['image/jpeg', 'image/png']);
+const AVATAR_MAX_BYTES = 5 * 1024 * 1024;
+
+function formatUserResponse(user: IUser) {
+  return {
+    id: user._id.toString(),
+    fullName: user.fullName,
+    email: user.email,
+    phone: user.phone || '',
+    age: user.age,
+    state: user.state,
+    preferredLanguage: user.preferredLanguage,
+    role: user.role,
+    profile: user.profile,
+    privacyConsentAt: user.privacyConsentAt,
+    emailNotificationsEnabled: user.emailNotificationsEnabled,
+    reminderDaysBeforeExpiry: user.reminderDaysBeforeExpiry,
+    avatarUrl: user.avatarStorageKey
+      ? `/api/users/${user._id.toString()}/avatar?v=${user.updatedAt?.getTime() || 1}`
+      : '',
+    createdAt: user.createdAt,
+  };
+}
 
 export async function getMe(req: AuthRequest, res: Response, next: NextFunction): Promise<void> {
   try {
-    const user = req.user!;
     res.json({
       success: true,
-      data: {
-        id: user._id.toString(),
-        fullName: user.fullName,
-        email: user.email,
-        phone: user.phone || '',
-        state: user.state,
-        preferredLanguage: user.preferredLanguage,
-        role: user.role,
-        profile: user.profile,
-        privacyConsentAt: user.privacyConsentAt,
-        emailNotificationsEnabled: user.emailNotificationsEnabled,
-        reminderDaysBeforeExpiry: user.reminderDaysBeforeExpiry,
-        createdAt: user.createdAt,
-      },
+      data: formatUserResponse(req.user!),
     });
   } catch (err) {
     next(err);
@@ -48,8 +63,10 @@ export async function updateMe(req: AuthRequest, res: Response, next: NextFuncti
       throw new AppError('User not found', 404, 'NOT_FOUND');
     }
 
+    const ageChanged = data.age !== undefined && data.age !== user.age;
     if (data.fullName !== undefined) user.fullName = data.fullName;
     if (data.phone !== undefined) user.phone = data.phone || undefined;
+    if (data.age !== undefined) user.age = data.age;
     if (data.state !== undefined) user.state = data.state;
     if (data.preferredLanguage !== undefined) user.preferredLanguage = data.preferredLanguage;
     if (data.emailNotificationsEnabled !== undefined) {
@@ -64,27 +81,130 @@ export async function updateMe(req: AuthRequest, res: Response, next: NextFuncti
         ...data.profile,
       };
     }
+    if (ageChanged && data.age !== undefined) {
+      user.profile = {
+        ...user.profile,
+        ageRange: ageToAgeRange(data.age),
+      };
+    }
 
     await user.save();
     await syncRecommendationsForUser(user);
 
     res.json({
       success: true,
-      data: {
-        id: user._id.toString(),
-        fullName: user.fullName,
-        email: user.email,
-        phone: user.phone || '',
-        state: user.state,
-        preferredLanguage: user.preferredLanguage,
-        role: user.role,
-        profile: user.profile,
-        privacyConsentAt: user.privacyConsentAt,
-        emailNotificationsEnabled: user.emailNotificationsEnabled,
-        reminderDaysBeforeExpiry: user.reminderDaysBeforeExpiry,
-        createdAt: user.createdAt,
-      },
+      data: formatUserResponse(user),
     });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function uploadAvatar(
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const file = req.file;
+    if (!file) {
+      throw new AppError('Please choose a JPG or PNG image to upload.', 400, 'FILE_REQUIRED');
+    }
+    if (!AVATAR_ALLOWED_MIMES.has(file.mimetype)) {
+      throw new AppError('Profile image must be a JPG or PNG file.', 400, 'INVALID_AVATAR_TYPE');
+    }
+    if (file.size > AVATAR_MAX_BYTES) {
+      throw new AppError('Profile image must be 5 MB or smaller.', 400, 'AVATAR_TOO_LARGE');
+    }
+    if (!verifyFileMagicBytes(file.buffer, file.mimetype)) {
+      throw new AppError(
+        'Uploaded file content does not match a valid JPG or PNG image.',
+        400,
+        'INVALID_IMAGE_CONTENT',
+      );
+    }
+
+    const user = await User.findById(req.userId);
+    if (!user) {
+      throw new AppError('User not found', 404, 'NOT_FOUND');
+    }
+
+    const oldKey = user.avatarStorageKey;
+    const { storageKey } = await storePrivateFile({
+      userId: user._id.toString(),
+      buffer: file.buffer,
+      mimeType: file.mimetype,
+    });
+
+    user.avatarStorageKey = storageKey;
+    await user.save();
+
+    if (oldKey) {
+      await deletePrivateFile(oldKey).catch(() => {});
+    }
+
+    res.json({
+      success: true,
+      data: formatUserResponse(user),
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function deleteAvatar(
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const user = await User.findById(req.userId);
+    if (!user) {
+      throw new AppError('User not found', 404, 'NOT_FOUND');
+    }
+
+    const oldKey = user.avatarStorageKey;
+    if (oldKey) {
+      user.avatarStorageKey = undefined;
+      await user.save();
+      await deletePrivateFile(oldKey).catch(() => {});
+    }
+
+    res.json({
+      success: true,
+      data: formatUserResponse(user),
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function streamAvatar(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const { id } = req.params;
+    if (!isValidObjectId(id)) {
+      throw new AppError('Invalid user id', 400, 'INVALID_ID');
+    }
+
+    const user = await User.findById(id).select('avatarStorageKey').lean();
+    if (!user || !user.avatarStorageKey) {
+      throw new AppError('Profile image not found', 404, 'NOT_FOUND');
+    }
+
+    const buffer = await readPrivateFile(user.avatarStorageKey);
+    const mimeType = user.avatarStorageKey.toLowerCase().endsWith('.png')
+      ? 'image/png'
+      : 'image/jpeg';
+
+    res.setHeader('Content-Type', mimeType);
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Cache-Control', 'private, max-age=300');
+    res.setHeader('Content-Disposition', 'inline');
+    res.send(buffer);
   } catch (err) {
     next(err);
   }
@@ -199,7 +319,14 @@ export async function getDashboardSummary(
 export async function deleteMe(req: AuthRequest, res: Response, next: NextFunction): Promise<void> {
   try {
     const userId = req.userId!;
-    const userDocs = await UserDocument.find({ userId });
+    const [currentUser, userDocs] = await Promise.all([
+      User.findById(userId).select('avatarStorageKey').lean(),
+      UserDocument.find({ userId }),
+    ]);
+
+    if (currentUser?.avatarStorageKey) {
+      await deletePrivateFile(currentUser.avatarStorageKey).catch(() => {});
+    }
 
     for (const doc of userDocs) {
       await deletePrivateFile(doc.fileStorageKey);

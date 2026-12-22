@@ -1,14 +1,14 @@
-import { useState, FormEvent } from 'react';
+import { useEffect, useRef, useState, FormEvent } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Save, ShieldCheck, Trash2 } from 'lucide-react';
+import { Save, ShieldCheck, Trash2, Camera } from 'lucide-react';
 import { AppShell } from '../../components/layout/AppShell';
 import { Card } from '../../components/ui/Primitives';
 import { Button } from '../../components/ui/Button';
 import { ConfirmDialog, inputClassName, labelClassName } from '../../components/ui/Modal';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
-import { api, getApiErrorMessage } from '../../lib/api';
+import { api, API_BASE_URL, getApiErrorMessage } from '../../lib/api';
 import { INDIAN_STATES, LANGUAGES, LIFE_EVENT_OPTIONS, formatDate } from '../../lib/constants';
 
 export function ProfileSettingsPage() {
@@ -17,14 +17,26 @@ export function ProfileSettingsPage() {
   const qc = useQueryClient();
   const navigate = useNavigate();
   const location = useLocation();
+  const fileRef = useRef<HTMLInputElement | null>(null);
 
   const [tab, setTab] = useState<'profile' | 'privacy'>(
     location.pathname === '/settings' ? 'privacy' : 'profile',
   );
 
+  // Sync tab when navigating between /profile and /settings (e.g., from top-right avatar menu)
+  useEffect(() => {
+    setTab(location.pathname === '/settings' ? 'privacy' : 'profile');
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (user?.age !== undefined) setAge(String(user.age));
+    if (user?.profile?.ageRange) setAgeRange(user.profile.ageRange);
+  }, [user?.age, user?.profile?.ageRange]);
+
   // Profile fields
   const [fullName, setFullName] = useState(user?.fullName || '');
   const [phone, setPhone] = useState(user?.phone || '');
+  const [age, setAge] = useState(user?.age ? String(user.age) : '');
   const [state, setState] = useState(user?.state || 'Maharashtra');
   const [preferredLanguage, setPreferredLanguage] = useState(user?.preferredLanguage || 'English');
   const [ageRange, setAgeRange] = useState(user?.profile?.ageRange || '18_25');
@@ -37,15 +49,56 @@ export function ProfileSettingsPage() {
   const [leadDays, setLeadDays] = useState(user?.reminderDaysBeforeExpiry ?? 60);
   const [deleteOpen, setDeleteOpen] = useState(false);
 
+  const avatarSrc = user?.avatarUrl
+    ? user.avatarUrl.startsWith('http')
+      ? user.avatarUrl
+      : `${API_BASE_URL.replace(/\/api$/, '')}${user.avatarUrl}`
+    : '';
+
+  const initials = (user?.fullName || 'U')
+    .split(' ')
+    .map((p) => p[0])
+    .slice(0, 2)
+    .join('')
+    .toUpperCase();
+
   const toggleEvent = (id: string) => {
     setLifeEvents((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
   };
+
+  const uploadAvatarMutation = useMutation({
+    mutationFn: async (file: File) => {
+      const fd = new FormData();
+      fd.append('avatar', file);
+      await api.post('/users/me/avatar', fd, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+    },
+    onSuccess: async () => {
+      await refreshUser();
+      toast({ title: 'Profile image updated' });
+    },
+    onError: (err) => {
+      toast({ title: 'Upload failed', description: getApiErrorMessage(err), variant: 'error' });
+    },
+  });
+
+  const removeAvatarMutation = useMutation({
+    mutationFn: async () => {
+      await api.delete('/users/me/avatar');
+    },
+    onSuccess: async () => {
+      await refreshUser();
+      toast({ title: 'Profile image removed' });
+    },
+  });
 
   const saveProfileMutation = useMutation({
     mutationFn: async () => {
       await api.put('/users/me', {
         fullName,
         phone,
+        ...(age.trim() ? { age: Number(age) } : {}),
         state,
         preferredLanguage,
         profile: { ageRange, educationLevel, employmentStatus, lifeEvents },
@@ -95,7 +148,7 @@ export function ProfileSettingsPage() {
   return (
     <AppShell
       title="Profile & Settings"
-      subtitle="Manage your citizen profile, reminder preferences, and DPDP data rights."
+      subtitle="Manage your profile photo, details, preferences, and privacy."
     >
       <div className="max-w-3xl space-y-5">
         <div className="no-scrollbar flex overflow-x-auto border-b border-[#D8E0E8]">
@@ -131,6 +184,60 @@ export function ProfileSettingsPage() {
             }}
             className="space-y-5"
           >
+            {/* Profile Photo Upload Card */}
+            <Card className="p-5">
+              <h2 className="text-sm font-semibold text-[#0B2545]">Profile Image</h2>
+              <div className="mt-4 flex flex-col items-start gap-4 sm:flex-row sm:items-center">
+                <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#CBD5E1] bg-[#0A0A0A] text-xl font-bold text-white">
+                  {avatarSrc ? (
+                    <img src={avatarSrc} alt={user?.fullName || 'Profile'} className="h-full w-full object-cover" />
+                  ) : (
+                    initials
+                  )}
+                </div>
+                <div className="space-y-2">
+                  <p className="text-xs text-[#4B5563]">
+                    Upload a JPG or PNG image (max 5 MB). Shown in the top-right profile menu.
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    <input
+                      ref={fileRef}
+                      type="file"
+                      accept="image/jpeg,image/png"
+                      className="hidden"
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        if (f) uploadAvatarMutation.mutate(f);
+                        e.target.value = '';
+                      }}
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      loading={uploadAvatarMutation.isPending}
+                      onClick={() => fileRef.current?.click()}
+                    >
+                      <Camera className="h-3.5 w-3.5" />
+                      {avatarSrc ? 'Change Photo' : 'Upload Photo'}
+                    </Button>
+                    {avatarSrc && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="text-[#DC2626] hover:bg-[#FEF2F2]"
+                        loading={removeAvatarMutation.isPending}
+                        onClick={() => removeAvatarMutation.mutate()}
+                      >
+                        Remove
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </Card>
+
             <Card className="p-5">
               <h2 className="text-sm font-semibold text-[#0B2545]">Basic Information</h2>
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -139,12 +246,25 @@ export function ProfileSettingsPage() {
                   <input value={fullName} onChange={(e) => setFullName(e.target.value)} className={inputClassName} />
                 </div>
                 <div>
-                  <label className={labelClassName}>Email (read-only)</label>
+                  <label className={labelClassName}>EKATRA Email ID (read-only)</label>
                   <input value={user?.email || ''} disabled className={`${inputClassName} bg-[#F8FAFC] opacity-75`} />
                 </div>
                 <div>
                   <label className={labelClassName}>Phone (optional)</label>
                   <input value={phone} onChange={(e) => setPhone(e.target.value)} className={inputClassName} />
+                </div>
+                <div>
+                  <label className={labelClassName}>Age</label>
+                  <input
+                    type="number"
+                    min={1}
+                    max={120}
+                    inputMode="numeric"
+                    placeholder="e.g., 21"
+                    value={age}
+                    onChange={(e) => setAge(e.target.value)}
+                    className={inputClassName}
+                  />
                 </div>
                 <div>
                   <label className={labelClassName}>State / UT</label>
@@ -227,7 +347,7 @@ export function ProfileSettingsPage() {
             </Card>
 
             <div className="flex justify-end">
-              <Button type="submit" variant="primary" loading={saveProfileMutation.isPending}>
+              <Button type="submit" variant="blue" className="w-full sm:w-auto" loading={saveProfileMutation.isPending}>
                 <Save className="h-4 w-4" /> Save Profile
               </Button>
             </div>
@@ -250,7 +370,7 @@ export function ProfileSettingsPage() {
                   <input type="number" min={7} max={365} value={leadDays} onChange={(e) => setLeadDays(Number(e.target.value))} className={inputClassName} />
                 </div>
 
-                <Button variant="primary" size="sm" loading={savePrefsMutation.isPending} onClick={() => savePrefsMutation.mutate()}>
+                <Button variant="blue" size="sm" loading={savePrefsMutation.isPending} onClick={() => savePrefsMutation.mutate()}>
                   Save Preferences
                 </Button>
               </div>
@@ -258,16 +378,16 @@ export function ProfileSettingsPage() {
 
             <Card className="p-5">
               <div className="flex items-start gap-3">
-                <ShieldCheck className="mt-0.5 h-5 w-5 text-[#1D4ED8]" />
+                <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#1D4ED8]" />
                 <div>
                   <h2 className="text-sm font-semibold text-[#0B2545]">DPDP Privacy Consent &amp; Account Erasure</h2>
                   <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                    Privacy consent recorded on: <strong>{formatDate(user?.privacyConsentAt)}</strong>. You have the right to permanently delete your account, checklist, reminders, and every file stored in My Drive.
+                    Privacy consent recorded on: <strong>{formatDate(user?.privacyConsentAt)}</strong>. You have the right to permanently delete your account, checklist, reminders, profile image, and every file stored in My Drive.
                   </p>
                 </div>
               </div>
               <div className="mt-4 border-t border-[#E2E8F0] pt-4">
-                <Button variant="danger" size="sm" onClick={() => setDeleteOpen(true)}>
+                <Button variant="danger" size="sm" className="w-full sm:w-auto" onClick={() => setDeleteOpen(true)}>
                   <Trash2 className="h-4 w-4" /> Permanently Delete My Account
                 </Button>
               </div>

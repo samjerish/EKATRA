@@ -11,6 +11,7 @@ interface AuthContextValue {
     fullName: string;
     email: string;
     password: string;
+    age: number;
     phone?: string;
     state: string;
     preferredLanguage: string;
@@ -63,6 +64,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       fullName: string;
       email: string;
       password: string;
+      age: number;
       phone?: string;
       state: string;
       preferredLanguage: string;

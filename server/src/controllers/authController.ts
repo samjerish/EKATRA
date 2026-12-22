@@ -9,6 +9,7 @@ import {
   loginSchema,
   forgotPasswordSchema,
   resetPasswordSchema,
+  ageToAgeRange,
 } from '../utils/validation.js';
 import {
   generateAccessToken,
@@ -50,6 +51,7 @@ function serializeUser(user: InstanceType<typeof User>) {
     fullName: user.fullName,
     email: user.email,
     phone: user.phone || '',
+    age: user.age,
     state: user.state,
     preferredLanguage: user.preferredLanguage,
     role: user.role,
@@ -57,6 +59,9 @@ function serializeUser(user: InstanceType<typeof User>) {
     privacyConsentAt: user.privacyConsentAt,
     emailNotificationsEnabled: user.emailNotificationsEnabled,
     reminderDaysBeforeExpiry: user.reminderDaysBeforeExpiry,
+    avatarUrl: user.avatarStorageKey
+      ? `/api/users/${user._id.toString()}/avatar?v=${user.updatedAt?.getTime() || 1}`
+      : '',
     createdAt: user.createdAt,
   };
 }
@@ -75,9 +80,13 @@ export async function register(req: Request, res: Response, next: NextFunction):
       email: data.email,
       passwordHash,
       phone: data.phone || undefined,
+      age: data.age,
       state: data.state,
       preferredLanguage: data.preferredLanguage,
       role: 'citizen',
+      profile: {
+        ageRange: ageToAgeRange(data.age),
+      },
       privacyConsentAt: new Date(),
     });
 

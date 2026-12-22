@@ -8,7 +8,15 @@ import {
   forgotPassword,
   resetPassword,
 } from '../controllers/authController.js';
-import { getMe, updateMe, deleteMe, getDashboardSummary } from '../controllers/usersController.js';
+import {
+  getMe,
+  updateMe,
+  deleteMe,
+  getDashboardSummary,
+  uploadAvatar,
+  deleteAvatar,
+  streamAvatar,
+} from '../controllers/usersController.js';
 import {
   listCategories,
   listDocuments,
@@ -93,6 +101,9 @@ router.post('/auth/reset-password', authLimiter, resetPassword);
 // Users
 router.get('/users/me', authenticate, getMe);
 router.put('/users/me', authenticate, updateMe);
+router.post('/users/me/avatar', authenticate, uploadMiddleware.single('avatar'), uploadAvatar);
+router.delete('/users/me/avatar', authenticate, deleteAvatar);
+router.get('/users/:id/avatar', streamAvatar);
 router.delete('/users/me', authenticate, deleteMe);
 router.get('/users/dashboard', authenticate, getDashboardSummary);
 

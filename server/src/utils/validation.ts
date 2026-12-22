@@ -56,6 +56,17 @@ const ekatraEmailSchema = z
       }),
   );
 
+export function ageToAgeRange(
+  age: number,
+): 'under_18' | '18_25' | '26_35' | '36_50' | '51_60' | 'above_60' {
+  if (age < 18) return 'under_18';
+  if (age <= 25) return '18_25';
+  if (age <= 35) return '26_35';
+  if (age <= 50) return '36_50';
+  if (age <= 60) return '51_60';
+  return 'above_60';
+}
+
 export const registerSchema = z.object({
   fullName: z.string().trim().min(2, 'Full name is required').max(120),
   email: ekatraEmailSchema,
@@ -65,6 +76,11 @@ export const registerSchema = z.object({
     .max(128)
     .regex(/[A-Z]/, 'Password must include at least one uppercase letter')
     .regex(/[0-9]/, 'Password must include at least one number'),
+  age: z.coerce
+    .number({ invalid_type_error: 'Enter your age' })
+    .int('Age must be a whole number')
+    .min(1, 'Age must be between 1 and 120')
+    .max(120, 'Age must be between 1 and 120'),
   phone: z
     .string()
     .trim()
@@ -100,6 +116,7 @@ export const resetPasswordSchema = z.object({
 export const updateProfileSchema = z.object({
   fullName: z.string().trim().min(2).max(120).optional(),
   phone: z.string().trim().max(20).optional().or(z.literal('')),
+  age: z.coerce.number().int().min(1).max(120).optional(),
   state: z.string().trim().min(2).max(80).optional(),
   preferredLanguage: z.string().trim().min(2).max(40).optional(),
   emailNotificationsEnabled: z.boolean().optional(),

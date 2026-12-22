@@ -16,6 +16,7 @@ export interface IUser extends Document {
   email: string;
   passwordHash: string;
   phone?: string;
+  age?: number;
   state: string;
   preferredLanguage: string;
   role: UserRole;
@@ -23,6 +24,7 @@ export interface IUser extends Document {
   privacyConsentAt: Date;
   emailNotificationsEnabled: boolean;
   reminderDaysBeforeExpiry: number;
+  avatarStorageKey?: string;
   passwordResetTokenHash?: string;
   passwordResetExpiresAt?: Date;
   createdAt: Date;
@@ -42,6 +44,7 @@ const userSchema = new Schema<IUser>(
     },
     passwordHash: { type: String, required: true, select: false },
     phone: { type: String, trim: true, maxlength: 20 },
+    age: { type: Number, min: 1, max: 120 },
     state: { type: String, required: true, trim: true, default: 'Maharashtra' },
     preferredLanguage: { type: String, required: true, trim: true, default: 'English' },
     role: { type: String, enum: ['citizen', 'admin'], default: 'citizen', index: true },
@@ -75,6 +78,7 @@ const userSchema = new Schema<IUser>(
     privacyConsentAt: { type: Date, required: true, default: Date.now },
     emailNotificationsEnabled: { type: Boolean, default: true },
     reminderDaysBeforeExpiry: { type: Number, default: 60, min: 7, max: 365 },
+    avatarStorageKey: { type: String },
     passwordResetTokenHash: { type: String, select: false },
     passwordResetExpiresAt: { type: Date, select: false },
   },

@@ -23,6 +23,11 @@ const schema = z.object({
     .min(8, 'Minimum 8 characters')
     .regex(/[A-Z]/, 'Include at least one uppercase letter')
     .regex(/[0-9]/, 'Include at least one number'),
+  age: z.coerce
+    .number({ invalid_type_error: 'Enter your age' })
+    .int('Age must be a whole number')
+    .min(1, 'Enter a valid age (1–120)')
+    .max(120, 'Enter a valid age (1–120)'),
   phone: z.string().optional(),
   state: z.string().min(2, 'Select your state'),
   preferredLanguage: z.string().min(2),
@@ -59,6 +64,7 @@ export function RegisterPage() {
         fullName: values.fullName,
         email,
         password: values.password,
+        age: values.age,
         phone: values.phone,
         state: values.state,
         preferredLanguage: values.preferredLanguage,
@@ -136,7 +142,22 @@ export function RegisterPage() {
               </select>
             </div>
 
-            <div className="sm:col-span-2">
+            <div>
+              <label className={labelClassName} htmlFor="age">Age</label>
+              <input
+                id="age"
+                type="number"
+                min={1}
+                max={120}
+                inputMode="numeric"
+                placeholder="e.g., 21"
+                className={inputClassName}
+                {...register('age')}
+              />
+              {errors.age && <p className="mt-1 text-xs text-[#DC2626]">{errors.age.message}</p>}
+            </div>
+
+            <div>
               <label className={labelClassName} htmlFor="phone">
                 Phone number <span className="font-normal text-neutral-400">(optional)</span>
               </label>

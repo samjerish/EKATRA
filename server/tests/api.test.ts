@@ -66,6 +66,7 @@ describe('EKATRA API & Security Workflows', () => {
       fullName: 'Priya Nair',
       email: 'priya@ekatra.com',
       password: 'Password123',
+      age: 17,
       state: 'Kerala',
       preferredLanguage: 'English',
       privacyConsent: true,
@@ -74,6 +75,8 @@ describe('EKATRA API & Security Workflows', () => {
     expect(res.status).toBe(201);
     expect(res.body.data.accessToken).toBeTruthy();
     expect(res.body.data.user.email).toBe('priya@ekatra.com');
+    expect(res.body.data.user.age).toBe(17);
+    expect(res.body.data.user.profile.ageRange).toBe('under_18');
     expect(res.body.data.user.passwordHash).toBeUndefined();
     expect(res.headers['set-cookie']?.join(';')).toContain('HttpOnly');
     expect(res.headers['set-cookie']?.join(';')).toMatch(/Max-Age=3153599\d|Max-Age=31536000/);
@@ -83,18 +86,34 @@ describe('EKATRA API & Security Workflows', () => {
       fullName: 'Rohan Kulkarni',
       email: 'rohan@ekatra.com',
       password: 'Password123',
+      age: 29,
       state: 'Maharashtra',
       preferredLanguage: 'English',
       privacyConsent: true,
     });
     expect(user2.status).toBe(201);
+    expect(user2.body.data.user.age).toBe(29);
+    expect(user2.body.data.user.profile.ageRange).toBe('26_35');
     secondUserToken = user2.body.data.accessToken;
+
+    // Missing or invalid age is rejected cleanly
+    const badAge = await request(app).post('/api/auth/register').send({
+      fullName: 'Bad Age User',
+      email: 'badage@ekatra.com',
+      password: 'Password123',
+      age: 0,
+      state: 'Maharashtra',
+      preferredLanguage: 'English',
+      privacyConsent: true,
+    });
+    expect(badAge.status).toBe(400);
 
     // Non-@ekatra.com email is rejected cleanly
     const externalEmail = await request(app).post('/api/auth/register').send({
       fullName: 'External User',
       email: 'someone@gmail.com',
       password: 'Password123',
+      age: 24,
       state: 'Maharashtra',
       preferredLanguage: 'English',
       privacyConsent: true,
@@ -345,5 +364,52 @@ describe('EKATRA API & Security Workflows', () => {
     const slugs = recs.body.data.map((r: { documentId: { slug: string } }) => r.documentId.slug);
     expect(slugs).toContain('udyam-registration');
     expect(slugs).toContain('gst-registration');
+  });
+
+  it('supports uploading, streaming, validating, and removing a profile avatar', async () => {
+    // Reject non-image uploads (e.g. text/plain)
+    const badMime = await request(app)
+      .post('/api/users/me/avatar')
+      .set('Authorization', `Bearer ${citizenToken}`)
+      .attach('avatar', Buffer.from('not an image', 'utf8'), {
+        filename: 'fake.txt',
+        contentType: 'text/plain',
+      });
+    expect(badMime.status).toBe(400);
+
+    // Reject forged magic bytes claiming to be PNG
+    const badBytes = await request(app)
+      .post('/api/users/me/avatar')
+      .set('Authorization', `Bearer ${citizenToken}`)
+      .attach('avatar', Buffer.from('not really a png', 'utf8'), {
+        filename: 'fake.png',
+        contentType: 'image/png',
+      });
+    expect(badBytes.status).toBe(400);
+    expect(badBytes.body.error.code).toBe('INVALID_IMAGE_CONTENT');
+
+    // Valid PNG upload succeeds and returns avatarUrl
+    const uploadRes = await request(app)
+      .post('/api/users/me/avatar')
+      .set('Authorization', `Bearer ${citizenToken}`)
+      .attach('avatar', VALID_PNG, { filename: 'avatar.png', contentType: 'image/png' });
+    expect(uploadRes.status).toBe(200);
+    expect(uploadRes.body.data.avatarUrl).toMatch(/^\/api\/users\/[a-f0-9]+\/avatar\?v=\d+$/);
+
+    // Streaming the avatar serves image/png with nosniff
+    const streamRes = await request(app).get(uploadRes.body.data.avatarUrl);
+    expect(streamRes.status).toBe(200);
+    expect(streamRes.headers['content-type']).toBe('image/png');
+    expect(streamRes.headers['x-content-type-options']).toBe('nosniff');
+
+    // Removing the avatar clears avatarUrl and returns 404 on stream
+    const delRes = await request(app)
+      .delete('/api/users/me/avatar')
+      .set('Authorization', `Bearer ${citizenToken}`);
+    expect(delRes.status).toBe(200);
+    expect(delRes.body.data.avatarUrl).toBe('');
+
+    const afterDel = await request(app).get(uploadRes.body.data.avatarUrl);
+    expect(afterDel.status).toBe(404);
   });
 });

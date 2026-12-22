@@ -13,6 +13,7 @@ export interface User {
   fullName: string;
   email: string;
   phone: string;
+  age?: number;
   state: string;
   preferredLanguage: string;
   role: UserRole;
@@ -20,6 +21,7 @@ export interface User {
   privacyConsentAt: string;
   emailNotificationsEnabled: boolean;
   reminderDaysBeforeExpiry: number;
+  avatarUrl?: string;
   createdAt: string;
 }
 
