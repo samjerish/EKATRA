@@ -6,6 +6,7 @@ import { AppShell } from '../../components/layout/AppShell';
 import { Card } from '../../components/ui/Primitives';
 import { Button } from '../../components/ui/Button';
 import { ConfirmDialog, inputClassName, labelClassName } from '../../components/ui/Modal';
+import { AvatarCropModal } from '../../components/profile/AvatarCropModal';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { api, API_BASE_URL, getApiErrorMessage } from '../../lib/api';
@@ -20,13 +21,15 @@ export function ProfileSettingsPage() {
   const fileRef = useRef<HTMLInputElement | null>(null);
 
   const [tab, setTab] = useState<'profile' | 'privacy'>(
-    location.pathname === '/settings' ? 'privacy' : 'profile',
+    new URLSearchParams(location.search).get('tab') === 'privacy' ? 'privacy' : 'profile',
   );
+  const [cropFile, setCropFile] = useState<File | null>(null);
 
-  // Sync tab when navigating between /profile and /settings (e.g., from top-right avatar menu)
+  // Always open Citizen Profile first when clicking Profile & Settings / Settings
   useEffect(() => {
-    setTab(location.pathname === '/settings' ? 'privacy' : 'profile');
-  }, [location.pathname]);
+    const requested = new URLSearchParams(location.search).get('tab');
+    setTab(requested === 'privacy' ? 'privacy' : 'profile');
+  }, [location.pathname, location.search]);
 
   useEffect(() => {
     if (user?.age !== undefined) setAge(String(user.age));
@@ -75,6 +78,7 @@ export function ProfileSettingsPage() {
       });
     },
     onSuccess: async () => {
+      setCropFile(null);
       await refreshUser();
       toast({ title: 'Profile image updated' });
     },
@@ -207,7 +211,17 @@ export function ProfileSettingsPage() {
                       className="hidden"
                       onChange={(e) => {
                         const f = e.target.files?.[0];
-                        if (f) uploadAvatarMutation.mutate(f);
+                        if (f) {
+                          if (!['image/jpeg', 'image/png'].includes(f.type)) {
+                            toast({
+                              title: 'Unsupported image',
+                              description: 'Please choose a JPG or PNG file.',
+                              variant: 'error',
+                            });
+                          } else {
+                            setCropFile(f);
+                          }
+                        }
                         e.target.value = '';
                       }}
                     />
@@ -395,6 +409,13 @@ export function ProfileSettingsPage() {
           </div>
         )}
       </div>
+
+      <AvatarCropModal
+        file={cropFile}
+        onClose={() => setCropFile(null)}
+        onSave={(cropped) => uploadAvatarMutation.mutate(cropped)}
+        saving={uploadAvatarMutation.isPending}
+      />
 
       <ConfirmDialog
         open={deleteOpen}

@@ -100,7 +100,7 @@ export function ProfileAvatarButton({
             <p className="truncate text-[11px] text-[#6B7280]">{user?.email}</p>
           </div>
           <Link
-            to="/settings"
+            to="/profile"
             onClick={() => setOpen(false)}
             className="flex min-h-[38px] items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-[#111827] hover:bg-[#F3F4F6]"
           >
@@ -132,9 +132,7 @@ export function AppShell({
   actions?: React.ReactNode;
   children: React.ReactNode;
 }) {
-  const { user, logout } = useAuth();
-  const { toast } = useToast();
-  const navigate = useNavigate();
+  const { user } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   useEffect(() => {
@@ -143,13 +141,6 @@ export function AppShell({
       document.body.style.overflow = '';
     };
   }, [sidebarOpen]);
-
-  const handleLogout = async () => {
-    setSidebarOpen(false);
-    await logout();
-    toast({ title: 'Signed out', description: 'Your session has been securely ended.' });
-    navigate('/');
-  };
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
     `flex min-h-[42px] items-center gap-3 rounded-md px-3 py-2 text-[13.5px] font-medium transition-colors ${
@@ -188,32 +179,18 @@ export function AppShell({
         ))}
       </nav>
 
-      <div className="border-t border-[#E5E7EB] p-3 safe-pb">
-        {user?.role === 'admin' && (
+      {user?.role === 'admin' && (
+        <div className="border-t border-[#E5E7EB] p-3 safe-pb">
           <Link
             to="/admin"
             onClick={() => setSidebarOpen(false)}
-            className="mb-2 flex min-h-[38px] items-center gap-2 rounded-md border border-[#BFDBFE] bg-[#EFF6FF] px-3 py-1.5 text-xs font-medium text-[#1D4ED8] hover:bg-[#DBEAFE]"
+            className="flex min-h-[38px] items-center gap-2 rounded-md border border-[#BFDBFE] bg-[#EFF6FF] px-3 py-1.5 text-xs font-medium text-[#1D4ED8] hover:bg-[#DBEAFE]"
           >
             <ShieldCheck className="h-4 w-4 shrink-0" />
             Admin Console
           </Link>
-        )}
-
-        <div className="mb-2 rounded-md border border-[#E5E7EB] bg-[#F9FAFB] px-3 py-2">
-          <p className="truncate text-xs font-semibold text-[#0A0A0A]">{user?.fullName}</p>
-          <p className="truncate text-[11px] text-neutral-600">{user?.email}</p>
         </div>
-
-        <button
-          type="button"
-          onClick={handleLogout}
-          className="flex min-h-[38px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-md border border-[#D1D5DB] bg-white px-2.5 py-1.5 text-xs font-medium text-[#DC2626] hover:bg-[#FEF2F2]"
-        >
-          <LogOut className="h-3.5 w-3.5" />
-          Sign Out
-        </button>
-      </div>
+      )}
     </div>
   );
 
