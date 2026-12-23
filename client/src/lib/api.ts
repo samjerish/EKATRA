@@ -80,7 +80,14 @@ api.interceptors.response.use(
 export function isStaticPreviewWithoutApi(): boolean {
   if (import.meta.env.VITE_API_URL) return false;
   if (typeof window === 'undefined') return false;
-  return !['localhost', '127.0.0.1'].includes(window.location.hostname);
+  const host = window.location.hostname;
+  const isLocalOrLan =
+    host === 'localhost' ||
+    host === '127.0.0.1' ||
+    /^192\.168\.\d+\.\d+$/.test(host) ||
+    /^10\.\d+\.\d+\.\d+$/.test(host) ||
+    /^172\.(1[6-9]|2\d|3[01])\.\d+\.\d+$/.test(host);
+  return !isLocalOrLan;
 }
 
 export function getApiErrorMessage(err: unknown, fallback = 'Something went wrong. Please try again.'): string {
