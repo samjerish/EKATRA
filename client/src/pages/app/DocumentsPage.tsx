@@ -175,32 +175,28 @@ export function DocumentsPage() {
                             </span>
                           </td>
                           <td className="px-5 py-3.5 text-right">
-                            <div className="inline-flex flex-wrap items-center justify-end gap-2">
+                            <div className="inline-flex flex-wrap items-center justify-end gap-1.5">
                               <Link
                                 to={`/documents/${doc.slug}`}
-                                className="font-semibold text-[#273444] hover:text-[#12345A] hover:underline"
+                                className="inline-flex items-center rounded border border-[#CBD5E1] bg-white px-2.5 py-1 text-[11.5px] font-semibold text-[#12345A] hover:border-[#12345A] hover:bg-[#F5F7FA]"
                               >
                                 Details
                               </Link>
-                              <span className="text-[#CBD5E1]">|</span>
                               <Link
                                 to={`/guides/${doc.slug}`}
-                                className="font-semibold text-[#174A7E] hover:underline"
+                                className="inline-flex items-center rounded border border-[#174A7E] bg-[#174A7E] px-2.5 py-1 text-[11.5px] font-semibold text-white hover:bg-[#12345A]"
                               >
                                 Procedure
                               </Link>
                               {doc.officialApplicationUrl && (
-                                <>
-                                  <span className="text-[#CBD5E1]">|</span>
-                                  <a
-                                    href={doc.officialApplicationUrl}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="inline-flex items-center gap-0.5 font-semibold text-[#12345A] hover:underline"
-                                  >
-                                    Portal <ExternalLink className="h-3 w-3" />
-                                  </a>
-                                </>
+                                <a
+                                  href={doc.officialApplicationUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1 rounded border border-[#12345A] bg-white px-2.5 py-1 text-[11.5px] font-semibold text-[#12345A] hover:bg-[#F5F7FA]"
+                                >
+                                  Portal <ExternalLink className="h-3 w-3" />
+                                </a>
                               )}
                             </div>
                           </td>
@@ -227,21 +223,27 @@ export function DocumentsPage() {
                         <Badge className={verification.className}>{verification.label}</Badge>
                       </div>
                       <p className="text-xs leading-relaxed text-[#64748B]">{doc.description}</p>
-                      <div className="flex flex-wrap items-center gap-3 pt-1 text-xs">
-                        <Link to={`/documents/${doc.slug}`} className="font-semibold text-[#273444] hover:underline">
+                      <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
+                        <Link
+                          to={`/documents/${doc.slug}`}
+                          className="inline-flex items-center rounded border border-[#CBD5E1] bg-white px-3 py-1.5 font-semibold text-[#12345A] hover:bg-[#F5F7FA]"
+                        >
                           Details
                         </Link>
-                        <Link to={`/guides/${doc.slug}`} className="font-semibold text-[#174A7E] hover:underline">
-                          Application Procedure
+                        <Link
+                          to={`/guides/${doc.slug}`}
+                          className="inline-flex items-center rounded border border-[#174A7E] bg-[#174A7E] px-3 py-1.5 font-semibold text-white hover:bg-[#12345A]"
+                        >
+                          Procedure
                         </Link>
                         {doc.officialApplicationUrl && (
                           <a
                             href={doc.officialApplicationUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 font-semibold text-[#12345A] hover:underline"
+                            className="inline-flex items-center gap-1 rounded border border-[#12345A] bg-white px-3 py-1.5 font-semibold text-[#12345A] hover:bg-[#F5F7FA]"
                           >
-                            Official Portal <ExternalLink className="h-3 w-3" />
+                            Portal <ExternalLink className="h-3 w-3" />
                           </a>
                         )}
                       </div>

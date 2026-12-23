@@ -129,10 +129,10 @@ export function GuidesIndexPage() {
                           {g.lastVerifiedAt ? ` · Verified ${formatDate(g.lastVerifiedAt)}` : ''}
                         </p>
                       </div>
-                      <div className="flex shrink-0 items-center gap-3 text-xs">
+                      <div className="flex shrink-0 flex-wrap items-center gap-2 text-xs">
                         <Link
                           to={`/guides/${slug}`}
-                          className="font-semibold text-[#174A7E] hover:underline"
+                          className="inline-flex items-center rounded border border-[#174A7E] bg-[#174A7E] px-3 py-1.5 font-semibold text-white hover:bg-[#12345A]"
                         >
                           Open Procedure →
                         </Link>
@@ -141,7 +141,7 @@ export function GuidesIndexPage() {
                             href={primaryLink.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 font-medium text-[#273444] hover:underline"
+                            className="inline-flex items-center gap-1 rounded border border-[#CBD5E1] bg-white px-3 py-1.5 font-semibold text-[#12345A] hover:border-[#12345A] hover:bg-[#F5F7FA]"
                           >
                             Portal <ExternalLink className="h-3 w-3" />
                           </a>
