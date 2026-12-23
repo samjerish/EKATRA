@@ -190,7 +190,11 @@ export async function refresh(req: Request, res: Response, next: NextFunction): 
   try {
     const rawCookie = req.cookies?.[REFRESH_COOKIE_NAME];
     if (!rawCookie) {
-      throw new AppError('No refresh token present.', 401, 'REFRESH_MISSING');
+      res.json({
+        success: true,
+        data: { authenticated: false, accessToken: null, user: null },
+      });
+      return;
     }
 
     const rotated = await rotateRefreshToken(rawCookie, {
