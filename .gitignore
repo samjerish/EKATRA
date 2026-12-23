@@ -4,6 +4,9 @@ build
 .env
 .env.local
 server/private-storage
+server/.mongo-data
+.mongo-data
+private-storage
 server/.env
 client/.env
 admin-backend/.env

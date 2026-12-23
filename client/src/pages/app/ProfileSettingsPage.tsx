@@ -188,6 +188,55 @@ export function ProfileSettingsPage() {
     },
   });
 
+  const [mfaSetup, setMfaSetup] = useState<{ secret: string; otpauthUrl: string } | null>(null);
+  const [mfaVerifyCode, setMfaVerifyCode] = useState('');
+  const [mfaDisablePassword, setMfaDisablePassword] = useState('');
+  const [mfaBusy, setMfaBusy] = useState(false);
+
+  const handleStartMfaSetup = async () => {
+    setMfaBusy(true);
+    try {
+      const res = await api.post('/users/me/mfa/setup');
+      setMfaSetup(res.data.data);
+      setMfaVerifyCode('');
+    } catch (err) {
+      toast({ title: 'Could not start MFA setup', description: getApiErrorMessage(err), variant: 'error' });
+    } finally {
+      setMfaBusy(false);
+    }
+  };
+
+  const handleEnableMfa = async (e: FormEvent) => {
+    e.preventDefault();
+    setMfaBusy(true);
+    try {
+      await api.post('/users/me/mfa/enable', { code: mfaVerifyCode });
+      await refreshUser();
+      setMfaSetup(null);
+      setMfaVerifyCode('');
+      toast({ title: 'Two-factor authentication enabled' });
+    } catch (err) {
+      toast({ title: 'Invalid authenticator code', description: getApiErrorMessage(err), variant: 'error' });
+    } finally {
+      setMfaBusy(false);
+    }
+  };
+
+  const handleDisableMfa = async (e: FormEvent) => {
+    e.preventDefault();
+    setMfaBusy(true);
+    try {
+      await api.post('/users/me/mfa/disable', { password: mfaDisablePassword });
+      await refreshUser();
+      setMfaDisablePassword('');
+      toast({ title: 'Two-factor authentication disabled' });
+    } catch (err) {
+      toast({ title: 'Could not disable MFA', description: getApiErrorMessage(err), variant: 'error' });
+    } finally {
+      setMfaBusy(false);
+    }
+  };
+
   const handleExportData = async () => {
     try {
       const res = await api.get('/users/me/export', { responseType: 'blob' });
@@ -507,6 +556,96 @@ export function ProfileSettingsPage() {
                   ))
                 )}
               </div>
+            </Card>
+
+            <Card className="p-5">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <h2 className="text-sm font-semibold text-[#0B2545]">
+                    Optional Two-Factor Authentication (MFA)
+                  </h2>
+                  <p className="mt-0.5 text-xs text-slate-500">
+                    Add an extra 6-digit TOTP authenticator verification step when signing in from new devices.
+                  </p>
+                </div>
+                <span
+                  className={`rounded px-2 py-0.5 text-[11px] font-semibold ${
+                    user?.mfaEnabled
+                      ? 'bg-[#DCFCE7] text-[#166534]'
+                      : 'bg-slate-100 text-slate-600'
+                  }`}
+                >
+                  {user?.mfaEnabled ? 'Enabled' : 'Not enabled'}
+                </span>
+              </div>
+
+              {!user?.mfaEnabled && !mfaSetup && (
+                <div className="mt-4">
+                  <Button variant="outline" size="sm" loading={mfaBusy} onClick={handleStartMfaSetup}>
+                    Enable Authenticator App (TOTP)
+                  </Button>
+                </div>
+              )}
+
+              {!user?.mfaEnabled && mfaSetup && (
+                <form onSubmit={handleEnableMfa} className="mt-4 space-y-3 rounded-md border border-[#E5E7EB] bg-[#F8FAFC] p-3.5 text-xs">
+                  <p className="font-medium text-[#0B2545]">
+                    1. Add this setup key to Google Authenticator, Authy, or 1Password:
+                  </p>
+                  <code className="block break-all rounded border border-[#CBD5E1] bg-white px-2.5 py-1.5 font-mono text-xs font-semibold text-[#12345A]">
+                    {mfaSetup.secret}
+                  </code>
+                  <p className="text-[11px] text-slate-500">
+                    Account: {user?.email} · Issuer: EKATRA · 30s SHA1
+                  </p>
+                  <div className="flex flex-wrap items-end gap-2">
+                    <div className="flex-1 min-w-[160px]">
+                      <label className={labelClassName} htmlFor="enableMfaCode">
+                        2. Enter 6-digit code
+                      </label>
+                      <input
+                        id="enableMfaCode"
+                        type="text"
+                        inputMode="numeric"
+                        maxLength={6}
+                        placeholder="123456"
+                        value={mfaVerifyCode}
+                        onChange={(e) => setMfaVerifyCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                        className={inputClassName}
+                        required
+                      />
+                    </div>
+                    <Button type="submit" variant="blue" size="sm" loading={mfaBusy}>
+                      Verify &amp; Enable
+                    </Button>
+                    <Button type="button" variant="ghost" size="sm" onClick={() => setMfaSetup(null)}>
+                      Cancel
+                    </Button>
+                  </div>
+                </form>
+              )}
+
+              {user?.mfaEnabled && (
+                <form onSubmit={handleDisableMfa} className="mt-4 flex flex-wrap items-end gap-2 border-t border-[#E2E8F0] pt-4">
+                  <div className="flex-1 min-w-[200px]">
+                    <label className={labelClassName} htmlFor="disableMfaPwd">
+                      Confirm password to disable MFA
+                    </label>
+                    <input
+                      id="disableMfaPwd"
+                      type="password"
+                      placeholder="Current password"
+                      value={mfaDisablePassword}
+                      onChange={(e) => setMfaDisablePassword(e.target.value)}
+                      className={inputClassName}
+                      required
+                    />
+                  </div>
+                  <Button type="submit" variant="outline" size="sm" loading={mfaBusy}>
+                    Disable MFA
+                  </Button>
+                </form>
+              )}
             </Card>
 
             <Card className="p-5">

@@ -20,6 +20,9 @@ import {
   revokeSession,
   revokeOtherSessions,
   exportMyData,
+  setupMfa,
+  enableMfa,
+  disableMfa,
 } from '../controllers/usersController.js';
 import {
   internalListMembers,
@@ -114,6 +117,9 @@ router.get('/users/sessions', authenticate, listSessions);
 router.delete('/users/sessions/:sessionId', authenticate, revokeSession);
 router.post('/users/sessions/revoke-others', authenticate, revokeOtherSessions);
 router.get('/users/me/export', authenticate, exportMyData);
+router.post('/users/me/mfa/setup', authenticate, setupMfa);
+router.post('/users/me/mfa/enable', authenticate, enableMfa);
+router.post('/users/me/mfa/disable', authenticate, disableMfa);
 router.delete('/users/me', authenticate, deleteMe);
 router.get('/users/dashboard', authenticate, getDashboardSummary);
 

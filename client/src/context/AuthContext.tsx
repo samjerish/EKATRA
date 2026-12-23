@@ -6,7 +6,11 @@ interface AuthContextValue {
   user: User | null;
   isLoading: boolean;
   isAuthenticated: boolean;
-  login: (email: string, password: string) => Promise<User>;
+  login: (
+    email: string,
+    password: string,
+    mfaCode?: string,
+  ) => Promise<{ user?: User; requiresMfa?: boolean }>;
   register: (payload: {
     fullName: string;
     email: string;
@@ -51,12 +55,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     bootstrapSession();
   }, [bootstrapSession]);
 
-  const login = useCallback(async (email: string, password: string) => {
-    const res = await api.post('/auth/login', { email, password });
+  const login = useCallback(async (email: string, password: string, mfaCode?: string) => {
+    const res = await api.post('/auth/login', { email, password, ...(mfaCode ? { mfaCode } : {}) });
+    if (res.data?.data?.requiresMfa) {
+      return { requiresMfa: true };
+    }
     const { accessToken, user: loggedUser } = res.data.data;
     setAccessToken(accessToken);
     setUser(loggedUser);
-    return loggedUser as User;
+    return { user: loggedUser as User, requiresMfa: false };
   }, []);
 
   const register = useCallback(

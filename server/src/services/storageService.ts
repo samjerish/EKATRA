@@ -61,14 +61,38 @@ function resolveSafeLocalPath(storageKey: string): string {
   return resolved;
 }
 
+const CATEGORY_FOLDER_MAP: Record<string, string> = {
+  'identity documents': 'identity',
+  'educational documents': 'education',
+  'financial documents': 'financial',
+  'government certificates': 'certificates',
+  'employment documents': 'employment',
+  'personal records': 'personal',
+  'other documents': 'other',
+};
+
+function toStorageCategoryFolder(category?: string): string {
+  if (!category) return 'other';
+  const normalized = category.trim().toLowerCase();
+  if (CATEGORY_FOLDER_MAP[normalized]) return CATEGORY_FOLDER_MAP[normalized];
+  const slug = normalized.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  return slug || 'other';
+}
+
 export async function storePrivateFile(params: {
   userId: string;
   buffer: Buffer;
   mimeType: string;
+  category?: string;
+  area?: 'my-drive' | 'profile';
 }): Promise<UploadResult> {
   const ext = MIME_TO_EXT[params.mimeType] || '.bin';
   const safeUserDir = params.userId.replace(/[^a-fA-F0-9]/g, '');
-  const storageKey = `${safeUserDir}/${uuidv4()}${ext}`;
+  const subPath =
+    params.area === 'profile'
+      ? 'profile'
+      : `my-drive/${toStorageCategoryFolder(params.category)}`;
+  const storageKey = `users/${safeUserDir}/${subPath}/${uuidv4()}${ext}`;
 
   if (env.storageDriver === 's3' && env.s3Bucket) {
     const client = getS3Client();
@@ -113,6 +137,20 @@ export async function deletePrivateFile(storageKey: string): Promise<void> {
 }
 
 export async function readPrivateFile(storageKey: string): Promise<Buffer> {
+  if (env.storageDriver === 's3' && env.s3Bucket) {
+    const client = getS3Client();
+    const res = await client.send(
+      new GetObjectCommand({
+        Bucket: env.s3Bucket,
+        Key: storageKey,
+      }),
+    );
+    if (!res.Body) {
+      throw new Error('Empty S3 object body');
+    }
+    const bytes = await res.Body.transformToByteArray();
+    return Buffer.from(bytes);
+  }
   const targetPath = resolveSafeLocalPath(storageKey);
   return fs.readFile(targetPath);
 }

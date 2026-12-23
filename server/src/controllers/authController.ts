@@ -24,6 +24,7 @@ import {
 import { logAudit } from '../services/auditService.js';
 import { syncRecommendationsForUser } from '../services/recommendationEngine.js';
 import { publishMemberEvent } from '../services/memberEvents.js';
+import { verifyTotpCode } from '../services/mfaService.js';
 
 const REFRESH_COOKIE_NAME = 'ekatra_refresh';
 
@@ -62,6 +63,7 @@ function serializeUser(user: InstanceType<typeof User>) {
     privacyConsentAt: user.privacyConsentAt,
     emailNotificationsEnabled: user.emailNotificationsEnabled,
     reminderDaysBeforeExpiry: user.reminderDaysBeforeExpiry,
+    mfaEnabled: Boolean(user.mfaEnabled),
     avatarUrl: user.avatarStorageKey
       ? `/api/users/${user._id.toString()}/avatar?v=${user.updatedAt?.getTime() || 1}`
       : '',
@@ -140,7 +142,7 @@ export async function register(req: Request, res: Response, next: NextFunction):
 export async function login(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     const data = loginSchema.parse(req.body);
-    const user = await User.findOne({ email: data.email }).select('+passwordHash');
+    const user = await User.findOne({ email: data.email }).select('+passwordHash +mfaSecret');
     if (!user) {
       throw new AppError('Invalid email or password.', 401, 'INVALID_CREDENTIALS');
     }
@@ -160,6 +162,29 @@ export async function login(req: Request, res: Response, next: NextFunction): Pr
 
     if (user.accountStatus === 'inactive') {
       throw new AppError('This account is inactive.', 403, 'ACCOUNT_INACTIVE');
+    }
+
+    if (user.mfaEnabled) {
+      if (!data.mfaCode) {
+        res.json({
+          success: true,
+          data: {
+            requiresMfa: true,
+          },
+        });
+        return;
+      }
+      if (!user.mfaSecret || !verifyTotpCode(user.mfaSecret, data.mfaCode)) {
+        await logAudit({
+          userId: user._id.toString(),
+          action: 'AUTH_MFA_FAILED',
+          resourceType: 'User',
+          resourceId: user._id.toString(),
+          ipAddress: req.ip,
+          userAgent: req.headers['user-agent'],
+        });
+        throw new AppError('Invalid 6-digit authenticator code.', 401, 'INVALID_MFA_CODE');
+      }
     }
 
     const { rawToken, expiresAt, sessionId } = await issueRefreshToken(user._id.toString(), {

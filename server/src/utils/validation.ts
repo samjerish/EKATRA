@@ -97,6 +97,7 @@ export const registerSchema = z.object({
 export const loginSchema = z.object({
   email: ekatraEmailSchema,
   password: z.string().min(1, 'Password is required'),
+  mfaCode: z.string().trim().optional(),
 });
 
 export const forgotPasswordSchema = z.object({

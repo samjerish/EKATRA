@@ -263,6 +263,8 @@ export async function uploadVaultDocument(
       userId,
       buffer: file.buffer,
       mimeType: file.mimetype,
+      category: (category || 'Other Documents').trim(),
+      area: 'my-drive',
     });
 
     const safeFilename = sanitizeFilename(file.originalname);
@@ -416,6 +418,8 @@ export async function uploadMultipleVaultDocuments(
         userId,
         buffer: file.buffer,
         mimeType: file.mimetype,
+        category: (category || 'Other Documents').trim(),
+        area: 'my-drive',
       });
 
       const safeFilename = sanitizeFilename(file.originalname);

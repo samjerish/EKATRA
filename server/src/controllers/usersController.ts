@@ -1,6 +1,12 @@
+import bcrypt from 'bcryptjs';
 import { Request, Response, NextFunction } from 'express';
 import { AuthRequest } from '../middleware/auth.js';
 import { User, IUser } from '../models/User.js';
+import {
+  buildOtpAuthUrl,
+  generateBase32Secret,
+  verifyTotpCode,
+} from '../services/mfaService.js';
 import { UserChecklist } from '../models/UserChecklist.js';
 import { GovernmentDocument } from '../models/GovernmentDocument.js';
 import { UserDocument } from '../models/UserDocument.js';
@@ -37,6 +43,7 @@ function formatUserResponse(user: IUser) {
     privacyConsentAt: user.privacyConsentAt,
     emailNotificationsEnabled: user.emailNotificationsEnabled,
     reminderDaysBeforeExpiry: user.reminderDaysBeforeExpiry,
+    mfaEnabled: Boolean(user.mfaEnabled),
     avatarUrl: user.avatarStorageKey
       ? `/api/users/${user._id.toString()}/avatar?v=${user.updatedAt?.getTime() || 1}`
       : '',
@@ -134,6 +141,7 @@ export async function uploadAvatar(
       userId: user._id.toString(),
       buffer: file.buffer,
       mimeType: file.mimetype,
+      area: 'profile',
     });
 
     user.avatarStorageKey = storageKey;
@@ -520,6 +528,100 @@ export async function deleteMe(req: AuthRequest, res: Response, next: NextFuncti
 
     res.clearCookie('ekatra_refresh', { path: '/api/auth' });
     res.json({ success: true, message: 'Your account and stored documents have been permanently deleted.' });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function setupMfa(
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const user = await User.findById(req.userId).select('+mfaSecret');
+    if (!user) {
+      throw new AppError('User not found', 404, 'NOT_FOUND');
+    }
+
+    const secret = generateBase32Secret();
+    user.mfaSecret = secret;
+    await user.save();
+
+    const otpauthUrl = buildOtpAuthUrl(user.email, secret, 'EKATRA');
+    res.json({
+      success: true,
+      data: {
+        secret,
+        otpauthUrl,
+      },
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function enableMfa(
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const code = String(req.body?.code || '').trim();
+    const user = await User.findById(req.userId).select('+mfaSecret');
+    if (!user || !user.mfaSecret) {
+      throw new AppError('Please initiate MFA setup first.', 400, 'MFA_NOT_INITIALIZED');
+    }
+    if (!verifyTotpCode(user.mfaSecret, code)) {
+      throw new AppError('Invalid 6-digit authenticator code.', 400, 'INVALID_MFA_CODE');
+    }
+
+    user.mfaEnabled = true;
+    await user.save();
+
+    await logAudit({
+      userId: user._id.toString(),
+      action: 'USER_MFA_ENABLED',
+      resourceType: 'User',
+      resourceId: user._id.toString(),
+      ipAddress: req.ip,
+    });
+
+    res.json({ success: true, data: formatUserResponse(user) });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function disableMfa(
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const password = String(req.body?.password || '');
+    const user = await User.findById(req.userId).select('+passwordHash +mfaSecret');
+    if (!user) {
+      throw new AppError('User not found', 404, 'NOT_FOUND');
+    }
+    const ok = password ? await bcrypt.compare(password, user.passwordHash) : false;
+    if (!ok) {
+      throw new AppError('Current password is required to disable MFA.', 401, 'INVALID_PASSWORD');
+    }
+
+    user.mfaEnabled = false;
+    user.mfaSecret = undefined;
+    await user.save();
+
+    await logAudit({
+      userId: user._id.toString(),
+      action: 'USER_MFA_DISABLED',
+      resourceType: 'User',
+      resourceId: user._id.toString(),
+      ipAddress: req.ip,
+    });
+
+    res.json({ success: true, data: formatUserResponse(user) });
   } catch (err) {
     next(err);
   }

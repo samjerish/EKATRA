@@ -27,6 +27,8 @@ export interface IUser extends Document {
   emailNotificationsEnabled: boolean;
   reminderDaysBeforeExpiry: number;
   avatarStorageKey?: string;
+  mfaEnabled: boolean;
+  mfaSecret?: string;
   passwordResetTokenHash?: string;
   passwordResetExpiresAt?: Date;
   createdAt: Date;
@@ -83,6 +85,8 @@ const userSchema = new Schema<IUser>(
     emailNotificationsEnabled: { type: Boolean, default: true },
     reminderDaysBeforeExpiry: { type: Number, default: 60, min: 7, max: 365 },
     avatarStorageKey: { type: String },
+    mfaEnabled: { type: Boolean, default: false },
+    mfaSecret: { type: String, select: false },
     passwordResetTokenHash: { type: String, select: false },
     passwordResetExpiresAt: { type: Date, select: false },
   },

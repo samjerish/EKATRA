@@ -1,3 +1,5 @@
+import fs from 'fs/promises';
+import path from 'path';
 import mongoose from 'mongoose';
 import { env } from './env.js';
 
@@ -30,14 +32,27 @@ export async function connectDatabase(): Promise<void> {
   }
 
   const { MongoMemoryServer } = await import('mongodb-memory-server');
+  const isTest = env.nodeEnv === 'test';
+  let instanceOpts: { dbName: string; dbPath?: string; storageEngine?: 'wiredTiger' } = {
+    dbName: 'ekatra',
+  };
+  if (!isTest) {
+    const dbPath = path.resolve(process.cwd(), '.mongo-data');
+    await fs.mkdir(dbPath, { recursive: true });
+    instanceOpts = { dbName: 'ekatra', dbPath, storageEngine: 'wiredTiger' };
+  }
   const mongod = await MongoMemoryServer.create({
-    instance: { dbName: 'ekatra' },
+    instance: instanceOpts,
   });
   memoryServerInstance = mongod;
   const uri = mongod.getUri();
   await mongoose.connect(uri);
   usingMemoryDb = true;
-  console.log('[DB] Connected to local MongoDB Memory Server (zero-config dev mode).');
+  console.log(
+    isTest
+      ? '[DB] Connected to ephemeral MongoDB Memory Server (test mode).'
+      : '[DB] Connected to persistent local MongoDB (.mongo-data).',
+  );
 }
 
 export async function disconnectDatabase(): Promise<void> {

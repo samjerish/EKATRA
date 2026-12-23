@@ -24,6 +24,8 @@ export function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const [serverError, setServerError] = useState('');
+  const [requiresMfa, setRequiresMfa] = useState(false);
+  const [mfaCode, setMfaCode] = useState('');
 
   const from = (location.state as { from?: string } | null)?.from || '/dashboard';
 
@@ -37,12 +39,18 @@ export function LoginPage() {
     setServerError('');
     try {
       const fullEmail = normalizeEkatraEmail(values.emailHandle);
-      const user = await login(fullEmail, values.password);
-      toast({
-        title: `Welcome back, ${user.fullName.split(' ')[0]}`,
-        description: `Signed in as ${user.email}`,
-      });
-      navigate(from, { replace: true });
+      const result = await login(fullEmail, values.password, requiresMfa ? mfaCode : undefined);
+      if (result.requiresMfa) {
+        setRequiresMfa(true);
+        return;
+      }
+      if (result.user) {
+        toast({
+          title: `Welcome back, ${result.user.fullName.split(' ')[0]}`,
+          description: `Signed in as ${result.user.email}`,
+        });
+        navigate(from, { replace: true });
+      }
     } catch (err) {
       setServerError(getApiErrorMessage(err, 'Invalid EKATRA email ID or password.'));
     }
@@ -109,8 +117,31 @@ export function LoginPage() {
             )}
           </div>
 
+          {requiresMfa && (
+            <div>
+              <label className={labelClassName} htmlFor="mfaCode">
+                6-Digit Authenticator Code
+              </label>
+              <input
+                id="mfaCode"
+                type="text"
+                inputMode="numeric"
+                maxLength={6}
+                autoComplete="one-time-code"
+                placeholder="123456"
+                value={mfaCode}
+                onChange={(e) => setMfaCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                className={inputClassName}
+                autoFocus
+              />
+              <p className="mt-1 text-[11px] text-[#64748B]">
+                Enter the 6-digit code from your authenticator app to complete sign in.
+              </p>
+            </div>
+          )}
+
           <Button type="submit" variant="blue" className="w-full" size="lg" loading={isSubmitting}>
-            Sign In
+            {requiresMfa ? 'Verify & Sign In' : 'Sign In'}
           </Button>
           <p className="text-center text-[11px] text-[#64748B]">
             One-time sign-in keeps this device authenticated until you sign out.

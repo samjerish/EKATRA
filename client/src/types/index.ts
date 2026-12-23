@@ -21,6 +21,7 @@ export interface User {
   privacyConsentAt: string;
   emailNotificationsEnabled: boolean;
   reminderDaysBeforeExpiry: number;
+  mfaEnabled?: boolean;
   avatarUrl?: string;
   createdAt: string;
 }
