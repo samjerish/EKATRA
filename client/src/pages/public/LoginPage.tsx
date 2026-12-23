@@ -42,7 +42,7 @@ export function LoginPage() {
         title: `Welcome back, ${user.fullName.split(' ')[0]}`,
         description: `Signed in as ${user.email}`,
       });
-      navigate(user.role === 'admin' && from === '/dashboard' ? '/admin' : from, { replace: true });
+      navigate(from, { replace: true });
     } catch (err) {
       setServerError(getApiErrorMessage(err, 'Invalid EKATRA email ID or password.'));
     }

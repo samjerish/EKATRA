@@ -10,7 +10,6 @@ import {
   LogOut,
   Menu,
   Settings,
-  ShieldCheck,
   UserCog,
   X,
 } from 'lucide-react';
@@ -107,16 +106,6 @@ export function ProfileAvatarButton({ size = 'h-8 w-8' }: { size?: string }) {
             <Settings className="h-4 w-4 text-[#174A7E]" />
             Settings &amp; Sessions
           </Link>
-          {user?.role === 'admin' && (
-            <Link
-              to="/admin"
-              onClick={() => setOpen(false)}
-              className="flex min-h-[36px] items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-[#174A7E] hover:bg-[#F5F7FA]"
-            >
-              <ShieldCheck className="h-4 w-4" />
-              Content Console
-            </Link>
-          )}
           <div className="my-1 border-t border-[#E8EDF2]" />
           <button
             type="button"
@@ -133,7 +122,7 @@ export function ProfileAvatarButton({ size = 'h-8 w-8' }: { size?: string }) {
 }
 
 export function InstitutionalHeader() {
-  const { isAuthenticated, user, logout } = useAuth();
+  const { isAuthenticated, logout } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -274,17 +263,6 @@ export function InstitutionalHeader() {
               >
                 <UserCog className="h-4 w-4 shrink-0" />
                 <span>Profile &amp; Settings</span>
-              </NavLink>
-            )}
-
-            {user?.role === 'admin' && (
-              <NavLink
-                to="/admin"
-                onClick={() => setDrawerOpen(false)}
-                className={mobileNavClass}
-              >
-                <ShieldCheck className="h-4 w-4 shrink-0" />
-                <span>Content Console</span>
               </NavLink>
             )}
           </nav>

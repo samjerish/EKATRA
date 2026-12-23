@@ -75,16 +75,7 @@ import {
   markAllNotificationsRead,
   deleteNotification,
 } from '../controllers/notificationsController.js';
-import {
-  getAdminOverview,
-  adminListDocuments,
-  adminCreateDocument,
-  adminUpdateDocument,
-  adminListGuides,
-  adminCreateGuide,
-  adminUpdateGuide,
-} from '../controllers/adminController.js';
-import { authenticate, requireRole } from '../middleware/auth.js';
+import { authenticate } from '../middleware/auth.js';
 import { uploadMiddleware } from '../middleware/upload.js';
 
 const authLimiter = rateLimit({
@@ -182,15 +173,5 @@ router.post('/notifications', authenticate, createReminder);
 router.patch('/notifications/read-all', authenticate, markAllNotificationsRead);
 router.patch('/notifications/:id/read', authenticate, markNotificationRead);
 router.delete('/notifications/:id', authenticate, deleteNotification);
-
-// Admin (Protected + RBAC)
-router.use('/admin', authenticate, requireRole('admin'));
-router.get('/admin/overview', getAdminOverview);
-router.get('/admin/documents', adminListDocuments);
-router.post('/admin/documents', adminCreateDocument);
-router.put('/admin/documents/:id', adminUpdateDocument);
-router.get('/admin/guides', adminListGuides);
-router.post('/admin/guides', adminCreateGuide);
-router.put('/admin/guides/:id', adminUpdateGuide);
 
 export default router;

@@ -22,10 +22,6 @@ import { VaultDetailPage } from './pages/app/VaultDetailPage';
 import { NotificationsPage } from './pages/app/NotificationsPage';
 import { ProfileSettingsPage } from './pages/app/ProfileSettingsPage';
 
-import { AdminOverviewPage } from './pages/admin/AdminOverviewPage';
-import { AdminDocumentsPage } from './pages/admin/AdminDocumentsPage';
-import { AdminGuidesPage } from './pages/admin/AdminGuidesPage';
-
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
@@ -68,11 +64,6 @@ export function App() {
               <Route path="/recommendations" element={<Navigate to="/dashboard" replace />} />
               <Route path="/profile" element={<ProtectedRoute><ProfileSettingsPage /></ProtectedRoute>} />
               <Route path="/settings" element={<ProtectedRoute><ProfileSettingsPage /></ProtectedRoute>} />
-
-              {/* Protected Admin Routes */}
-              <Route path="/admin" element={<ProtectedRoute requireAdmin><AdminOverviewPage /></ProtectedRoute>} />
-              <Route path="/admin/documents" element={<ProtectedRoute requireAdmin><AdminDocumentsPage /></ProtectedRoute>} />
-              <Route path="/admin/guides" element={<ProtectedRoute requireAdmin><AdminGuidesPage /></ProtectedRoute>} />
 
               {/* Fallback */}
               <Route path="*" element={<Navigate to="/" replace />} />

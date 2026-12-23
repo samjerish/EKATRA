@@ -123,27 +123,12 @@ describe('EKATRA API & Security Workflows', () => {
     expect(externalEmail.status).toBe(400);
   });
 
-  it('blocks unauthenticated access to private routes and enforces RBAC on admin routes', async () => {
+  it('blocks unauthenticated access to private routes', async () => {
     const unauth = await request(app).get('/api/vault');
     expect(unauth.status).toBe(401);
 
-    const citizenAdmin = await request(app)
-      .get('/api/admin/overview')
-      .set('Authorization', `Bearer ${citizenToken}`);
-    expect(citizenAdmin.status).toBe(403);
-
-    const adminLogin = await request(app).post('/api/auth/login').send({
-      email: env.seedAdminEmail,
-      password: env.seedAdminPassword,
-    });
-    expect(adminLogin.status).toBe(200);
-    adminToken = adminLogin.body.data.accessToken;
-
-    const okAdmin = await request(app)
-      .get('/api/admin/overview')
-      .set('Authorization', `Bearer ${adminToken}`);
-    expect(okAdmin.status).toBe(200);
-    expect(okAdmin.body.data.stats.totalDocuments).toBeGreaterThanOrEqual(16);
+    const unauthChecklist = await request(app).get('/api/checklist');
+    expect(unauthChecklist.status).toBe(401);
   });
 
   it('supports checklist CRUD and updates dashboard completion metrics', async () => {
