@@ -1,12 +1,16 @@
-import { FormEvent, useCallback, useEffect, useState } from 'react';
+import { FormEvent, useCallback, useEffect, useRef, useState } from 'react';
 import {
   Activity,
+  Bell,
   Lock,
   LogOut,
   RefreshCw,
   Search,
   ShieldCheck,
   Users,
+  Volume2,
+  VolumeX,
+  X,
 } from 'lucide-react';
 import { adminApi, setAdminToken } from './api';
 
@@ -48,6 +52,55 @@ function formatDateTime(d?: string) {
   return Number.isNaN(dt.getTime()) ? '—' : dt.toLocaleString('en-IN');
 }
 
+interface MemberEventItem {
+  seq: number;
+  eventType: 'logged_in' | 'registered';
+  userId: string;
+  name: string;
+  timestamp: string;
+}
+
+function playLoginChime(audioCtx: AudioContext | null) {
+  if (!audioCtx) return;
+  try {
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+    const now = audioCtx.currentTime;
+    const playTone = (freq: number, startOffset: number, duration: number) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now + startOffset);
+      gain.gain.setValueAtTime(0.001, now + startOffset);
+      gain.gain.exponentialRampToValueAtTime(0.18, now + startOffset + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + startOffset + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now + startOffset);
+      osc.stop(now + startOffset + duration);
+    };
+    playTone(659.25, 0, 0.22); // E5
+    playTone(880.0, 0.14, 0.32); // A5
+  } catch {
+    // Ignore audio errors in headless/restricted browsers
+  }
+}
+
+function speakLoginNotice(name: string) {
+  try {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(`${name} logged in`);
+      utter.rate = 1.0;
+      utter.pitch = 1.0;
+      window.speechSynthesis.speak(utter);
+    }
+  } catch {
+    // Ignore speech synthesis errors
+  }
+}
+
 export default function App() {
   const [admin, setAdmin] = useState<AdminIdentity | null>(null);
   const [username, setUsername] = useState('');
@@ -65,8 +118,12 @@ export default function App() {
   const [auditLogs, setAuditLogs] = useState<AuditRow[]>([]);
   const [loadingData, setLoadingData] = useState(false);
   const [dataError, setDataError] = useState('');
+  const [soundEnabled, setSoundEnabled] = useState(true);
+  const [liveAlerts, setLiveAlerts] = useState<MemberEventItem[]>([]);
 
   const [mfaSetupSecret, setMfaSetupSecret] = useState('');
+  const lastSeqRef = useRef<number | null>(null);
+  const audioCtxRef = useRef<AudioContext | null>(null);
 
   const fetchMembers = useCallback(async () => {
     setLoadingData(true);
@@ -109,8 +166,70 @@ export default function App() {
     }
   }, [admin, tab, fetchAuditLogs]);
 
+  // Real-time polling for citizen login/registration events
+  useEffect(() => {
+    if (!admin) {
+      lastSeqRef.current = null;
+      return;
+    }
+
+    let cancelled = false;
+    const pollEvents = async () => {
+      try {
+        const params =
+          lastSeqRef.current !== null ? { since: String(lastSeqRef.current) } : undefined;
+        const res = await adminApi.get('/member-events', { params });
+        if (cancelled) return;
+        const { latestSeq, events } = (res.data?.data || {
+          latestSeq: 0,
+          events: [],
+        }) as { latestSeq: number; events: MemberEventItem[] };
+
+        if (lastSeqRef.current === null) {
+          lastSeqRef.current = latestSeq;
+          return;
+        }
+
+        if (events.length > 0) {
+          lastSeqRef.current = latestSeq;
+          setLiveAlerts((prev) => [...events.slice().reverse(), ...prev].slice(0, 5));
+          fetchMembers();
+          if (soundEnabled) {
+            playLoginChime(audioCtxRef.current);
+            const latest = events[events.length - 1];
+            speakLoginNotice(latest.name);
+          }
+        }
+      } catch {
+        // Ignore transient polling errors
+      }
+    };
+
+    pollEvents();
+    const timer = setInterval(pollEvents, 2500);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
+  }, [admin, soundEnabled, fetchMembers]);
+
+  const unlockAudio = () => {
+    try {
+      const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      if (Ctx && !audioCtxRef.current) {
+        audioCtxRef.current = new Ctx();
+      }
+      if (audioCtxRef.current?.state === 'suspended') {
+        audioCtxRef.current.resume().catch(() => {});
+      }
+    } catch {
+      // Ignore
+    }
+  };
+
   const handleLogin = async (e: FormEvent) => {
     e.preventDefault();
+    unlockAudio();
     setAuthError('');
     setAuthLoading(true);
     try {
@@ -288,6 +407,25 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                unlockAudio();
+                setSoundEnabled((v) => !v);
+              }}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-medium text-[#12345A] hover:bg-[#F5F7FA]"
+              title="Toggle login notification sound"
+            >
+              {soundEnabled ? (
+                <>
+                  <Volume2 className="h-3.5 w-3.5 text-[#16794B]" /> Sound On
+                </>
+              ) : (
+                <>
+                  <VolumeX className="h-3.5 w-3.5 text-[#64748B]" /> Muted
+                </>
+              )}
+            </button>
             {!admin.mfaEnabled && (
               <button
                 type="button"
@@ -310,6 +448,34 @@ export default function App() {
       </header>
 
       <main className="mx-auto max-w-6xl space-y-5 px-4 py-6 sm:px-6">
+        {liveAlerts.length > 0 && (
+          <div className="space-y-2" aria-live="polite">
+            {liveAlerts.map((ev) => (
+              <div
+                key={ev.seq}
+                className="flex items-center justify-between gap-3 rounded border border-[#A7F3D0] bg-[#ECFDF5] px-4 py-2.5 text-xs text-[#16794B]"
+              >
+                <div className="flex items-center gap-2.5">
+                  <Bell className="h-4 w-4 shrink-0" />
+                  <span>
+                    <strong className="font-semibold text-[#12345A]">{ev.name}</strong> logged in
+                    {ev.eventType === 'registered' ? ' (new account registered)' : ''} ·{' '}
+                    <span className="text-[#64748B]">{formatDateTime(ev.timestamp)}</span>
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setLiveAlerts((prev) => prev.filter((a) => a.seq !== ev.seq))}
+                  className="text-[#64748B] hover:text-[#12345A]"
+                  aria-label="Dismiss notification"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+
         <div className="rounded border border-[#CBD5E1] bg-white px-4 py-3 text-xs leading-relaxed text-[#273444]">
           <strong className="text-[#12345A]">Restricted Access Boundary:</strong> This separate administrator application can
           view only the allowlisted Member Directory (User ID, Name, Age, Account Status, Joined

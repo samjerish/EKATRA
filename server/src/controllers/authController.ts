@@ -23,6 +23,7 @@ import {
 } from '../services/tokenService.js';
 import { logAudit } from '../services/auditService.js';
 import { syncRecommendationsForUser } from '../services/recommendationEngine.js';
+import { publishMemberEvent } from '../services/memberEvents.js';
 
 const REFRESH_COOKIE_NAME = 'ekatra_refresh';
 
@@ -115,6 +116,14 @@ export async function register(req: Request, res: Response, next: NextFunction):
       ipAddress: req.ip,
       userAgent: req.headers['user-agent'],
     });
+    publishMemberEvent({
+      eventType: 'registered',
+      userId: user._id.toString(),
+      name: user.fullName,
+      age: typeof user.age === 'number' ? user.age : null,
+      accountStatus: user.accountStatus || 'active',
+      joinedDate: user.createdAt,
+    });
 
     res.status(201).json({
       success: true,
@@ -172,6 +181,14 @@ export async function login(req: Request, res: Response, next: NextFunction): Pr
       resourceId: user._id.toString(),
       ipAddress: req.ip,
       userAgent: req.headers['user-agent'],
+    });
+    publishMemberEvent({
+      eventType: 'logged_in',
+      userId: user._id.toString(),
+      name: user.fullName,
+      age: typeof user.age === 'number' ? user.age : null,
+      accountStatus: user.accountStatus || 'active',
+      joinedDate: user.createdAt,
     });
 
     res.json({

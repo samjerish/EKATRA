@@ -106,6 +106,29 @@ export async function listAdminAuditLogs(req: AdminRequest, res: Response): Prom
   });
 }
 
+export async function listMemberEvents(req: AdminRequest, res: Response): Promise<void> {
+  const since = typeof req.query.since === 'string' ? req.query.since : '';
+  const url = `${env.memberServiceUrl}/api/internal/member-events${since ? `?since=${encodeURIComponent(since)}` : ''}`;
+  try {
+    const upstream = await fetch(url, {
+      headers: { 'x-internal-service-key': env.internalServiceSecret },
+    });
+    if (!upstream.ok) {
+      res.json({ success: true, data: { latestSeq: 0, events: [] } });
+      return;
+    }
+    const payload = (await upstream.json()) as {
+      data?: { latestSeq: number; events: unknown[] };
+    };
+    res.json({
+      success: true,
+      data: payload.data || { latestSeq: 0, events: [] },
+    });
+  } catch {
+    res.json({ success: true, data: { latestSeq: 0, events: [] } });
+  }
+}
+
 export async function denyForbiddenUserResource(req: AdminRequest, res: Response): Promise<void> {
   await AdminAuditLog.create({
     adminId: req.admin?._id,

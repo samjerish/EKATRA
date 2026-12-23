@@ -21,7 +21,10 @@ import {
   revokeOtherSessions,
   exportMyData,
 } from '../controllers/usersController.js';
-import { internalListMembers } from '../controllers/internalMembersController.js';
+import {
+  internalListMembers,
+  internalListMemberEvents,
+} from '../controllers/internalMembersController.js';
 import {
   listCategories,
   listDocuments,
@@ -118,6 +121,7 @@ router.get('/users/dashboard', authenticate, getDashboardSummary);
 
 // Restricted internal member projection for the separate Admin service
 router.get('/internal/members', internalListMembers);
+router.get('/internal/member-events', internalListMemberEvents);
 
 // Public Government Document Directory & What's Needed matcher
 router.get('/documents/categories', listCategories);

@@ -15,6 +15,7 @@ import {
 import {
   denyForbiddenUserResource,
   listAdminAuditLogs,
+  listMemberEvents,
   listRestrictedMembers,
 } from './controllers/membersController.js';
 
@@ -107,6 +108,12 @@ export function createAdminApp() {
     authenticateAdmin,
     requireAdminRole('super_admin', 'member_auditor'),
     listRestrictedMembers,
+  );
+  app.get(
+    '/api/member-events',
+    authenticateAdmin,
+    requireAdminRole('super_admin', 'member_auditor'),
+    listMemberEvents,
   );
   app.get(
     '/api/audit-logs',

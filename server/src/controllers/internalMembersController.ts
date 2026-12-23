@@ -2,6 +2,7 @@ import crypto from 'crypto';
 import { Request, Response, NextFunction } from 'express';
 import { env } from '../config/env.js';
 import { User } from '../models/User.js';
+import { getMemberEventsSince } from '../services/memberEvents.js';
 import { AppError } from '../utils/errors.js';
 
 /**
@@ -69,6 +70,34 @@ export async function internalListMembers(
         },
         members: allowlisted,
       },
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function internalListMemberEvents(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const provided = String(req.headers['x-internal-service-key'] || '');
+    const expected = env.internalServiceSecret;
+
+    const a = Buffer.from(provided, 'utf8');
+    const b = Buffer.from(expected, 'utf8');
+    if (a.length === 0 || a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+      throw new AppError('Restricted internal service endpoint.', 403, 'INTERNAL_AUTH_REQUIRED');
+    }
+
+    const sinceRaw = req.query.since;
+    const sinceSeq = typeof sinceRaw === 'string' && sinceRaw !== '' ? Number(sinceRaw) : -1;
+    const result = getMemberEventsSince(Number.isFinite(sinceSeq) ? sinceSeq : -1);
+
+    res.json({
+      success: true,
+      data: result,
     });
   } catch (err) {
     next(err);
