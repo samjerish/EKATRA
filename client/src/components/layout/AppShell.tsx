@@ -28,10 +28,7 @@ const CITIZEN_NAV = [
   { to: '/notifications', label: 'Notifications', icon: Bell },
 ];
 
-const PUBLIC_NAV = [
-  { to: '/documents', label: 'Government Documents', icon: FileText },
-  { to: '/guides', label: 'Application Guides', icon: BookOpen },
-];
+const PUBLIC_NAV: typeof CITIZEN_NAV = [];
 
 function resolveAvatarSrc(avatarUrl?: string): string {
   if (!avatarUrl) return '';
@@ -195,7 +192,7 @@ export function InstitutionalHeader() {
                 <ProfileAvatarButton size="h-8 w-8" />
               </div>
             ) : (
-              <div className="ml-2 flex items-center gap-2 border-l border-[#E8EDF2] pl-4">
+              <div className="flex items-center gap-2">
                 <Link
                   to="/login"
                   className="rounded border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-medium text-[#12345A] hover:bg-[#F5F7FA]"
