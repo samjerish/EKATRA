@@ -211,15 +211,19 @@ export function InstitutionalHeader() {
 
           {/* Mobile Controls */}
           <div className="flex items-center gap-2 py-2 lg:hidden">
-            {isAuthenticated && <ProfileAvatarButton size="h-8 w-8" />}
-            <button
-              type="button"
-              onClick={() => setDrawerOpen(true)}
-              className="flex h-9 w-9 items-center justify-center rounded border border-[#CBD5E1] text-[#12345A] hover:bg-[#F5F7FA]"
-              aria-label="Open navigation menu"
-            >
-              <Menu className="h-5 w-5" />
-            </button>
+            {isAuthenticated && (
+              <>
+                <ProfileAvatarButton size="h-8 w-8" />
+                <button
+                  type="button"
+                  onClick={() => setDrawerOpen(true)}
+                  className="flex h-9 w-9 items-center justify-center rounded border border-[#CBD5E1] text-[#12345A] hover:bg-[#F5F7FA]"
+                  aria-label="Open navigation menu"
+                >
+                  <Menu className="h-5 w-5" />
+                </button>
+              </>
+            )}
           </div>
         </div>
       </header>
@@ -285,8 +289,8 @@ export function InstitutionalHeader() {
             )}
           </nav>
 
-          <div className="border-t border-[#E8EDF2] p-3 safe-pb">
-            {isAuthenticated ? (
+          {isAuthenticated && (
+            <div className="border-t border-[#E8EDF2] p-3 safe-pb">
               <button
                 type="button"
                 onClick={handleMobileSignOut}
@@ -295,25 +299,8 @@ export function InstitutionalHeader() {
                 <LogOut className="h-4 w-4" />
                 Sign Out
               </button>
-            ) : (
-              <div className="grid grid-cols-2 gap-2">
-                <Link
-                  to="/login"
-                  onClick={() => setDrawerOpen(false)}
-                  className="flex min-h-[40px] items-center justify-center rounded border border-[#CBD5E1] bg-white text-xs font-medium text-[#12345A]"
-                >
-                  Sign In
-                </Link>
-                <Link
-                  to="/register"
-                  onClick={() => setDrawerOpen(false)}
-                  className="flex min-h-[40px] items-center justify-center rounded bg-[#12345A] text-xs font-medium text-white"
-                >
-                  Register
-                </Link>
-              </div>
-            )}
-          </div>
+            </div>
+          )}
         </aside>
       </div>
     </>

@@ -68,8 +68,8 @@ export function LandingPage() {
               </div>
             </div>
 
-            {/* Right-Side Logo & Name Below */}
-            <div className="flex justify-center md:col-span-4 md:justify-end">
+            {/* Right-Side Logo & Name Below (Desktop only) */}
+            <div className="hidden md:col-span-4 md:flex md:justify-end">
               <div className="flex w-full max-w-[240px] flex-col items-center justify-center rounded border border-[#E8EDF2] bg-[#F5F7FA] px-6 py-8 text-center">
                 <EkatraLogo size={64} showText={false} />
                 <span className="mt-4 text-xl font-bold tracking-[0.06em] text-[#12345A]">
