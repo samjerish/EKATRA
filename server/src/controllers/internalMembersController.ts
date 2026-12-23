@@ -61,6 +61,7 @@ export async function internalListMembers(
       joinedDate: m.createdAt,
     }));
 
+    res.setHeader('Cache-Control', 'no-store');
     res.json({
       success: true,
       data: {
@@ -95,6 +96,7 @@ export async function internalListMemberEvents(
     const sinceSeq = typeof sinceRaw === 'string' && sinceRaw !== '' ? Number(sinceRaw) : -1;
     const result = getMemberEventsSince(Number.isFinite(sinceSeq) ? sinceSeq : -1);
 
+    res.setHeader('Cache-Control', 'no-store');
     res.json({
       success: true,
       data: result,

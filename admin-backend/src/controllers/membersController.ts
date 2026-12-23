@@ -75,6 +75,7 @@ export async function listRestrictedMembers(req: AdminRequest, res: Response): P
       detail: search ? `search="${search}" (${members.length} rows)` : `${members.length} rows`,
     });
 
+    res.setHeader('Cache-Control', 'no-store');
     res.json({
       success: true,
       data: {
@@ -120,6 +121,7 @@ export async function listMemberEvents(req: AdminRequest, res: Response): Promis
     const payload = (await upstream.json()) as {
       data?: { latestSeq: number; events: unknown[] };
     };
+    res.setHeader('Cache-Control', 'no-store');
     res.json({
       success: true,
       data: payload.data || { latestSeq: 0, events: [] },
