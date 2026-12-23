@@ -58,6 +58,15 @@ export function createApp() {
   app.use(express.urlencoded({ extended: true, limit: '1mb' }));
   app.use(cookieParser());
 
+  app.get('/', (_req, res) => {
+    res.json({
+      success: true,
+      service: 'ekatra-citizen-api',
+      health: '/api/health',
+      clientUrl: env.clientUrl,
+    });
+  });
+
   // Mount REST API
   app.use('/api', apiRoutes);
 

@@ -62,6 +62,15 @@ export function createAdminApp() {
     legacyHeaders: false,
   });
 
+  app.get('/', (_req, res) => {
+    res.json({
+      success: true,
+      service: 'ekatra-admin-api',
+      health: '/api/health',
+      adminPortalUrl: env.adminClientUrl,
+    });
+  });
+
   app.get('/api/health', (_req, res) => {
     res.json({
       success: true,
