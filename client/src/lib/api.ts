@@ -75,10 +75,25 @@ api.interceptors.response.use(
   },
 );
 
+export function isStaticPreviewWithoutApi(): boolean {
+  if (import.meta.env.VITE_API_URL) return false;
+  if (typeof window === 'undefined') return false;
+  return !['localhost', '127.0.0.1'].includes(window.location.hostname);
+}
+
 export function getApiErrorMessage(err: unknown, fallback = 'Something went wrong. Please try again.'): string {
   if (axios.isAxiosError(err)) {
     const payload = err.response?.data as { error?: { message?: string }; message?: string } | undefined;
-    return payload?.error?.message || payload?.message || err.message || fallback;
+    if (payload?.error?.message) return payload.error.message;
+    if (payload?.message) return payload.message;
+
+    if (
+      isStaticPreviewWithoutApi() &&
+      (!err.response || err.response.status === 404 || err.response.status === 405)
+    ) {
+      return 'Account creation and My Drive require a running EKATRA backend server. Use http://localhost:5173 locally or set VITE_API_URL for your hosted backend.';
+    }
+    return err.message || fallback;
   }
   if (err instanceof Error) return err.message;
   return fallback;

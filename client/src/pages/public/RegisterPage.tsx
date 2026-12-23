@@ -9,7 +9,7 @@ import { inputClassName, labelClassName } from '../../components/ui/Modal';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { INDIAN_STATES, LANGUAGES, normalizeEkatraEmail } from '../../lib/constants';
-import { getApiErrorMessage } from '../../lib/api';
+import { getApiErrorMessage, isStaticPreviewWithoutApi } from '../../lib/api';
 
 const schema = z.object({
   fullName: z.string().min(2, 'Full name is required'),
@@ -86,6 +86,16 @@ export function RegisterPage() {
           <p className="mt-1 text-xs text-[#64748B]">
             Choose a dedicated website email ID ending with <strong>@ekatra.com</strong>. No Aadhaar or PAN required.
           </p>
+
+          {isStaticPreviewWithoutApi() && (
+            <div className="mt-4 rounded border border-[#F6E0A6] bg-[#FEF9EC] px-3 py-2.5 text-xs leading-relaxed text-[#B7791F]">
+              GitHub Pages serves the static frontend only. To register and sync documents, open your local full-stack app at{' '}
+              <a href="http://localhost:5173/register" className="font-semibold underline">
+                http://localhost:5173/register
+              </a>{' '}
+              or configure <code className="font-mono">VITE_API_URL</code>.
+            </div>
+          )}
 
         {serverError && (
           <div className="mt-4 rounded border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-xs font-medium text-[#B91C1C]">
