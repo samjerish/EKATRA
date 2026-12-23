@@ -189,14 +189,14 @@ export function WhatsNeededPage() {
               <ProgressBar value={check.summary.readinessPercentage} className="mt-2.5 h-2" />
 
               <div className="mt-3 flex flex-wrap gap-x-6 gap-y-1 border-t border-[#E8EDF2] pt-3 text-xs text-[#64748B]">
-                <span>
-                  Last updated:{' '}
-                  <strong className="text-[#12345A]">
-                    {check.document.requirementsUpdatedAt
-                      ? formatDate(check.document.requirementsUpdatedAt)
-                      : 'Not recorded'}
-                  </strong>
-                </span>
+                {check.document.requirementsUpdatedAt && (
+                  <span>
+                    Last updated:{' '}
+                    <strong className="text-[#12345A]">
+                      {formatDate(check.document.requirementsUpdatedAt)}
+                    </strong>
+                  </span>
+                )}
                 <span>
                   Last verified:{' '}
                   <strong className="text-[#12345A]">

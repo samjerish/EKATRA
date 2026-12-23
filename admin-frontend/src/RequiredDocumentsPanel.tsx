@@ -227,12 +227,14 @@ export function RequiredDocumentsPanel() {
 
           {activeDoc && (
             <div className="flex flex-wrap gap-4 text-xs text-[#64748B]">
-              <span>
-                Last updated:{' '}
-                <strong className="text-[#12345A]">
-                  {formatDisplayDate(activeDoc.requirementsUpdatedAt)}
-                </strong>
-              </span>
+              {activeDoc.requirementsUpdatedAt && (
+                <span>
+                  Last updated:{' '}
+                  <strong className="text-[#12345A]">
+                    {formatDisplayDate(activeDoc.requirementsUpdatedAt)}
+                  </strong>
+                </span>
+              )}
               <span>
                 Last verified:{' '}
                 <strong className="text-[#12345A]">
