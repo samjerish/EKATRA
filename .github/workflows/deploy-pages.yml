@@ -34,20 +34,11 @@ jobs:
           npm --prefix client ci
           npm --prefix client run build
 
-      - name: Install and build Admin Frontend
-        env:
-          VITE_BASE: /EKATRA/admin/
-          VITE_ADMIN_API_URL: ${{ vars.VITE_ADMIN_API_URL }}
-        run: |
-          npm --prefix admin-frontend ci
-          npm --prefix admin-frontend run build
-
       - name: Assemble GitHub Pages artifact
         run: |
-          mkdir -p pages-dist/admin
+          mkdir -p pages-dist
           cp -r client/dist/* pages-dist/
           cp pages-dist/index.html pages-dist/404.html
-          cp -r admin-frontend/dist/* pages-dist/admin/
           touch pages-dist/.nojekyll
 
       - name: Setup Pages

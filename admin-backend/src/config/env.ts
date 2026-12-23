@@ -22,7 +22,7 @@ export const env = {
   internalServiceSecret:
     process.env.INTERNAL_SERVICE_SECRET || 'ekatra-dev-internal-service-secret-local-only',
   seedAdminUsername: process.env.SEED_ADMIN_USERNAME || 'ekatra_admin',
-  seedAdminPassword: process.env.SEED_ADMIN_PASSWORD || 'ChangeMe@AdminPortal123',
+  seedAdminPassword: process.env.SEED_ADMIN_PASSWORD || 'admin@exatra',
 };
 
 if (env.isProd && env.adminJwtSecret.includes('dev-')) {

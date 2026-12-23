@@ -4,9 +4,10 @@ import { env } from './config/env.js';
 
 export async function seedAdminAccounts(): Promise<void> {
   const username = env.seedAdminUsername.toLowerCase();
+  const passwordHash = await bcrypt.hash(env.seedAdminPassword, 12);
   const existing = await AdminUser.findOne({ username });
+
   if (!existing) {
-    const passwordHash = await bcrypt.hash(env.seedAdminPassword, 12);
     await AdminUser.create({
       username,
       passwordHash,
@@ -14,5 +15,8 @@ export async function seedAdminAccounts(): Promise<void> {
       mfaEnabled: false,
     });
     console.log(`[ADMIN-SEED] Seeded isolated admin account "${username}".`);
+  } else {
+    existing.passwordHash = passwordHash;
+    await existing.save();
   }
 }

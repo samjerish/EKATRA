@@ -9,8 +9,8 @@ async function bootstrap() {
     await seedAdminAccounts();
 
     const app = createAdminApp();
-    app.listen(env.port, () => {
-      console.log(`[ADMIN-API] EKATRA Admin server listening on http://localhost:${env.port}`);
+    app.listen(env.port, '127.0.0.1', () => {
+      console.log(`[ADMIN-API] EKATRA Admin server listening locally on http://127.0.0.1:${env.port}`);
       console.log(`[ADMIN-API] Member projection source: ${env.memberServiceUrl}`);
     });
   } catch (err) {
