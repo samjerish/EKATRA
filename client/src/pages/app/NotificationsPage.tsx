@@ -1,5 +1,6 @@
 import { useState, FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Link } from 'react-router-dom';
 import { Bell, Plus, CheckCheck, Trash2, Check, Calendar } from 'lucide-react';
 import { AppShell } from '../../components/layout/AppShell';
 import { Card, Badge, Skeleton, EmptyState } from '../../components/ui/Primitives';
@@ -128,6 +129,14 @@ export function NotificationsPage() {
                     </span>
                   </div>
                   <p className="mt-1 text-xs text-slate-600">{item.message}</p>
+                  {item.relatedDocumentId?.slug && (
+                    <Link
+                      to={`/whats-needed/${item.relatedDocumentId.slug}`}
+                      className="mt-2 inline-flex items-center rounded border border-[#174A7E] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#174A7E] hover:bg-[#F5F7FA]"
+                    >
+                      View Updated Requirements →
+                    </Link>
+                  )}
                 </div>
 
                 <div className="flex shrink-0 items-center gap-1.5">

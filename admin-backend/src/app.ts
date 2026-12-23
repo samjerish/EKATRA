@@ -14,9 +14,13 @@ import {
 } from './controllers/adminAuthController.js';
 import {
   denyForbiddenUserResource,
+  getAdminRequiredDocumentHistory,
   listAdminAuditLogs,
+  listAdminRequiredDocuments,
   listMemberEvents,
   listRestrictedMembers,
+  previewAdminRequiredDocuments,
+  updateAdminRequiredDocuments,
 } from './controllers/membersController.js';
 
 export function createAdminApp() {
@@ -120,6 +124,32 @@ export function createAdminApp() {
     authenticateAdmin,
     requireAdminRole('super_admin', 'member_auditor'),
     listAdminAuditLogs,
+  );
+
+  // Required Documents Management (scoped strictly to supporting-document lists)
+  app.get(
+    '/api/required-documents',
+    authenticateAdmin,
+    requireAdminRole('super_admin', 'member_auditor'),
+    listAdminRequiredDocuments,
+  );
+  app.post(
+    '/api/required-documents/:id/preview',
+    authenticateAdmin,
+    requireAdminRole('super_admin'),
+    previewAdminRequiredDocuments,
+  );
+  app.put(
+    '/api/required-documents/:id',
+    authenticateAdmin,
+    requireAdminRole('super_admin'),
+    updateAdminRequiredDocuments,
+  );
+  app.get(
+    '/api/required-documents/:id/history',
+    authenticateAdmin,
+    requireAdminRole('super_admin', 'member_auditor'),
+    getAdminRequiredDocumentHistory,
   );
 
   // Explicitly deny and audit any attempt to access user documents, Drive, or personal data

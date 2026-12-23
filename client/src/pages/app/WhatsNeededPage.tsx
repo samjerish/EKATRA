@@ -8,6 +8,7 @@ import { Button } from '../../components/ui/Button';
 import { useToast } from '../../context/ToastContext';
 import { useAuth } from '../../context/AuthContext';
 import { api, getApiErrorMessage } from '../../lib/api';
+import { formatDate, getVerificationMeta } from '../../lib/constants';
 import { GovernmentDocument, RequirementItemResult, RequirementsCheckResponse } from '../../types';
 
 const STATUS_META = {
@@ -168,23 +169,68 @@ export function WhatsNeededPage() {
           />
         ) : (
           <>
-            {/* Readiness Summary Strip */}
+            {/* Readiness & Last Updated Information */}
             <section className="rounded border border-[#E8EDF2] bg-white p-4 sm:p-5">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span className="font-semibold text-[#12345A]">
-                  {check.document.name} — Mandatory Proof Readiness
-                </span>
-                <span className="tabular-nums text-[#64748B]">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="text-sm font-bold text-[#12345A]">
+                    {check.document.name} – Required Documents
+                  </h2>
+                  <Badge className={getVerificationMeta(check.document.verificationStatus).className}>
+                    {getVerificationMeta(check.document.verificationStatus).label}
+                  </Badge>
+                </div>
+                <span className="text-xs font-medium tabular-nums text-[#64748B]">
                   {check.summary.mandatoryAvailable} of {check.summary.mandatoryTotal} mandatory
                   documents available ({check.summary.readinessPercentage}%)
                 </span>
               </div>
+
               <ProgressBar value={check.summary.readinessPercentage} className="mt-2.5 h-2" />
-              <p className="mt-2 text-[11.5px] text-[#64748B]">
-                Fees: <strong className="text-[#273444]">{check.document.fees}</strong> · Authority:{' '}
-                <strong className="text-[#273444]">{check.document.issuingAuthority}</strong>.
-                Note: Matching a personal file in My Drive helps you prepare; it does not mark the
-                file as government-verified.
+
+              <div className="mt-3 flex flex-wrap gap-x-6 gap-y-1 border-t border-[#E8EDF2] pt-3 text-xs text-[#64748B]">
+                <span>
+                  Last updated:{' '}
+                  <strong className="text-[#12345A]">
+                    {check.document.requirementsUpdatedAt
+                      ? formatDate(check.document.requirementsUpdatedAt)
+                      : 'Not recorded'}
+                  </strong>
+                </span>
+                <span>
+                  Last verified:{' '}
+                  <strong className="text-[#12345A]">
+                    {check.document.lastVerifiedAt
+                      ? formatDate(check.document.lastVerifiedAt)
+                      : 'Requires verification'}
+                  </strong>
+                </span>
+                <span>
+                  Source:{' '}
+                  {check.document.requirementsSourceUrl || check.document.officialApplicationUrl ? (
+                    <a
+                      href={
+                        check.document.requirementsSourceUrl ||
+                        check.document.officialApplicationUrl
+                      }
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 font-semibold text-[#174A7E] hover:underline"
+                    >
+                      {check.document.requirementsSourceLabel || check.document.issuingAuthority}
+                      <ExternalLink className="h-3 w-3" />
+                    </a>
+                  ) : (
+                    <strong className="text-[#12345A]">
+                      {check.document.requirementsSourceLabel || check.document.issuingAuthority}
+                    </strong>
+                  )}
+                </span>
+              </div>
+
+              <p className="mt-2 text-[11px] text-[#64748B]">
+                Matching a personal file in My Drive helps you track readiness; uploaded copies are
+                self-uploaded and not government-verified.
               </p>
             </section>
 
@@ -207,8 +253,14 @@ export function WhatsNeededPage() {
                         <tr key={item.key} className="hover:bg-[#F5F7FA]">
                           <td className="px-5 py-3.5">
                             <p className="font-semibold text-[#12345A]">{item.label}</p>
+                            {item.description && (
+                              <p className="mt-0.5 text-[11px] text-[#273444]">{item.description}</p>
+                            )}
                             <p className="mt-0.5 text-[11px] text-[#64748B]">
-                              Accepted: {item.acceptedFormats.join(', ')}
+                              Accepted formats: {item.acceptedFormats.join(', ')}
+                              {item.acceptedAlternatives && item.acceptedAlternatives.length > 0 && (
+                                <> · Alternatives: {item.acceptedAlternatives.join(', ')}</>
+                              )}
                             </p>
                           </td>
                           <td className="px-4 py-3.5 font-medium text-[#273444]">

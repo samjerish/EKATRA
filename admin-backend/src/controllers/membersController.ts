@@ -129,6 +129,107 @@ export async function listMemberEvents(req: AdminRequest, res: Response): Promis
   }
 }
 
+export async function listAdminRequiredDocuments(_req: AdminRequest, res: Response): Promise<void> {
+  try {
+    const upstream = await fetch(`${env.memberServiceUrl}/api/internal/required-documents`, {
+      headers: { 'x-internal-service-key': env.internalServiceSecret },
+    });
+    const payload = await upstream.json();
+    res.status(upstream.status).json(payload);
+  } catch {
+    res.status(502).json({
+      success: false,
+      error: { code: 'SERVICE_UNAVAILABLE', message: 'Unable to load required documents.' },
+    });
+  }
+}
+
+export async function previewAdminRequiredDocuments(req: AdminRequest, res: Response): Promise<void> {
+  try {
+    const upstream = await fetch(
+      `${env.memberServiceUrl}/api/internal/required-documents/${encodeURIComponent(req.params.id)}/preview`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-internal-service-key': env.internalServiceSecret,
+        },
+        body: JSON.stringify(req.body),
+      },
+    );
+    const payload = await upstream.json();
+    res.status(upstream.status).json(payload);
+  } catch {
+    res.status(502).json({
+      success: false,
+      error: { code: 'SERVICE_UNAVAILABLE', message: 'Unable to preview changes.' },
+    });
+  }
+}
+
+export async function updateAdminRequiredDocuments(req: AdminRequest, res: Response): Promise<void> {
+  try {
+    const upstream = await fetch(
+      `${env.memberServiceUrl}/api/internal/required-documents/${encodeURIComponent(req.params.id)}`,
+      {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-internal-service-key': env.internalServiceSecret,
+        },
+        body: JSON.stringify({
+          ...req.body,
+          adminId: req.admin!._id.toString(),
+          adminUsername: req.admin!.username,
+        }),
+      },
+    );
+    const payload = (await upstream.json()) as {
+      success?: boolean;
+      data?: { document?: { name?: string }; notifiedUsersCount?: number };
+    };
+
+    await AdminAuditLog.create({
+      adminId: req.admin!._id,
+      username: req.admin!.username,
+      action: 'UPDATE_REQUIRED_DOCUMENTS',
+      result: upstream.ok ? 'success' : 'error',
+      ipAddress: req.ip,
+      detail: payload.data?.document?.name
+        ? `${payload.data.document.name} (notified ${payload.data.notifiedUsersCount || 0} users)`
+        : req.params.id,
+    });
+
+    res.status(upstream.status).json(payload);
+  } catch {
+    res.status(502).json({
+      success: false,
+      error: { code: 'SERVICE_UNAVAILABLE', message: 'Unable to publish required documents.' },
+    });
+  }
+}
+
+export async function getAdminRequiredDocumentHistory(
+  req: AdminRequest,
+  res: Response,
+): Promise<void> {
+  try {
+    const upstream = await fetch(
+      `${env.memberServiceUrl}/api/internal/required-documents/${encodeURIComponent(req.params.id)}/history`,
+      {
+        headers: { 'x-internal-service-key': env.internalServiceSecret },
+      },
+    );
+    const payload = await upstream.json();
+    res.status(upstream.status).json(payload);
+  } catch {
+    res.status(502).json({
+      success: false,
+      error: { code: 'SERVICE_UNAVAILABLE', message: 'Unable to load change history.' },
+    });
+  }
+}
+
 export async function denyForbiddenUserResource(req: AdminRequest, res: Response): Promise<void> {
   await AdminAuditLog.create({
     adminId: req.admin?._id,

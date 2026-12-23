@@ -245,7 +245,9 @@ export interface DashboardSummary {
 export interface RequirementItemResult {
   key: string;
   label: string;
+  description?: string;
   mandatory: boolean;
+  acceptedAlternatives?: string[];
   acceptedFormats: string[];
   categoryHint: string;
   status: 'available' | 'missing' | 'needs_updating' | 'optional';
@@ -273,9 +275,12 @@ export interface RequirementsCheckResponse {
     issuingAuthority: string;
     officialApplicationUrl?: string;
     officialInformationUrl?: string;
+    requirementsSourceLabel?: string;
+    requirementsSourceUrl?: string;
     processingTime?: string;
     verificationStatus: VerificationLabel;
-    lastVerifiedAt?: string;
+    lastVerifiedAt?: string | null;
+    requirementsUpdatedAt?: string | null;
   };
   summary: {
     mandatoryTotal: number;

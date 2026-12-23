@@ -10,6 +10,16 @@ export interface IApplicationStep {
   tip?: string;
 }
 
+export interface IRequiredDocumentItem {
+  key: string;
+  label: string;
+  description?: string;
+  mandatory: boolean;
+  acceptedAlternatives: string[];
+  acceptedFormats: string[];
+  categoryHint?: string;
+}
+
 export interface IGovernmentDocument extends Document {
   _id: Types.ObjectId;
   slug: string;
@@ -21,6 +31,10 @@ export interface IGovernmentDocument extends Document {
   benefits: string[];
   eligibility: string[];
   requiredDocuments: string[];
+  requiredDocumentItems?: IRequiredDocumentItem[];
+  requirementsUpdatedAt?: Date;
+  requirementsSourceLabel?: string;
+  requirementsSourceUrl?: string;
   issuingAuthority: string;
   onlineAvailable: boolean;
   officialApplicationUrl?: string;
@@ -71,6 +85,21 @@ const governmentDocumentSchema = new Schema<IGovernmentDocument>(
     benefits: [{ type: String, trim: true }],
     eligibility: [{ type: String, trim: true }],
     requiredDocuments: [{ type: String, trim: true }],
+    requiredDocumentItems: [
+      {
+        key: { type: String, required: true, trim: true },
+        label: { type: String, required: true, trim: true },
+        description: { type: String, trim: true },
+        mandatory: { type: Boolean, default: true },
+        acceptedAlternatives: [{ type: String, trim: true }],
+        acceptedFormats: [{ type: String, trim: true }],
+        categoryHint: { type: String, trim: true },
+        _id: false,
+      },
+    ],
+    requirementsUpdatedAt: { type: Date },
+    requirementsSourceLabel: { type: String, trim: true },
+    requirementsSourceUrl: { type: String, trim: true },
     issuingAuthority: { type: String, required: true, trim: true },
     onlineAvailable: { type: Boolean, default: true },
     officialApplicationUrl: { type: String, trim: true },

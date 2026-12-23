@@ -257,4 +257,99 @@ describe('EKATRA Cloud Storage, User Isolation & Separate Admin Boundary (Tests 
     expect(titlesA.every((t: string) => t.startsWith('User A'))).toBe(true);
     expect(titlesB).toEqual(['User B Private Tax Record']);
   });
+
+  it('TEST 11: Supports dynamic Required Documents Management, diff preview, change history, and citizen notifications without deleting My Drive files', async () => {
+    // 1. User A adds Passport to their checklist
+    const docsRes = await request(citizenApp).get('/api/documents?limit=100');
+    const passport = docsRes.body.data.find((d: { slug: string }) => d.slug === 'passport');
+    expect(passport).toBeDefined();
+
+    const addChecklist = await request(citizenApp)
+      .post('/api/checklist')
+      .set('Authorization', `Bearer ${userATokenDevice1}`)
+      .send({ documentId: passport._id, lifeStage: 'turning_18', status: 'pending' });
+    expect([200, 201]).toContain(addChecklist.status);
+
+    // 2. Admin lists required documents
+    const listReq = await request(adminApp)
+      .get('/api/required-documents')
+      .set('Authorization', `Bearer ${adminToken}`);
+    expect(listReq.status).toBe(200);
+    const adminPassport = listReq.body.data.find((d: { slug: string }) => d.slug === 'passport');
+    expect(adminPassport).toBeDefined();
+    expect(adminPassport.items.length).toBeGreaterThanOrEqual(3);
+
+    const updatedItems = [
+      ...adminPassport.items.slice(1).map((i: Record<string, unknown>, idx: number) =>
+        idx === 0 ? { ...i, mandatory: false, acceptedAlternatives: ['Utility Bill', 'Bank Passbook'] } : i,
+      ),
+      {
+        key: 'req_new_police_clearance',
+        label: 'Police Clearance Certificate (where applicable)',
+        description: 'Required only for specific employment categories.',
+        mandatory: false,
+        acceptedAlternatives: ['Previous Passport'],
+      },
+    ];
+
+    // 3. Preview diff before publishing
+    const previewRes = await request(adminApp)
+      .post(`/api/required-documents/${adminPassport._id}/preview`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ items: updatedItems });
+    expect(previewRes.status).toBe(200);
+    expect(previewRes.body.data.hasChanges).toBe(true);
+    expect(previewRes.body.data.addedItems.length).toBe(1);
+    expect(previewRes.body.data.removedItems.length).toBe(1);
+
+    // 4. Unconfirmed publish is rejected
+    const unconfirmed = await request(adminApp)
+      .put(`/api/required-documents/${adminPassport._id}`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ items: updatedItems, confirmed: false });
+    expect(unconfirmed.status).toBe(400);
+
+    // 5. Confirmed publish updates requirements, records history, and notifies User A
+    const publishRes = await request(adminApp)
+      .put(`/api/required-documents/${adminPassport._id}`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        items: updatedItems,
+        requirementsSourceLabel: 'Official Passport Seva portal.',
+        requirementsSourceUrl: 'https://www.passportindia.gov.in/',
+        lastVerifiedAt: '2026-12-23',
+        verificationStatus: 'verified_source',
+        confirmed: true,
+      });
+    expect(publishRes.status).toBe(200);
+    expect(publishRes.body.data.notifiedUsersCount).toBeGreaterThanOrEqual(1);
+
+    // 6. Change history recorded
+    const histRes = await request(adminApp)
+      .get(`/api/required-documents/${adminPassport._id}/history`)
+      .set('Authorization', `Bearer ${adminToken}`);
+    expect(histRes.status).toBe(200);
+    expect(histRes.body.data.length).toBe(1);
+    expect(histRes.body.data[0].adminUsername).toBe(adminEnv.seedAdminUsername);
+    expect(histRes.body.data[0].officialSourceLabel).toBe('Official Passport Seva portal.');
+
+    // 7. User A receives notification & What's Needed reflects updated metadata without losing My Drive files
+    const notifRes = await request(citizenApp)
+      .get('/api/notifications')
+      .set('Authorization', `Bearer ${userATokenDevice1}`);
+    expect(notifRes.status).toBe(200);
+    expect(
+      notifRes.body.data.some((n: { title: string }) => n.title === 'Required Documents Updated'),
+    ).toBe(true);
+
+    const whatsNeeded = await request(citizenApp)
+      .get('/api/documents/passport/requirements-check')
+      .set('Authorization', `Bearer ${userATokenDevice1}`);
+    expect(whatsNeeded.status).toBe(200);
+    expect(whatsNeeded.body.data.document.requirementsSourceLabel).toBe(
+      'Official Passport Seva portal.',
+    );
+    expect(whatsNeeded.body.data.document.requirementsUpdatedAt).toBeTruthy();
+    expect(whatsNeeded.body.data.driveFiles.length).toBe(4);
+  });
 });

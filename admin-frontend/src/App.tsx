@@ -13,6 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import { adminApi, setAdminToken } from './api';
+import { RequiredDocumentsPanel } from './RequiredDocumentsPanel';
 
 interface AdminIdentity {
   id: string;
@@ -110,7 +111,7 @@ export default function App() {
   const [authError, setAuthError] = useState('');
   const [authLoading, setAuthLoading] = useState(false);
 
-  const [tab, setTab] = useState<'members' | 'audit'>('members');
+  const [tab, setTab] = useState<'members' | 'requirements' | 'audit'>('members');
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all');
   const [members, setMembers] = useState<MemberRow[]>([]);
@@ -529,6 +530,17 @@ export default function App() {
           </button>
           <button
             type="button"
+            onClick={() => setTab('requirements')}
+            className={`cursor-pointer border-b-2 px-4 py-2.5 text-xs font-semibold ${
+              tab === 'requirements'
+                ? 'border-[#12345A] text-[#12345A]'
+                : 'border-transparent text-[#6B7280] hover:text-[#0A0A0A]'
+            }`}
+          >
+            Required Documents Management
+          </button>
+          <button
+            type="button"
             onClick={() => setTab('audit')}
             className={`cursor-pointer border-b-2 px-4 py-2.5 text-xs font-semibold ${
               tab === 'audit'
@@ -540,7 +552,9 @@ export default function App() {
           </button>
         </div>
 
-        {tab === 'members' ? (
+        {tab === 'requirements' ? (
+          <RequiredDocumentsPanel />
+        ) : tab === 'members' ? (
           <div className="space-y-4">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="relative flex-1 sm:max-w-sm">

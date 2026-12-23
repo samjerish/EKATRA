@@ -26,6 +26,12 @@ import {
   internalListMemberEvents,
 } from '../controllers/internalMembersController.js';
 import {
+  internalGetRequiredDocumentHistory,
+  internalListRequiredDocuments,
+  internalPreviewRequiredDocuments,
+  internalUpdateRequiredDocuments,
+} from '../controllers/internalRequirementsController.js';
+import {
   listCategories,
   listDocuments,
   getDocumentById,
@@ -122,6 +128,10 @@ router.get('/users/dashboard', authenticate, getDashboardSummary);
 // Restricted internal member projection for the separate Admin service
 router.get('/internal/members', internalListMembers);
 router.get('/internal/member-events', internalListMemberEvents);
+router.get('/internal/required-documents', internalListRequiredDocuments);
+router.post('/internal/required-documents/:id/preview', internalPreviewRequiredDocuments);
+router.put('/internal/required-documents/:id', internalUpdateRequiredDocuments);
+router.get('/internal/required-documents/:id/history', internalGetRequiredDocumentHistory);
 
 // Public Government Document Directory & What's Needed matcher
 router.get('/documents/categories', listCategories);

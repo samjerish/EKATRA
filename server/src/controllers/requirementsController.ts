@@ -1,15 +1,17 @@
 import { Response, NextFunction } from 'express';
 import { AuthRequest } from '../middleware/auth.js';
-import { GovernmentDocument } from '../models/GovernmentDocument.js';
+import { GovernmentDocument, IRequiredDocumentItem } from '../models/GovernmentDocument.js';
 import { UserDocument } from '../models/UserDocument.js';
 import { RequirementMatch } from '../models/RequirementMatch.js';
 import { AppError, isValidObjectId } from '../utils/errors.js';
 import { z } from 'zod';
 
-interface StructuredRequirement {
+export interface StructuredRequirement {
   key: string;
   label: string;
+  description?: string;
   mandatory: boolean;
+  acceptedAlternatives: string[];
   acceptedFormats: string[];
   categoryHint: string;
   keywords: string[];
@@ -41,17 +43,55 @@ const KEYWORD_DEFAULTS: Array<{
   { match: /gst|udyam|incorporation|noc/i, formats: ['PDF', 'DOCX', 'JPG', 'PNG'], categoryHint: 'Financial Documents', keywords: ['gst', 'udyam', 'noc', 'business', 'incorporation'] },
 ];
 
-function buildRequirementsForDoc(doc: {
+export function buildRequirementsForDoc(doc: {
   slug: string;
   requiredDocuments: string[];
+  requiredDocumentItems?: IRequiredDocumentItem[];
 }): StructuredRequirement[] {
+  if (doc.requiredDocumentItems && doc.requiredDocumentItems.length > 0) {
+    return doc.requiredDocumentItems.map((item) => {
+      const meta = KEYWORD_DEFAULTS.find((k) => k.match.test(item.label));
+      const altKeywords = (item.acceptedAlternatives || []).flatMap((a) =>
+        a
+          .toLowerCase()
+          .split(/\W+/)
+          .filter((w) => w.length > 3),
+      );
+      return {
+        key: item.key,
+        label: item.label,
+        description: item.description || '',
+        mandatory: item.mandatory,
+        acceptedAlternatives: item.acceptedAlternatives || [],
+        acceptedFormats:
+          item.acceptedFormats && item.acceptedFormats.length > 0
+            ? item.acceptedFormats
+            : meta?.formats || ['PDF', 'JPG', 'PNG'],
+        categoryHint: item.categoryHint || meta?.categoryHint || 'Government Certificates',
+        keywords: Array.from(
+          new Set([
+            ...(meta?.keywords ||
+              item.label
+                .toLowerCase()
+                .split(/\W+/)
+                .filter((w) => w.length > 3)
+                .slice(0, 4)),
+            ...altKeywords,
+          ]),
+        ),
+      };
+    });
+  }
+
   const list: StructuredRequirement[] = doc.requiredDocuments.map((text, idx) => {
     const isOptional = /if applicable|optional|where required|if available|non-ecr|delayed/i.test(text);
     const meta = KEYWORD_DEFAULTS.find((k) => k.match.test(text));
     return {
       key: `req_${idx}`,
       label: text,
+      description: '',
       mandatory: !isOptional,
+      acceptedAlternatives: [],
       acceptedFormats: meta?.formats || ['PDF', 'JPG', 'PNG'],
       categoryHint: meta?.categoryHint || 'Government Certificates',
       keywords: meta?.keywords || text.toLowerCase().split(/\W+/).filter((w) => w.length > 3).slice(0, 4),
@@ -63,7 +103,9 @@ function buildRequirementsForDoc(doc: {
     list.push({
       key: 'req_opt_pan',
       label: 'PAN Card or Voter ID (optional secondary identity proof)',
+      description: '',
       mandatory: false,
+      acceptedAlternatives: ['PAN Card', 'Voter ID'],
       acceptedFormats: ['PDF', 'JPG', 'PNG'],
       categoryHint: 'Identity Documents',
       keywords: ['pan', 'voter'],
@@ -175,9 +217,12 @@ export async function getRequirementsCheck(
           issuingAuthority: doc.issuingAuthority,
           officialApplicationUrl: doc.officialApplicationUrl,
           officialInformationUrl: doc.officialInformationUrl,
+          requirementsSourceLabel: doc.requirementsSourceLabel || doc.issuingAuthority,
+          requirementsSourceUrl: doc.requirementsSourceUrl || doc.officialApplicationUrl,
           processingTime: doc.processingTime,
           verificationStatus: doc.verificationStatus,
-          lastVerifiedAt: doc.lastVerifiedAt,
+          lastVerifiedAt: doc.lastVerifiedAt || null,
+          requirementsUpdatedAt: doc.requirementsUpdatedAt || null,
         },
         summary: {
           mandatoryTotal,
