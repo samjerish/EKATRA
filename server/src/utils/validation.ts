@@ -84,9 +84,9 @@ export const registerSchema = z.object({
   phone: z
     .string()
     .trim()
+    .min(8, 'Phone number is required')
     .max(20)
-    .optional()
-    .refine((v) => !v || /^[+\d\s-]{8,18}$/.test(v), 'Enter a valid phone number'),
+    .regex(/^[+\d\s-]{8,18}$/, 'Enter a valid phone number'),
   state: z.string().trim().min(2, 'State is required').max(80),
   preferredLanguage: z.string().trim().min(2).max(40).default('English'),
   privacyConsent: z.literal(true, {

@@ -81,7 +81,7 @@ export async function register(req: Request, res: Response, next: NextFunction):
       fullName: data.fullName,
       email: data.email,
       passwordHash,
-      phone: data.phone || undefined,
+      phone: data.phone,
       age: data.age,
       ageConsentAt: new Date(),
       accountStatus: 'active',

@@ -28,7 +28,12 @@ const schema = z.object({
     .int('Age must be a whole number')
     .min(1, 'Enter a valid age (1–120)')
     .max(120, 'Enter a valid age (1–120)'),
-  phone: z.string().optional(),
+  phone: z
+    .string()
+    .trim()
+    .min(8, 'Phone number is required')
+    .max(20)
+    .regex(/^[+\d\s-]{8,18}$/, 'Enter a valid phone number'),
   state: z.string().min(2, 'Select your state'),
   preferredLanguage: z.string().min(2),
   privacyConsent: z.boolean().refine((v) => v === true, {
@@ -167,9 +172,10 @@ export function RegisterPage() {
 
             <div>
               <label className={labelClassName} htmlFor="phone">
-                Phone number <span className="font-normal text-neutral-400">(optional)</span>
+                Phone number
               </label>
-              <input id="phone" type="tel" placeholder="+91 98XXXXXXXX" className={inputClassName} {...register('phone')} />
+              <input id="phone" type="tel" required placeholder="+91 98XXXXXXXX" className={inputClassName} {...register('phone')} />
+              {errors.phone && <p className="mt-1 text-xs text-[#DC2626]">{errors.phone.message}</p>}
             </div>
           </div>
 
