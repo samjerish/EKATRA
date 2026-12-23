@@ -52,30 +52,7 @@ export async function seedDatabase(options?: { quiet?: boolean }): Promise<void>
     { upsert: true, new: true },
   );
 
-  const demoPasswordHash = await bcrypt.hash(env.seedDemoPassword, 12);
-  const demoUser = await User.findOneAndUpdate(
-    { email: env.seedDemoEmail.toLowerCase() },
-    {
-      $setOnInsert: {
-        fullName: 'Arjun Mehta',
-        email: env.seedDemoEmail.toLowerCase(),
-        passwordHash: demoPasswordHash,
-        phone: '+91 98200 00000',
-        state: 'Maharashtra',
-        preferredLanguage: 'English',
-        role: 'citizen',
-        privacyConsentAt: new Date(),
-        profile: {
-          ageRange: '18_25',
-          educationLevel: 'undergraduate',
-          employmentStatus: 'student',
-          lifeEvents: ['starting_job', 'international_travel'],
-        },
-      },
-    },
-    { upsert: true, new: true },
-  );
-  log('[SEED] Synced admin and demo citizen accounts.');
+  log('[SEED] Synced admin account (0 pre-seeded citizen accounts).');
 
   // 3. Seed Government Documents & Application Guides (idempotent)
   const docIdBySlug = new Map<string, string>();
@@ -188,64 +165,6 @@ export async function seedDatabase(options?: { quiet?: boolean }): Promise<void>
     );
   }
   log(`[SEED] Synced ${DOCUMENTS_SEED.length} government documents and application guides.`);
-
-  // 4. Populate starter checklist & reminders for the demo citizen if empty
-  const existingChecklist = await UserChecklist.countDocuments({ userId: demoUser._id });
-  if (existingChecklist === 0) {
-    const starter: Array<{ slug: string; lifeStage: string; status: 'completed' | 'pending' | 'in_progress'; notes?: string }> = [
-      { slug: 'aadhaar-card', lifeStage: 'childhood', status: 'completed', notes: 'Original letter safely stored at home.' },
-      { slug: 'birth-certificate', lifeStage: 'childhood', status: 'completed' },
-      { slug: '10th-marksheet', lifeStage: 'education', status: 'completed', notes: 'Verified copy available on DigiLocker.' },
-      { slug: '12th-marksheet', lifeStage: 'education', status: 'completed' },
-      { slug: 'pan-card', lifeStage: 'turning_18', status: 'in_progress', notes: 'Instant e-PAN requested.' },
-      { slug: 'voter-id', lifeStage: 'turning_18', status: 'pending', notes: 'Submit Form 6 before next qualifying cycle.' },
-      { slug: 'learners-licence', lifeStage: 'turning_18', status: 'pending' },
-      { slug: 'passport', lifeStage: 'employment', status: 'pending', notes: 'Required for upcoming overseas opportunity.' },
-    ];
-
-    for (const row of starter) {
-      const docId = docIdBySlug.get(row.slug);
-      if (!docId) continue;
-      await UserChecklist.create({
-        userId: demoUser._id,
-        documentId: docId,
-        lifeStage: row.lifeStage,
-        status: row.status,
-        completionDate: row.status === 'completed' ? new Date() : undefined,
-        notes: row.notes,
-      });
-    }
-
-    await Notification.insertMany([
-      {
-        userId: demoUser._id,
-        title: 'Complete Voter ID Form 6',
-        message: 'You added Voter ID to your Turning 18 checklist. Submit Form 6 online on voters.eci.gov.in free of cost.',
-        notificationType: 'checklist_reminder',
-        relatedDocumentId: docIdBySlug.get('voter-id'),
-        scheduledAt: new Date(Date.now() + 2 * 86400000),
-      },
-      {
-        userId: demoUser._id,
-        title: 'Follow up on PAN Card application',
-        message: 'Check your acknowledgement number or download Instant e-PAN once e-KYC completes.',
-        notificationType: 'follow_up',
-        relatedDocumentId: docIdBySlug.get('pan-card'),
-        scheduledAt: new Date(Date.now() + 5 * 86400000),
-      },
-      {
-        userId: demoUser._id,
-        title: 'Passport appointment preparation',
-        message: 'Keep original address and DOB proofs ready before booking your PSK appointment slot.',
-        notificationType: 'checklist_reminder',
-        relatedDocumentId: docIdBySlug.get('passport'),
-        scheduledAt: new Date(Date.now() + 10 * 86400000),
-      },
-    ]);
-
-    await syncRecommendationsForUser(demoUser);
-    log('[SEED] Created starter checklist, reminders, and recommendations for demo user.');
-  }
 }
 
 // Run directly when executed via `npm run seed`
