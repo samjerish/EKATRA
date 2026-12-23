@@ -17,6 +17,8 @@ export interface IUser extends Document {
   passwordHash: string;
   phone?: string;
   age?: number;
+  ageConsentAt?: Date;
+  accountStatus: 'active' | 'inactive';
   state: string;
   preferredLanguage: string;
   role: UserRole;
@@ -45,6 +47,8 @@ const userSchema = new Schema<IUser>(
     passwordHash: { type: String, required: true, select: false },
     phone: { type: String, trim: true, maxlength: 20 },
     age: { type: Number, min: 1, max: 120 },
+    ageConsentAt: { type: Date },
+    accountStatus: { type: String, enum: ['active', 'inactive'], default: 'active', index: true },
     state: { type: String, required: true, trim: true, default: 'Maharashtra' },
     preferredLanguage: { type: String, required: true, trim: true, default: 'English' },
     role: { type: String, enum: ['citizen', 'admin'], default: 'citizen', index: true },

@@ -16,7 +16,12 @@ import {
   uploadAvatar,
   deleteAvatar,
   streamAvatar,
+  listSessions,
+  revokeSession,
+  revokeOtherSessions,
+  exportMyData,
 } from '../controllers/usersController.js';
+import { internalListMembers } from '../controllers/internalMembersController.js';
 import {
   listCategories,
   listDocuments,
@@ -104,8 +109,15 @@ router.put('/users/me', authenticate, updateMe);
 router.post('/users/me/avatar', authenticate, uploadMiddleware.single('avatar'), uploadAvatar);
 router.delete('/users/me/avatar', authenticate, deleteAvatar);
 router.get('/users/:id/avatar', streamAvatar);
+router.get('/users/sessions', authenticate, listSessions);
+router.delete('/users/sessions/:sessionId', authenticate, revokeSession);
+router.post('/users/sessions/revoke-others', authenticate, revokeOtherSessions);
+router.get('/users/me/export', authenticate, exportMyData);
 router.delete('/users/me', authenticate, deleteMe);
 router.get('/users/dashboard', authenticate, getDashboardSummary);
+
+// Restricted internal member projection for the separate Admin service
+router.get('/internal/members', internalListMembers);
 
 // Public Government Document Directory & What's Needed matcher
 router.get('/documents/categories', listCategories);

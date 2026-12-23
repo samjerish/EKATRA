@@ -6,6 +6,8 @@ build
 server/private-storage
 server/.env
 client/.env
+admin-backend/.env
+admin-frontend/.env
 *.log
 .DS_Store
 coverage

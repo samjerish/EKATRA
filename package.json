@@ -4,13 +4,17 @@
   "private": true,
   "description": "EKATRA – Everything. Together. Simplified. Independent GovTech documentation assistant for Indian citizens.",
   "scripts": {
-    "install:all": "npm --prefix server install && npm --prefix client install",
+    "install:all": "npm --prefix server install && npm --prefix client install && npm --prefix admin-backend install && npm --prefix admin-frontend install",
     "dev:server": "npm --prefix server run dev",
     "dev:client": "npm --prefix client run dev",
+    "dev:admin-server": "npm --prefix admin-backend run dev",
+    "dev:admin-client": "npm --prefix admin-frontend run dev",
     "dev": "concurrently -n server,client -c teal,blue \"npm run dev:server\" \"npm run dev:client\"",
-    "build": "npm --prefix server run build && npm --prefix client run build",
+    "dev:admin": "concurrently -n admin-api,admin-ui -c magenta,cyan \"npm run dev:admin-server\" \"npm run dev:admin-client\"",
+    "dev:all": "concurrently -n server,client,admin-api,admin-ui -c teal,blue,magenta,cyan \"npm run dev:server\" \"npm run dev:client\" \"npm run dev:admin-server\" \"npm run dev:admin-client\"",
+    "build": "npm --prefix server run build && npm --prefix client run build && npm --prefix admin-backend run build && npm --prefix admin-frontend run build",
     "seed": "npm --prefix server run seed",
-    "test": "npm --prefix server run test"
+    "test": "npm --prefix server run test && npm --prefix admin-backend run test"
   },
   "devDependencies": {
     "concurrently": "^9.1.2"

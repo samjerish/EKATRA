@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, FormEvent } from 'react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Save, ShieldCheck, Trash2, Camera } from 'lucide-react';
+import { Save, ShieldCheck, Trash2, Camera, Laptop, Download, LogOut } from 'lucide-react';
 import { AppShell } from '../../components/layout/AppShell';
 import { Card } from '../../components/ui/Primitives';
 import { Button } from '../../components/ui/Button';
@@ -148,6 +148,60 @@ export function ProfileSettingsPage() {
       toast({ title: 'Deletion failed', description: getApiErrorMessage(err), variant: 'error' });
     },
   });
+
+  const sessionsQuery = useQuery({
+    queryKey: ['user-sessions'],
+    queryFn: async () => {
+      const res = await api.get('/users/sessions');
+      return res.data.data as Array<{
+        sessionId: string;
+        deviceInformation: string;
+        ipAddress: string;
+        lastActiveAt: string;
+        createdAt: string;
+        isCurrent: boolean;
+      }>;
+    },
+    enabled: tab === 'privacy',
+  });
+
+  const revokeSessionMutation = useMutation({
+    mutationFn: async (sessionId: string) => {
+      await api.delete(`/users/sessions/${sessionId}`);
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['user-sessions'] });
+      toast({ title: 'Device session revoked' });
+    },
+    onError: (err) => {
+      toast({ title: 'Could not revoke session', description: getApiErrorMessage(err), variant: 'error' });
+    },
+  });
+
+  const revokeOthersMutation = useMutation({
+    mutationFn: async () => {
+      await api.post('/users/sessions/revoke-others');
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['user-sessions'] });
+      toast({ title: 'All other device sessions signed out' });
+    },
+  });
+
+  const handleExportData = async () => {
+    try {
+      const res = await api.get('/users/me/export', { responseType: 'blob' });
+      const url = URL.createObjectURL(res.data);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'ekatra-personal-data-export.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      toast({ title: 'Personal data exported' });
+    } catch (err) {
+      toast({ title: 'Export failed', description: getApiErrorMessage(err), variant: 'error' });
+    }
+  };
 
   return (
     <AppShell
@@ -391,16 +445,86 @@ export function ProfileSettingsPage() {
             </Card>
 
             <Card className="p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 className="text-sm font-semibold text-[#0B2545]">Active Devices &amp; Sessions</h2>
+                  <p className="mt-0.5 text-xs text-slate-500">
+                    Your account syncs across laptops, tablets, and phones. Revoke any device you no longer recognise.
+                  </p>
+                </div>
+                {(sessionsQuery.data?.filter((s) => !s.isCurrent).length || 0) > 0 && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    loading={revokeOthersMutation.isPending}
+                    onClick={() => revokeOthersMutation.mutate()}
+                  >
+                    <LogOut className="h-3.5 w-3.5" /> Sign Out Other Devices
+                  </Button>
+                )}
+              </div>
+
+              <div className="mt-4 divide-y divide-[#E5E7EB] rounded-md border border-[#E5E7EB]">
+                {sessionsQuery.isLoading ? (
+                  <p className="p-3 text-xs text-slate-500">Loading active sessions...</p>
+                ) : (sessionsQuery.data || []).length === 0 ? (
+                  <p className="p-3 text-xs text-slate-500">No active device sessions found.</p>
+                ) : (
+                  (sessionsQuery.data || []).map((s) => (
+                    <div
+                      key={s.sessionId}
+                      className="flex flex-wrap items-center justify-between gap-3 px-3.5 py-2.5 text-xs"
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <Laptop className="h-4 w-4 shrink-0 text-[#1D4ED8]" />
+                        <div>
+                          <p className="font-semibold text-[#0A0A0A]">
+                            {s.deviceInformation}{' '}
+                            {s.isCurrent && (
+                              <span className="ml-1.5 rounded bg-[#EFF6FF] px-1.5 py-0.5 text-[10px] font-semibold text-[#1D4ED8]">
+                                This device
+                              </span>
+                            )}
+                          </p>
+                          <p className="text-[11px] text-slate-500">
+                            Last active: {formatDate(s.lastActiveAt)}
+                            {s.ipAddress ? ` · ${s.ipAddress}` : ''}
+                          </p>
+                        </div>
+                      </div>
+                      {!s.isCurrent && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="text-[#DC2626] hover:bg-[#FEF2F2]"
+                          loading={revokeSessionMutation.isPending}
+                          onClick={() => revokeSessionMutation.mutate(s.sessionId)}
+                        >
+                          Revoke
+                        </Button>
+                      )}
+                    </div>
+                  ))
+                )}
+              </div>
+            </Card>
+
+            <Card className="p-5">
               <div className="flex items-start gap-3">
                 <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#1D4ED8]" />
                 <div>
-                  <h2 className="text-sm font-semibold text-[#0B2545]">DPDP Privacy Consent &amp; Account Erasure</h2>
+                  <h2 className="text-sm font-semibold text-[#0B2545]">
+                    Localized Data Ownership &amp; DPDP Rights
+                  </h2>
                   <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                    Privacy consent recorded on: <strong>{formatDate(user?.privacyConsentAt)}</strong>. You have the right to permanently delete your account, checklist, reminders, profile image, and every file stored in My Drive.
+                    All documents you upload and your personal content are localized only for you — no one else can access them unless you share your credentials. Privacy consent recorded on: <strong>{formatDate(user?.privacyConsentAt)}</strong>.
                   </p>
                 </div>
               </div>
-              <div className="mt-4 border-t border-[#E2E8F0] pt-4">
+              <div className="mt-4 flex flex-wrap gap-2.5 border-t border-[#E2E8F0] pt-4">
+                <Button variant="outline" size="sm" className="w-full sm:w-auto" onClick={handleExportData}>
+                  <Download className="h-4 w-4" /> Export My Data (JSON)
+                </Button>
                 <Button variant="danger" size="sm" className="w-full sm:w-auto" onClick={() => setDeleteOpen(true)}>
                   <Trash2 className="h-4 w-4" /> Permanently Delete My Account
                 </Button>

@@ -16,7 +16,9 @@ import {
   issueRefreshToken,
   rotateRefreshToken,
   revokeRefreshToken,
+  revokeSessionById,
   revokeAllUserRefreshTokens,
+  verifyAccessToken,
   hashToken,
 } from '../services/tokenService.js';
 import { logAudit } from '../services/auditService.js';
@@ -81,6 +83,8 @@ export async function register(req: Request, res: Response, next: NextFunction):
       passwordHash,
       phone: data.phone || undefined,
       age: data.age,
+      ageConsentAt: new Date(),
+      accountStatus: 'active',
       state: data.state,
       preferredLanguage: data.preferredLanguage,
       role: 'citizen',
@@ -90,14 +94,15 @@ export async function register(req: Request, res: Response, next: NextFunction):
       privacyConsentAt: new Date(),
     });
 
+    const { rawToken, expiresAt, sessionId } = await issueRefreshToken(user._id.toString(), {
+      userAgent: req.headers['user-agent'],
+      ipAddress: req.ip,
+    });
     const accessToken = generateAccessToken({
       _id: user._id.toString(),
       email: user.email,
       role: user.role,
-    });
-    const { rawToken, expiresAt } = await issueRefreshToken(user._id.toString(), {
-      userAgent: req.headers['user-agent'],
-      ipAddress: req.ip,
+      sessionId,
     });
     setRefreshCookie(res, rawToken, expiresAt);
 
@@ -144,14 +149,19 @@ export async function login(req: Request, res: Response, next: NextFunction): Pr
       throw new AppError('Invalid email or password.', 401, 'INVALID_CREDENTIALS');
     }
 
+    if (user.accountStatus === 'inactive') {
+      throw new AppError('This account is inactive.', 403, 'ACCOUNT_INACTIVE');
+    }
+
+    const { rawToken, expiresAt, sessionId } = await issueRefreshToken(user._id.toString(), {
+      userAgent: req.headers['user-agent'],
+      ipAddress: req.ip,
+    });
     const accessToken = generateAccessToken({
       _id: user._id.toString(),
       email: user.email,
       role: user.role,
-    });
-    const { rawToken, expiresAt } = await issueRefreshToken(user._id.toString(), {
-      userAgent: req.headers['user-agent'],
-      ipAddress: req.ip,
+      sessionId,
     });
     setRefreshCookie(res, rawToken, expiresAt);
 
@@ -193,15 +203,16 @@ export async function refresh(req: Request, res: Response, next: NextFunction): 
     }
 
     const user = await User.findById(rotated.userId);
-    if (!user) {
+    if (!user || user.accountStatus === 'inactive') {
       clearRefreshCookie(res);
-      throw new AppError('User account no longer exists.', 401, 'UNAUTHORIZED');
+      throw new AppError('User account is inactive or no longer exists.', 401, 'UNAUTHORIZED');
     }
 
     const accessToken = generateAccessToken({
       _id: user._id.toString(),
       email: user.email,
       role: user.role,
+      sessionId: rotated.sessionId,
     });
     setRefreshCookie(res, rotated.newRawToken, rotated.expiresAt);
 
@@ -222,6 +233,17 @@ export async function logout(req: Request, res: Response, next: NextFunction): P
     const rawCookie = req.cookies?.[REFRESH_COOKIE_NAME];
     if (rawCookie) {
       await revokeRefreshToken(rawCookie);
+    }
+    const authHeader = req.headers.authorization;
+    if (authHeader && authHeader.startsWith('Bearer ')) {
+      try {
+        const payload = verifyAccessToken(authHeader.slice(7).trim());
+        if (payload.sid) {
+          await revokeSessionById(payload.sub, payload.sid);
+        }
+      } catch {
+        // Ignore expired/invalid access token during logout
+      }
     }
     clearRefreshCookie(res);
     res.json({ success: true, message: 'Signed out successfully.' });

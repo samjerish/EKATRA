@@ -8,17 +8,20 @@
 
 ## Architecture & Stack
 
-- **Frontend (`client/`):** React 19, Vite, TypeScript, Tailwind CSS v4, React Router, TanStack Query, React Hook Form + Zod, Lucide React
-- **Backend (`server/`):** Node.js, Express, TypeScript, Mongoose, Zod, bcryptjs, JWT + HTTP-only rotating refresh cookies, Helmet, rate limiting, Multer with magic-byte verification
+- **User Frontend (`client/`, `:5173`):** React 19, Vite, TypeScript, Tailwind CSS v4, React Router, TanStack Query, React Hook Form + Zod, Lucide React
+- **User Backend (`server/`, `:5001`):** Node.js, Express, TypeScript, Mongoose, Zod, bcryptjs, JWT + per-device rotating HTTP-only refresh sessions (`RefreshToken` / `sid` revocation), Helmet, rate limiting, Multer with magic-byte verification
+- **Separate Admin Frontend (`admin-frontend/`, `:5175`):** Independent React + Vite + Tailwind portal (e.g. `admin.yourdomain.com`) with its own login, optional TOTP MFA, read-only Member Directory (`User ID`, `Name`, `Age`, `Account Status`, `Joined Date`), and Admin Audit Logs
+- **Separate Admin Backend (`admin-backend/`, `:5002`):** Isolated Express + TypeScript service with its own `ekatra_admin` database (`AdminUser`, `AdminAuditLog`), its own `ADMIN_JWT_SECRET`, and zero access to user databases or file storage. Retrieves only allowlisted member fields via `server`'s restricted `INTERNAL_SERVICE_SECRET`-protected `/api/internal/members` projection.
 - **Database:** MongoDB (supports standard `MONGODB_URI` / Atlas, plus zero-config `mongodb-memory-server` fallback in local development when `mongod` is not installed)
-- **Private Storage:** Pluggable driver supporting **AWS S3 / S3-compatible private buckets** (`STORAGE_DRIVER=s3` with presigned URLs) and **isolated local private storage** (`STORAGE_DRIVER=local` with HMAC-SHA256 short-lived signed download tokens)
-- **AI-Ready Recommendation Layer:** Rule-based engine isolated behind `server/src/services/recommendationEngine.ts` so a future FastAPI/OCR/LLM service can be plugged in without breaking API contracts.
+- **Private Cloud Storage:** Pluggable driver supporting **AWS S3 / S3-compatible private buckets (MinIO/R2)** (`STORAGE_DRIVER=s3` with AES-256 server-side encryption and presigned URLs) and **isolated local private storage** (`STORAGE_DRIVER=local` with HMAC-SHA256 short-lived signed download tokens)
+
+> **Privacy Guarantee:** All documents uploaded to My Drive and personal citizen content are localized strictly to the user's own account (`userId` ownership check on every operation). Neither other users nor EKATRA administrators can access personal files unless credentials are shared.
 
 ---
 
 ## Quick Start (Local Development)
 
-### 1. Install dependencies
+### 1. Install dependencies (all 4 apps)
 ```bash
 npm run install:all
 ```
@@ -28,26 +31,26 @@ Copy the example environment files (defaults work out of the box in development 
 ```bash
 cp server/.env.example server/.env
 cp client/.env.example client/.env
+cp admin-backend/.env.example admin-backend/.env
+cp admin-frontend/.env.example admin-frontend/.env
 ```
 
-### 3. Run both backend and frontend
+### 3. Run User App + Separate Administrator Portal
 ```bash
-npm run dev
+npm run dev:all
 ```
-- Frontend: `http://localhost:5173`
-- Backend API: `http://localhost:5001/api`
-- On first startup with an empty database, EKATRA automatically seeds **9 categories**, **18 Indian government documents & application guides**, and two demo accounts.
+- **Citizen Website:** `http://localhost:5173`
+- **Citizen API:** `http://localhost:5001/api`
+- **Admin Portal:** `http://localhost:5175`
+- **Admin API:** `http://localhost:5002/api`
 
-### Seeded Preview Accounts (development only)
-| Role | Email | Password |
+To run only the citizen app (`server` + `client`), use `npm run dev`. To run only the admin portal, use `npm run dev:admin`.
+
+### Seeded Development Accounts
+| Portal | Username / Email | Password |
 | --- | --- | --- |
-| Citizen | `arjun.mehta@example.com` | `ChangeMe@Demo123` |
-| Admin | `admin@ekatra.local` | `ChangeMe@Admin123` |
-
-To run the seed script manually against an external MongoDB instance:
-```bash
-npm run seed
-```
+| Citizen Website | `arjun@ekatra.com` | `ChangeMe@Demo123` |
+| Admin Portal (`:5175`) | `ekatra_admin` | `ChangeMe@AdminPortal123` |
 
 ---
 
@@ -55,19 +58,21 @@ npm run seed
 
 | Command | Description |
 | --- | --- |
-| `npm run dev` | Run backend (`:5000`) and frontend (`:5173`) concurrently |
-| `npm run build` | Type-check and build both server and client for production |
+| `npm run dev` | Run citizen backend (`:5001`) and frontend (`:5173`) |
+| `npm run dev:admin` | Run separate admin backend (`:5002`) and admin portal (`:5175`) |
+| `npm run dev:all` | Run all 4 services concurrently |
+| `npm run build` | Type-check and build all 4 apps (`server`, `client`, `admin-backend`, `admin-frontend`) |
 | `npm run seed` | Seed categories, 18 documents, guides, and sample accounts |
-| `npm test` | Run backend API, RBAC, upload magic-byte & IDOR security tests |
+| `npm test` | Run all security, multi-device, isolation, and admin-boundary tests (`server` + `admin-backend`) |
 
 ---
 
-## Docker Deployment
+## Docker Deployment (Separated User + Admin + MinIO S3)
 
 ```bash
-docker compose up --build
+docker compose -f infrastructure/docker-compose.yml up --build
 ```
-Starts `mongo:7`, `server` (`:5000`), and `client` served via Nginx (`http://localhost:8080`).
+Starts isolated `mongo-user`, `mongo-admin`, `minio` (S3-compatible private bucket), `server` (`:5001`), `client` (`http://localhost:8080`), `admin-backend` (`:5002`), and `admin-frontend` (`http://localhost:8081`).
 
 ---
 

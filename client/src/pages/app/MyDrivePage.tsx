@@ -404,9 +404,14 @@ export function MyDrivePage() {
 
           <Card className="flex items-start gap-2.5 border-[#BFDBFE] bg-[#EFF6FF] p-3.5 text-xs text-[#1E3A8A] sm:p-4 lg:col-span-7">
             <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#1D4ED8]" />
-            <p className="leading-relaxed">
-              <strong>Screened Private Storage:</strong> Supports PDF, JPG, PNG, DOC, DOCX, XLS, XLSX, TXT &amp; CSV (max 10 MB). Every upload requires an expiry date and passes integrity checks before approval.
-            </p>
+            <div className="space-y-1 leading-relaxed">
+              <p>
+                <strong>Private Cloud Storage:</strong> All documents you upload and your personal content are localized only for you — no one else can access them unless you share your credentials.
+              </p>
+              <p className="text-[11px] text-[#1D4ED8]">
+                Supports PDF, JPG, PNG, DOC, DOCX, XLS, XLSX, TXT &amp; CSV (max 10 MB). Every upload requires an expiry date and passes integrity checks.
+              </p>
+            </div>
           </Card>
         </div>
 

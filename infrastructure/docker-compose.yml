@@ -1,0 +1,100 @@
+services:
+  mongo-user:
+    image: mongo:7
+    restart: unless-stopped
+    volumes:
+      - mongo_user_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  mongo-admin:
+    image: mongo:7
+    restart: unless-stopped
+    volumes:
+      - mongo_admin_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    restart: unless-stopped
+    environment:
+      MINIO_ROOT_USER: ${S3_ACCESS_KEY_ID:-ekatra-minio-key}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_ACCESS_KEY:-ekatra-minio-secret-change-me}
+    volumes:
+      - minio_data:/data
+
+  server:
+    build: ../server
+    restart: unless-stopped
+    ports:
+      - "5001:5001"
+    environment:
+      PORT: 5001
+      NODE_ENV: production
+      CLIENT_URL: http://localhost:8080
+      MONGODB_URI: mongodb://mongo-user:27017/ekatra
+      USE_MEMORY_DB_FALLBACK: "false"
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-change-this-access-secret-in-production-min32}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-change-this-refresh-secret-in-production-min32}
+      STORAGE_SIGNING_SECRET: ${STORAGE_SIGNING_SECRET:-change-this-signing-secret-in-production-min32}
+      INTERNAL_SERVICE_SECRET: ${INTERNAL_SERVICE_SECRET:-change-this-internal-service-secret-min32}
+      STORAGE_DRIVER: s3
+      S3_BUCKET: ${S3_BUCKET:-ekatra-private-vault}
+      S3_REGION: ap-south-1
+      S3_ENDPOINT: http://minio:9000
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-ekatra-minio-key}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-ekatra-minio-secret-change-me}
+      COOKIE_SECURE: "false"
+      COOKIE_SAME_SITE: lax
+    depends_on:
+      mongo-user:
+        condition: service_healthy
+
+  client:
+    build: ../client
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    depends_on:
+      - server
+
+  admin-backend:
+    build: ../admin-backend
+    restart: unless-stopped
+    ports:
+      - "5002:5002"
+    environment:
+      ADMIN_PORT: 5002
+      NODE_ENV: production
+      ADMIN_CLIENT_URL: http://localhost:8081
+      ADMIN_MONGODB_URI: mongodb://mongo-admin:27017/ekatra_admin
+      USE_MEMORY_DB_FALLBACK: "false"
+      ADMIN_JWT_SECRET: ${ADMIN_JWT_SECRET:-change-this-admin-jwt-secret-in-production-min32}
+      MEMBER_SERVICE_URL: http://server:5001
+      INTERNAL_SERVICE_SECRET: ${INTERNAL_SERVICE_SECRET:-change-this-internal-service-secret-min32}
+    depends_on:
+      mongo-admin:
+        condition: service_healthy
+      server:
+        condition: service_started
+
+  admin-frontend:
+    build: ../admin-frontend
+    restart: unless-stopped
+    ports:
+      - "8081:80"
+    depends_on:
+      - admin-backend
+
+volumes:
+  mongo_user_data:
+  mongo_admin_data:
+  minio_data:

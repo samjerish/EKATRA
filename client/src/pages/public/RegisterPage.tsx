@@ -169,7 +169,9 @@ export function RegisterPage() {
             <input type="checkbox" className="mt-0.5 h-4 w-4 rounded border-neutral-300 text-[#2563EB]" {...register('privacyConsent')} />
             <span>
               I understand EKATRA is an independent documentation assistant and consent to storing
-              my account details securely under privacy principles.
+              my account details (including age for relevant document recommendations) securely. All
+              documents you upload and your personal content are localized only for you — no one
+              can access them unless you share your credentials.
             </span>
           </label>
           {errors.privacyConsent && <p className="text-xs text-[#DC2626]">{errors.privacyConsent.message}</p>}

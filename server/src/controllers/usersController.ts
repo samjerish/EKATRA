@@ -312,6 +312,171 @@ export async function getDashboardSummary(
   }
 }
 
+import {
+  revokeOtherUserSessions,
+  revokeSessionById,
+} from '../services/tokenService.js';
+
+export async function listSessions(
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const userId = req.userId!;
+    const sessions = await RefreshToken.find({
+      userId,
+      revokedAt: { $exists: false },
+      expiresAt: { $gt: new Date() },
+    })
+      .select('sessionId deviceInformation userAgent ipAddress lastActiveAt createdAt expiresAt')
+      .sort({ lastActiveAt: -1 })
+      .lean();
+
+    res.json({
+      success: true,
+      data: sessions.map((s) => ({
+        sessionId: s.sessionId,
+        deviceInformation: s.deviceInformation || 'Web session',
+        ipAddress: s.ipAddress || '',
+        lastActiveAt: s.lastActiveAt || s.createdAt,
+        createdAt: s.createdAt,
+        expiresAt: s.expiresAt,
+        isCurrent: Boolean(req.sessionId && s.sessionId === req.sessionId),
+      })),
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function revokeSession(
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const userId = req.userId!;
+    const { sessionId } = req.params;
+    const revoked = await revokeSessionById(userId, sessionId);
+    if (!revoked) {
+      throw new AppError('Session not found or already revoked.', 404, 'NOT_FOUND');
+    }
+
+    await logAudit({
+      userId,
+      action: 'USER_SESSION_REVOKED',
+      resourceType: 'RefreshToken',
+      resourceId: sessionId,
+      ipAddress: req.ip,
+    });
+
+    res.json({ success: true, message: 'Device session revoked.' });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function revokeOtherSessions(
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const userId = req.userId!;
+    const count = await revokeOtherUserSessions(userId, req.sessionId);
+
+    await logAudit({
+      userId,
+      action: 'USER_OTHER_SESSIONS_REVOKED',
+      resourceType: 'User',
+      resourceId: userId,
+      ipAddress: req.ip,
+    });
+
+    res.json({
+      success: true,
+      message: `${count} other session(s) signed out.`,
+      revokedCount: count,
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function exportMyData(
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const userId = req.userId!;
+    const [user, folders, files, checklist, notifications] = await Promise.all([
+      User.findById(userId).lean(),
+      DriveFolder.find({ userId }).lean(),
+      UserDocument.find({ userId }).lean(),
+      UserChecklist.find({ userId }).populate('documentId', 'name slug').lean(),
+      Notification.find({ userId }).lean(),
+    ]);
+
+    if (!user) {
+      throw new AppError('User not found', 404, 'NOT_FOUND');
+    }
+
+    await logAudit({
+      userId,
+      action: 'USER_DATA_EXPORTED',
+      resourceType: 'User',
+      resourceId: userId,
+      ipAddress: req.ip,
+    });
+
+    res.setHeader('Content-Disposition', 'attachment; filename="ekatra-personal-data-export.json"');
+    res.json({
+      exportedAt: new Date().toISOString(),
+      notice:
+        'All documents and personal content in EKATRA are localized strictly to your account.',
+      account: {
+        userId: user._id.toString(),
+        fullName: user.fullName,
+        email: user.email,
+        age: user.age ?? null,
+        state: user.state,
+        preferredLanguage: user.preferredLanguage,
+        accountStatus: user.accountStatus,
+        createdAt: user.createdAt,
+      },
+      folders: folders.map((f) => ({
+        id: f._id.toString(),
+        name: f.name,
+        category: f.category,
+        parentId: f.parentId ? f.parentId.toString() : null,
+        createdAt: f.createdAt,
+      })),
+      myDriveFiles: files.map((d) => ({
+        id: d._id.toString(),
+        title: d.title,
+        originalFilename: d.originalFilename,
+        category: d.category,
+        mimeType: d.mimeType,
+        fileSize: d.fileSize,
+        expiryDate: d.expiryDate,
+        uploadedAt: d.uploadedAt,
+      })),
+      checklist: checklist.map((c) => ({
+        id: c._id.toString(),
+        document: c.customTitle || (c.documentId as { name?: string })?.name || 'Document',
+        lifeStage: c.lifeStage,
+        status: c.status,
+        updatedAt: c.updatedAt,
+      })),
+      notificationsCount: notifications.length,
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
 /**
  * DPDP Act right to erasure: permanently delete user account, checklist, notifications,
  * recommendations, refresh tokens, and all privately stored files.

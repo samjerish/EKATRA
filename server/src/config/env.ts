@@ -24,6 +24,8 @@ export const env = {
   storageDriver: (process.env.STORAGE_DRIVER === 's3' ? 's3' : 'local') as 'local' | 's3',
   storageSigningSecret:
     process.env.STORAGE_SIGNING_SECRET || 'ekatra-dev-storage-signing-secret-local-only',
+  internalServiceSecret:
+    process.env.INTERNAL_SERVICE_SECRET || 'ekatra-dev-internal-service-secret-local-only',
   privateStorageDir: path.resolve(
     process.cwd(),
     process.env.PRIVATE_STORAGE_DIR || './private-storage',

@@ -1,0 +1,76 @@
+import crypto from 'crypto';
+import { Request, Response, NextFunction } from 'express';
+import { env } from '../config/env.js';
+import { User } from '../models/User.js';
+import { AppError } from '../utils/errors.js';
+
+/**
+ * Restricted internal service endpoint consumed ONLY by the separate EKATRA Administrator
+ * service (admin-backend). Exposes strictly the allowlisted member projection and NEVER
+ * exposes passwords, emails, tokens, Drive files, checklists, or notifications.
+ */
+export async function internalListMembers(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const provided = String(req.headers['x-internal-service-key'] || '');
+    const expected = env.internalServiceSecret;
+
+    const a = Buffer.from(provided, 'utf8');
+    const b = Buffer.from(expected, 'utf8');
+    if (a.length === 0 || a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+      throw new AppError('Restricted internal service endpoint.', 403, 'INTERNAL_AUTH_REQUIRED');
+    }
+
+    const search = typeof req.query.search === 'string' ? req.query.search.trim() : '';
+    const statusFilter =
+      req.query.status === 'active' || req.query.status === 'inactive'
+        ? req.query.status
+        : undefined;
+
+    const query: Record<string, unknown> = { role: 'citizen' };
+    if (statusFilter) {
+      query.accountStatus = statusFilter;
+    }
+    if (search) {
+      const escaped = search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const orClauses: Record<string, unknown>[] = [{ fullName: { $regex: escaped, $options: 'i' } }];
+      if (/^[a-fA-F0-9]{24}$/.test(search)) {
+        orClauses.push({ _id: search });
+      }
+      query.$or = orClauses;
+    }
+
+    const [members, totalRegistered, activeMembers] = await Promise.all([
+      User.find(query)
+        .select('_id fullName age ageConsentAt accountStatus createdAt')
+        .sort({ createdAt: -1 })
+        .lean(),
+      User.countDocuments({ role: 'citizen' }),
+      User.countDocuments({ role: 'citizen', accountStatus: 'active' }),
+    ]);
+
+    const allowlisted = members.map((m) => ({
+      userId: m._id.toString(),
+      name: m.fullName,
+      age: typeof m.age === 'number' ? m.age : null,
+      accountStatus: m.accountStatus || 'active',
+      joinedDate: m.createdAt,
+    }));
+
+    res.json({
+      success: true,
+      data: {
+        stats: {
+          totalMembers: totalRegistered,
+          activeMembers,
+        },
+        members: allowlisted,
+      },
+    });
+  } catch (err) {
+    next(err);
+  }
+}
