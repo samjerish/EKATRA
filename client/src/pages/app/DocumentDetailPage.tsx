@@ -17,7 +17,8 @@ import { Card, Badge, Skeleton } from '../../components/ui/Primitives';
 import { Button } from '../../components/ui/Button';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
-import { api, getApiErrorMessage } from '../../lib/api';
+import { api, getApiErrorMessage, isStaticPreviewWithoutApi } from '../../lib/api';
+import { findStaticDocument } from '../../data/staticCatalog';
 import { GovernmentDocument } from '../../types';
 import { formatDate, getVerificationMeta } from '../../lib/constants';
 
@@ -30,7 +31,20 @@ export function DocumentDetailPage() {
 
   const { data: doc, isLoading, isError } = useQuery<GovernmentDocument>({
     queryKey: ['document-detail', id],
-    queryFn: async () => (await api.get(`/documents/${id}`)).data.data,
+    queryFn: async () => {
+      if (isStaticPreviewWithoutApi()) {
+        const found = findStaticDocument(id);
+        if (!found) throw new Error('Not found');
+        return found;
+      }
+      try {
+        return (await api.get(`/documents/${id}`)).data.data;
+      } catch (err) {
+        const fallback = findStaticDocument(id);
+        if (fallback) return fallback;
+        throw err;
+      }
+    },
     enabled: Boolean(id),
   });
 

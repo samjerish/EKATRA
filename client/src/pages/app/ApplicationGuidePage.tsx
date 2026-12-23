@@ -16,7 +16,8 @@ import { ProgressBar, Skeleton } from '../../components/ui/Primitives';
 import { Button } from '../../components/ui/Button';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
-import { api, getApiErrorMessage } from '../../lib/api';
+import { api, getApiErrorMessage, isStaticPreviewWithoutApi } from '../../lib/api';
+import { findStaticGuide } from '../../data/staticCatalog';
 import { ApplicationGuide, GovernmentDocument } from '../../types';
 import { formatDate } from '../../lib/constants';
 
@@ -32,7 +33,20 @@ export function ApplicationGuidePage() {
 
   const { data: guide, isLoading, isError } = useQuery<ApplicationGuide>({
     queryKey: ['application-guide', documentId],
-    queryFn: async () => (await api.get(`/guides/${documentId}`)).data.data,
+    queryFn: async () => {
+      if (isStaticPreviewWithoutApi()) {
+        const found = findStaticGuide(documentId);
+        if (!found) throw new Error('Not found');
+        return found;
+      }
+      try {
+        return (await api.get(`/guides/${documentId}`)).data.data;
+      } catch (err) {
+        const fallback = findStaticGuide(documentId);
+        if (fallback) return fallback;
+        throw err;
+      }
+    },
     enabled: Boolean(documentId),
   });
 

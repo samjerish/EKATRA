@@ -6,7 +6,8 @@ import { AppShell, InstitutionalHeader } from '../../components/layout/AppShell'
 import { Badge, Skeleton, EmptyState } from '../../components/ui/Primitives';
 import { Button } from '../../components/ui/Button';
 import { useAuth } from '../../context/AuthContext';
-import { api } from '../../lib/api';
+import { api, isStaticPreviewWithoutApi } from '../../lib/api';
+import { STATIC_DOCUMENTS } from '../../data/staticCatalog';
 import { GovernmentDocument } from '../../types';
 import { AGE_GROUPS, getVerificationMeta } from '../../lib/constants';
 
@@ -19,10 +20,28 @@ export function DocumentsPage() {
   const { data: documents = [], isLoading } = useQuery<GovernmentDocument[]>({
     queryKey: ['documents', search, onlineOnly],
     queryFn: async () => {
-      const params: Record<string, string> = { limit: '100' };
-      if (search.trim()) params.search = search.trim();
-      if (onlineOnly) params.onlineOnly = 'true';
-      return (await api.get('/documents', { params })).data.data;
+      const filterStatic = () =>
+        STATIC_DOCUMENTS.filter((d) => {
+          if (onlineOnly && !d.onlineAvailable) return false;
+          if (!search.trim()) return true;
+          const q = search.trim().toLowerCase();
+          return (
+            d.name.toLowerCase().includes(q) ||
+            d.description.toLowerCase().includes(q) ||
+            d.issuingAuthority.toLowerCase().includes(q) ||
+            d.tags.some((t) => t.toLowerCase().includes(q))
+          );
+        });
+
+      if (isStaticPreviewWithoutApi()) return filterStatic();
+      try {
+        const params: Record<string, string> = { limit: '100' };
+        if (search.trim()) params.search = search.trim();
+        if (onlineOnly) params.onlineOnly = 'true';
+        return (await api.get('/documents', { params })).data.data;
+      } catch {
+        return filterStatic();
+      }
     },
   });
 

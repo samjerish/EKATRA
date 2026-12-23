@@ -5,7 +5,8 @@ import { BookOpen, Search, ExternalLink } from 'lucide-react';
 import { AppShell, InstitutionalHeader } from '../../components/layout/AppShell';
 import { Skeleton, EmptyState } from '../../components/ui/Primitives';
 import { useAuth } from '../../context/AuthContext';
-import { api } from '../../lib/api';
+import { api, isStaticPreviewWithoutApi } from '../../lib/api';
+import { STATIC_GUIDES } from '../../data/staticCatalog';
 import { ApplicationGuide, GovernmentDocument } from '../../types';
 import { AGE_GROUPS, formatDate } from '../../lib/constants';
 
@@ -16,7 +17,14 @@ export function GuidesIndexPage() {
 
   const { data: guides = [], isLoading } = useQuery<ApplicationGuide[]>({
     queryKey: ['guides-index'],
-    queryFn: async () => (await api.get('/guides')).data.data,
+    queryFn: async () => {
+      if (isStaticPreviewWithoutApi()) return STATIC_GUIDES;
+      try {
+        return (await api.get('/guides')).data.data;
+      } catch {
+        return STATIC_GUIDES;
+      }
+    },
   });
 
   const filtered = guides.filter((g) => {
