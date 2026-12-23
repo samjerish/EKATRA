@@ -28,7 +28,10 @@ export function createApp() {
           return;
         }
         const isLocalDevOrigin =
-          !env.isProd && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin);
+          !env.isProd &&
+          /^https?:\/\/(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)(:\d+)?$/i.test(
+            origin,
+          );
         if (allowedOrigins.includes(origin) || isLocalDevOrigin) {
           callback(null, true);
         } else {
