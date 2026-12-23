@@ -7,6 +7,7 @@ import {
   RefreshCw,
   Search,
   ShieldCheck,
+  Trash2,
   Users,
   Volume2,
   VolumeX,
@@ -121,6 +122,7 @@ export default function App() {
   const [dataError, setDataError] = useState('');
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [liveAlerts, setLiveAlerts] = useState<MemberEventItem[]>([]);
+  const [removingId, setRemovingId] = useState<string | null>(null);
 
   const [mfaSetupSecret, setMfaSetupSecret] = useState('');
   const lastSeqRef = useRef<number | null>(null);
@@ -282,6 +284,26 @@ export default function App() {
       setAdmin((prev) => (prev ? { ...prev, mfaEnabled: true } : prev));
     } catch {
       // Ignore
+    }
+  };
+
+  const handleRemoveMember = async (member: MemberRow) => {
+    const ok = window.confirm(
+      `Permanently remove "${member.name}" (${member.userId}) and all their stored data?`,
+    );
+    if (!ok) return;
+    setRemovingId(member.userId);
+    setDataError('');
+    try {
+      await adminApi.delete(`/members/${member.userId}`);
+      await fetchMembers();
+    } catch (err: unknown) {
+      const msg =
+        (err as { response?: { data?: { error?: { message?: string } } } })?.response?.data?.error
+          ?.message || 'Unable to remove member.';
+      setDataError(msg);
+    } finally {
+      setRemovingId(null);
     }
   };
 
@@ -605,12 +627,13 @@ export default function App() {
                     <th className="px-4 py-3">Age</th>
                     <th className="px-4 py-3">Account Status</th>
                     <th className="px-4 py-3">Joined Date</th>
+                    <th className="px-4 py-3 text-right">Action</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#E5E7EB]">
                   {members.length === 0 ? (
                     <tr>
-                      <td colSpan={5} className="px-4 py-8 text-center text-xs text-[#6B7280]">
+                      <td colSpan={6} className="px-4 py-8 text-center text-xs text-[#6B7280]">
                         {loadingData ? 'Loading members...' : 'No matching members found.'}
                       </td>
                     </tr>
@@ -636,6 +659,17 @@ export default function App() {
                           </span>
                         </td>
                         <td className="px-4 py-3 text-[#374151]">{formatDate(m.joinedDate)}</td>
+                        <td className="px-4 py-3 text-right">
+                          <button
+                            type="button"
+                            disabled={removingId === m.userId}
+                            onClick={() => handleRemoveMember(m)}
+                            className="inline-flex cursor-pointer items-center gap-1 rounded border border-[#FECACA] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#B91C1C] hover:bg-[#FEF2F2] disabled:opacity-50"
+                          >
+                            <Trash2 className="h-3 w-3" />
+                            {removingId === m.userId ? 'Removing...' : 'Remove'}
+                          </button>
+                        </td>
                       </tr>
                     ))
                   )}

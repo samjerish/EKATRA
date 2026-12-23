@@ -352,4 +352,25 @@ describe('EKATRA Cloud Storage, User Isolation & Separate Admin Boundary (Tests 
     expect(whatsNeeded.body.data.document.requirementsUpdatedAt).toBeTruthy();
     expect(whatsNeeded.body.data.driveFiles.length).toBe(4);
   });
+
+  it('TEST 12: Administrator can remove a citizen member and revoke their access', async () => {
+    const delRes = await request(adminApp)
+      .delete(`/api/members/${userAId}`)
+      .set('Authorization', `Bearer ${adminToken}`);
+    expect(delRes.status).toBe(200);
+    expect(delRes.body.data.userId).toBe(userAId);
+
+    // Removed user no longer appears in directory and cannot access private routes
+    const dirAfter = await request(adminApp)
+      .get('/api/members')
+      .set('Authorization', `Bearer ${adminToken}`);
+    expect(dirAfter.body.data.members.some((m: { userId: string }) => m.userId === userAId)).toBe(
+      false,
+    );
+
+    const vaultAfter = await request(citizenApp)
+      .get('/api/vault')
+      .set('Authorization', `Bearer ${userATokenDevice1}`);
+    expect(vaultAfter.status).toBe(401);
+  });
 });

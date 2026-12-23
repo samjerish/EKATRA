@@ -99,6 +99,38 @@ export async function listRestrictedMembers(req: AdminRequest, res: Response): P
   }
 }
 
+export async function deleteRestrictedMember(req: AdminRequest, res: Response): Promise<void> {
+  try {
+    const upstream = await fetch(
+      `${env.memberServiceUrl}/api/internal/members/${encodeURIComponent(req.params.id)}`,
+      {
+        method: 'DELETE',
+        headers: { 'x-internal-service-key': env.internalServiceSecret },
+      },
+    );
+    const payload = (await upstream.json()) as {
+      success?: boolean;
+      data?: { userId?: string; name?: string };
+    };
+
+    await AdminAuditLog.create({
+      adminId: req.admin!._id,
+      username: req.admin!.username,
+      action: 'REMOVE_MEMBER',
+      result: upstream.ok ? 'success' : 'error',
+      ipAddress: req.ip,
+      detail: payload.data?.name ? `${payload.data.name} (${req.params.id})` : req.params.id,
+    });
+
+    res.status(upstream.status).json(payload);
+  } catch {
+    res.status(502).json({
+      success: false,
+      error: { code: 'SERVICE_UNAVAILABLE', message: 'Unable to remove member.' },
+    });
+  }
+}
+
 export async function listAdminAuditLogs(req: AdminRequest, res: Response): Promise<void> {
   const logs = await AdminAuditLog.find().sort({ timestamp: -1 }).limit(50).lean();
   res.json({

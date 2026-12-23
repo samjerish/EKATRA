@@ -13,6 +13,7 @@ import {
   verifyAdminMfa,
 } from './controllers/adminAuthController.js';
 import {
+  deleteRestrictedMember,
   denyForbiddenUserResource,
   getAdminRequiredDocumentHistory,
   listAdminAuditLogs,
@@ -112,6 +113,12 @@ export function createAdminApp() {
     authenticateAdmin,
     requireAdminRole('super_admin', 'member_auditor'),
     listRestrictedMembers,
+  );
+  app.delete(
+    '/api/members/:id',
+    authenticateAdmin,
+    requireAdminRole('super_admin'),
+    deleteRestrictedMember,
   );
   app.get(
     '/api/member-events',

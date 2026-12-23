@@ -24,6 +24,7 @@ import {
 import {
   internalListMembers,
   internalListMemberEvents,
+  internalDeleteMember,
 } from '../controllers/internalMembersController.js';
 import {
   internalGetRequiredDocumentHistory,
@@ -127,6 +128,7 @@ router.get('/users/dashboard', authenticate, getDashboardSummary);
 
 // Restricted internal member projection for the separate Admin service
 router.get('/internal/members', internalListMembers);
+router.delete('/internal/members/:id', internalDeleteMember);
 router.get('/internal/member-events', internalListMemberEvents);
 router.get('/internal/required-documents', internalListRequiredDocuments);
 router.post('/internal/required-documents/:id/preview', internalPreviewRequiredDocuments);
