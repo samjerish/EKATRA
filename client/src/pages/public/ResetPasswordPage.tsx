@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { EkatraLogo } from '../../components/brand/EkatraLogo';
+import { InstitutionalHeader } from '../../components/layout/AppShell';
 import { Button } from '../../components/ui/Button';
 import { inputClassName, labelClassName } from '../../components/ui/Modal';
 import { api, getApiErrorMessage } from '../../lib/api';
@@ -40,10 +40,11 @@ export function ResetPasswordPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-[#F9FAFB] px-4 py-12">
-      <Link to="/" className="mb-6"><EkatraLogo size={28} /></Link>
-      <div className="w-full max-w-md rounded-md border border-[#E5E7EB] bg-white p-7">
-        <h1 className="text-lg font-bold text-[#0A0A0A]">Set New Password</h1>
+    <div className="flex min-h-screen flex-col bg-[#F5F7FA] text-[#273444]">
+      <InstitutionalHeader />
+      <main className="flex flex-1 flex-col items-center justify-center px-4 py-10">
+        <div className="w-full max-w-md rounded border border-[#E8EDF2] bg-white p-6 sm:p-7">
+          <h1 className="text-lg font-bold text-[#12345A]">Set New Password</h1>
           {error && <div className="mt-4 rounded border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-xs text-[#991B1B]">{error}</div>}
           <form onSubmit={handleSubmit(onSubmit)} className="mt-5 space-y-4">
             <div>
@@ -58,7 +59,8 @@ export function ResetPasswordPage() {
             </div>
           <Button type="submit" variant="blue" className="w-full" loading={isSubmitting}>Update Password</Button>
         </form>
-      </div>
+        </div>
+      </main>
     </div>
   );
 }

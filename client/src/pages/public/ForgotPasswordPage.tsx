@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { CheckCircle2, ArrowLeft } from 'lucide-react';
-import { EkatraLogo } from '../../components/brand/EkatraLogo';
+import { InstitutionalHeader } from '../../components/layout/AppShell';
 import { Button } from '../../components/ui/Button';
 import { inputClassName, labelClassName } from '../../components/ui/Modal';
 import { api, getApiErrorMessage } from '../../lib/api';
@@ -29,11 +29,12 @@ export function ForgotPasswordPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-[#F9FAFB] px-4 py-12">
-      <Link to="/" className="mb-6"><EkatraLogo size={28} /></Link>
-      <div className="w-full max-w-md rounded-md border border-[#E5E7EB] bg-white p-7">
-        <h1 className="text-lg font-bold text-[#0A0A0A]">Reset Password</h1>
-        <p className="mt-1 text-xs text-[#4B5563]">Enter your registered @ekatra.com email ID to request a reset token.</p>
+    <div className="flex min-h-screen flex-col bg-[#F5F7FA] text-[#273444]">
+      <InstitutionalHeader />
+      <main className="flex flex-1 flex-col items-center justify-center px-4 py-10">
+        <div className="w-full max-w-md rounded border border-[#E8EDF2] bg-white p-6 sm:p-7">
+          <h1 className="text-lg font-bold text-[#12345A]">Reset Password</h1>
+          <p className="mt-1 text-xs text-[#64748B]">Enter your registered @ekatra.com email ID to request a reset token.</p>
 
           {submittedMsg ? (
             <div className="mt-5 space-y-3">
@@ -63,10 +64,11 @@ export function ForgotPasswordPage() {
             </form>
           )}
 
-        <Link to="/login" className="mt-5 inline-flex items-center gap-1.5 text-xs font-medium text-[#2563EB] hover:underline">
+        <Link to="/login" className="mt-5 inline-flex items-center gap-1.5 text-xs font-medium text-[#174A7E] hover:underline">
           <ArrowLeft className="h-3.5 w-3.5" /> Back to Sign In
         </Link>
-      </div>
+        </div>
+      </main>
     </div>
   );
 }

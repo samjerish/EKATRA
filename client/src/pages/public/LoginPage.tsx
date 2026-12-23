@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { EkatraLogo } from '../../components/brand/EkatraLogo';
+import { InstitutionalHeader } from '../../components/layout/AppShell';
 import { Button } from '../../components/ui/Button';
 import { inputClassName, labelClassName } from '../../components/ui/Modal';
 import { useAuth } from '../../context/AuthContext';
@@ -49,16 +49,14 @@ export function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-[#F9FAFB] px-4 py-12">
-      <Link to="/" className="mb-6">
-        <EkatraLogo size={30} subtitle />
-      </Link>
-
-      <div className="w-full max-w-md rounded-md border border-[#E5E7EB] bg-white p-5 sm:p-7">
-        <h1 className="text-xl font-bold text-[#0A0A0A]">Sign in to EKATRA</h1>
-        <p className="mt-1 text-xs text-[#4B5563]">
-          Use your dedicated <strong>@ekatra.com</strong> email ID to sign in.
-        </p>
+    <div className="flex min-h-screen flex-col bg-[#F5F7FA] text-[#273444]">
+      <InstitutionalHeader />
+      <main className="flex flex-1 flex-col items-center justify-center px-4 py-10">
+        <div className="w-full max-w-md rounded border border-[#E8EDF2] bg-white p-6 sm:p-7">
+          <h1 className="text-lg font-bold text-[#12345A]">Citizen Sign In</h1>
+          <p className="mt-1 text-xs text-[#64748B]">
+            Sign in using your dedicated <strong>@ekatra.com</strong> email ID.
+          </p>
 
         {serverError && (
           <div className="mt-4 rounded border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-xs font-medium text-[#B91C1C]">
@@ -114,18 +112,19 @@ export function LoginPage() {
           <Button type="submit" variant="blue" className="w-full" size="lg" loading={isSubmitting}>
             Sign In
           </Button>
-          <p className="text-center text-[11px] text-[#6B7280]">
-            One-time login keeps this device signed in securely until you sign out.
+          <p className="text-center text-[11px] text-[#64748B]">
+            One-time sign-in keeps this device authenticated until you sign out.
           </p>
         </form>
 
-        <p className="mt-5 text-center text-xs text-[#4B5563]">
+        <p className="mt-5 text-center text-xs text-[#64748B]">
           New to EKATRA?{' '}
-          <Link to="/register" className="font-semibold text-[#2563EB] hover:underline">
+          <Link to="/register" className="font-semibold text-[#174A7E] hover:underline">
             Create your @ekatra.com ID
           </Link>
         </p>
-      </div>
+        </div>
+      </main>
     </div>
   );
 }

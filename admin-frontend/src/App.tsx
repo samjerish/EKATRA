@@ -177,23 +177,23 @@ export default function App() {
 
   if (!admin) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-[#F9FAFB] px-4 py-10">
-        <div className="w-full max-w-md rounded-md border border-[#E5E7EB] bg-white p-6 shadow-xs sm:p-7">
-          <div className="flex items-center gap-2.5 border-b border-[#E5E7EB] pb-4">
-            <div className="flex h-9 w-9 items-center justify-center rounded-md bg-[#0A0A0A] text-white">
+      <div className="flex min-h-screen flex-col items-center justify-center bg-[#F5F7FA] px-4 py-10">
+        <div className="w-full max-w-md rounded border border-[#E8EDF2] bg-white p-6 sm:p-7">
+          <div className="flex items-center gap-2.5 border-b border-[#E8EDF2] pb-4">
+            <div className="flex h-9 w-9 items-center justify-center rounded bg-[#12345A] text-white">
               <ShieldCheck className="h-5 w-5" />
             </div>
             <div>
-              <h1 className="text-base font-bold tracking-tight text-[#0A0A0A]">
+              <h1 className="text-base font-bold tracking-tight text-[#12345A]">
                 EKATRA Admin Portal
               </h1>
-              <p className="text-[11px] text-[#6B7280]">
+              <p className="text-[11px] text-[#64748B]">
                 Separate Restricted Member Directory Service
               </p>
             </div>
           </div>
 
-          <div className="mt-4 rounded-md border border-[#BFDBFE] bg-[#EFF6FF] px-3 py-2.5 text-[11.5px] leading-relaxed text-[#1E3A8A]">
+          <div className="mt-4 rounded border border-[#CBD5E1] bg-[#F5F7FA] px-3 py-2.5 text-[11.5px] leading-relaxed text-[#273444]">
             Administrators can view only basic member directory metadata (User ID, Name, Age,
             Status, Joined Date). Citizen documents and Drive files are strictly inaccessible.
           </div>
@@ -233,7 +233,7 @@ export default function App() {
               <button
                 type="submit"
                 disabled={authLoading}
-                className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-md bg-[#1D4ED8] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#1E40AF] disabled:opacity-60"
+                className="flex w-full cursor-pointer items-center justify-center gap-2 rounded bg-[#12345A] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#174A7E] disabled:opacity-60"
               >
                 <Lock className="h-4 w-4" />
                 {authLoading ? 'Signing in...' : 'Sign In to Admin Portal'}
@@ -271,16 +271,17 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F9FAFB]">
-      <header className="border-b border-[#E5E7EB] bg-white">
+    <div className="min-h-screen bg-[#F5F7FA] text-[#273444]">
+      <header className="border-b border-[#E8EDF2] bg-white">
+        <div className="h-1 w-full bg-[#12345A]" />
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-md bg-[#0A0A0A] text-white">
+            <div className="flex h-8 w-8 items-center justify-center rounded bg-[#12345A] text-white">
               <ShieldCheck className="h-4.5 w-4.5" />
             </div>
             <div>
-              <h1 className="text-sm font-bold text-[#0A0A0A]">EKATRA Administrator Portal</h1>
-              <p className="text-[11px] text-[#6B7280]">
+              <h1 className="text-sm font-bold text-[#12345A]">EKATRA Administrator Portal</h1>
+              <p className="text-[11px] text-[#64748B]">
                 Signed in as <strong>{admin.username}</strong> ({admin.role})
               </p>
             </div>
@@ -309,8 +310,8 @@ export default function App() {
       </header>
 
       <main className="mx-auto max-w-6xl space-y-5 px-4 py-6 sm:px-6">
-        <div className="rounded-md border border-[#BFDBFE] bg-[#EFF6FF] px-4 py-3 text-xs leading-relaxed text-[#1E3A8A]">
-          <strong>Restricted Access Boundary:</strong> This separate administrator application can
+        <div className="rounded border border-[#CBD5E1] bg-white px-4 py-3 text-xs leading-relaxed text-[#273444]">
+          <strong className="text-[#12345A]">Restricted Access Boundary:</strong> This separate administrator application can
           view only the allowlisted Member Directory (User ID, Name, Age, Account Status, Joined
           Date). Citizen My Drive files, Aadhaar/PAN, passwords, checklists, and personal records
           are isolated and cannot be accessed here.

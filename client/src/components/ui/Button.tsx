@@ -17,16 +17,16 @@ export function Button({
   ...rest
 }: ButtonProps) {
   const base =
-    'inline-flex items-center justify-center gap-2 rounded-md font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-1 disabled:opacity-55 disabled:pointer-events-none cursor-pointer';
+    'inline-flex items-center justify-center gap-2 rounded font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#174A7E] focus-visible:ring-offset-1 disabled:opacity-55 disabled:pointer-events-none cursor-pointer';
 
   const variants = {
-    primary: 'bg-[#0A0A0A] text-white hover:bg-[#262626] border border-[#0A0A0A]',
-    blue: 'bg-[#2563EB] text-white hover:bg-[#1D4ED8] border border-[#2563EB]',
-    teal: 'bg-[#2563EB] text-white hover:bg-[#1D4ED8] border border-[#2563EB]',
-    secondary: 'bg-[#F3F4F6] text-[#0A0A0A] hover:bg-[#E5E7EB] border border-[#E5E7EB]',
-    outline: 'border border-[#D1D5DB] bg-white text-[#111827] hover:bg-[#F9FAFB] hover:border-[#9CA3AF]',
-    ghost: 'text-[#111827] hover:bg-[#F3F4F6]',
-    danger: 'bg-[#DC2626] text-white hover:bg-[#B91C1C] border border-[#DC2626]',
+    primary: 'bg-[#12345A] text-white hover:bg-[#0E2947] border border-[#12345A]',
+    blue: 'bg-[#174A7E] text-white hover:bg-[#12345A] border border-[#174A7E]',
+    teal: 'bg-[#174A7E] text-white hover:bg-[#12345A] border border-[#174A7E]',
+    secondary: 'bg-[#F5F7FA] text-[#12345A] hover:bg-[#E8EDF2] border border-[#D5DEE7]',
+    outline: 'border border-[#CBD5E1] bg-white text-[#273444] hover:bg-[#F5F7FA] hover:border-[#94A3B8]',
+    ghost: 'text-[#273444] hover:bg-[#F5F7FA]',
+    danger: 'bg-[#B91C1C] text-white hover:bg-[#991B1B] border border-[#B91C1C]',
   };
 
   const sizes = {

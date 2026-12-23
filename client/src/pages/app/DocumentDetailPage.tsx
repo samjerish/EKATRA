@@ -12,9 +12,7 @@ import {
   MapPin,
   ShieldAlert,
 } from 'lucide-react';
-import { AppShell } from '../../components/layout/AppShell';
-import { PublicNavbar } from '../../components/layout/PublicNavbar';
-import { Footer } from '../../components/layout/Footer';
+import { AppShell, InstitutionalHeader } from '../../components/layout/AppShell';
 import { Card, Badge, Skeleton } from '../../components/ui/Primitives';
 import { Button } from '../../components/ui/Button';
 import { useAuth } from '../../context/AuthContext';
@@ -238,10 +236,9 @@ export function DocumentDetailPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F4F6F9]">
-      <PublicNavbar />
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">{inner}</main>
-      <Footer />
+    <div className="flex min-h-screen flex-col bg-[#F5F7FA] text-[#273444]">
+      <InstitutionalHeader />
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">{inner}</main>
     </div>
   );
 }

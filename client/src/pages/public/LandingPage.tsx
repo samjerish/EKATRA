@@ -1,86 +1,132 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
-import { EkatraLogo } from '../../components/brand/EkatraLogo';
+import { InstitutionalHeader } from '../../components/layout/AppShell';
 
-const CAPABILITIES = [
+const SERVICES = [
   {
-    num: '01',
-    title: 'Government Documents',
-    desc: 'Aadhaar, PAN, Passport, Voter ID, marksheets and certificates arranged by the age you need them.',
+    code: '01',
+    title: 'Government Document Directory',
+    detail:
+      'Browse Aadhaar, PAN, Passport, Voter ID, Driving Licence, educational marksheets, and state certificates organized by age group.',
+    to: '/documents',
+    action: 'Browse Directory',
   },
   {
-    num: '02',
-    title: "What's Needed?",
-    desc: 'See which supporting papers are required before you spend a day at an office or portal.',
+    code: '02',
+    title: 'Application Procedures',
+    detail:
+      'Follow numbered step-by-step instructions with eligibility criteria, published fees, and direct links to official .gov.in portals.',
+    to: '/guides',
+    action: 'View Guides',
   },
   {
-    num: '03',
-    title: 'Application Guides',
-    desc: 'Plain step-by-step instructions with published fees and direct links to official .gov.in sites.',
+    code: '03',
+    title: "What's Needed Verification",
+    detail:
+      'Check mandatory and optional supporting proofs against your saved copies before visiting an office or submitting online.',
+    to: '/whats-needed',
+    action: 'Check Requirements',
   },
   {
-    num: '04',
-    title: 'My Drive',
-    desc: 'A private folder for your own copies, with expiry dates and timely renewal reminders.',
+    code: '04',
+    title: 'My Drive & Lifetime Checklist',
+    detail:
+      'Maintain a personal document checklist and store encrypted personal copies with automatic 60-day expiry reminders.',
+    to: '/register',
+    action: 'Create Account',
   },
 ];
 
 export function LandingPage() {
   return (
-    <div className="flex min-h-screen flex-col justify-between bg-white text-[#0A0A0A]">
-      <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-center px-6 py-12 text-center">
-        {/* Centered Big Brand Mark */}
-        <EkatraLogo size={48} textClassName="text-3xl sm:text-5xl font-bold tracking-[0.04em]" />
+    <div className="flex min-h-screen flex-col bg-[#F5F7FA] text-[#273444]">
+      <InstitutionalHeader />
 
-        {/* Single-line Headline */}
-        <h1 className="mt-8 text-[22px] font-semibold tracking-[-0.025em] text-[#0A0A0A] sm:mt-10 sm:text-4xl md:whitespace-nowrap md:text-[44px]">
-          Everything. Together. <span className="text-[#1D4ED8]">Simplified.</span>
-        </h1>
+      <main className="flex-1">
+        {/* Institutional Portal Summary Section */}
+        <section className="border-b border-[#E8EDF2] bg-white">
+          <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
+            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#174A7E]">
+              Citizen Documentation Assistant
+            </p>
+            <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#12345A] sm:text-[28px]">
+              EKATRA — Everything. Together. Simplified.
+            </h1>
+            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#273444] sm:text-[15px]">
+              An independent digital documentation portal for Indian citizens. Discover required
+              government documents, verify supporting proofs, follow official application procedures,
+              and keep personal copies organized in private cloud storage.
+            </p>
 
-        {/* Plain, Human Copy */}
-        <p className="mt-4 max-w-xl text-[15px] leading-[1.7] text-[#4B5563]">
-          Most Indian paperwork is scattered across offices, portals, and old folders.
-          Ekatra keeps the documents you need, the steps to get them, and your personal
-          copies in one quiet place.
-        </p>
-
-        {/* Primary Actions: View All Government Documents first, then Get Started */}
-        <div className="mt-9 flex w-full flex-col items-stretch justify-center gap-3 sm:w-auto sm:flex-row sm:items-center">
-          <Link
-            to="/documents"
-            className="inline-flex h-12 items-center justify-center gap-2 rounded-md border border-[#D1D5DB] bg-white px-7 text-[15px] font-medium text-[#0A0A0A] transition-colors hover:border-[#1D4ED8] hover:text-[#1D4ED8]"
-          >
-            View All Government Documents
-          </Link>
-          <Link
-            to="/register"
-            className="inline-flex h-12 items-center justify-center gap-2.5 rounded-md bg-[#1D4ED8] px-8 text-[15px] font-medium text-white transition-colors hover:bg-[#1E40AF]"
-          >
-            Get Started
-            <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
-
-        {/* Clean Boxed Overview — non-clickable, minimal borders */}
-        <div className="mt-10 grid w-full grid-cols-1 gap-3.5 text-left sm:mt-14 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
-          {CAPABILITIES.map((item) => (
-            <div
-              key={item.num}
-              className="rounded-md border border-[#E5E7EB] bg-[#FAFAFA] p-5"
-            >
-              <span className="font-mono text-[11px] font-medium text-[#1D4ED8]">
-                {item.num}
-              </span>
-              <h2 className="mt-2 text-[14px] font-semibold text-[#0A0A0A]">
-                {item.title}
-              </h2>
-              <p className="mt-1.5 text-[12.5px] leading-[1.6] text-[#52525B]">
-                {item.desc}
-              </p>
+            <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:items-center">
+              <Link
+                to="/documents"
+                className="inline-flex h-10 items-center justify-center rounded border border-[#CBD5E1] bg-white px-5 text-[13px] font-semibold text-[#12345A] transition-colors hover:border-[#12345A] hover:bg-[#F5F7FA]"
+              >
+                View All Government Documents
+              </Link>
+              <Link
+                to="/register"
+                className="inline-flex h-10 items-center justify-center gap-2 rounded bg-[#12345A] px-5 text-[13px] font-semibold text-white transition-colors hover:bg-[#174A7E]"
+              >
+                Get Started
+                <ArrowRight className="h-4 w-4" />
+              </Link>
             </div>
-          ))}
-        </div>
+          </div>
+        </section>
+
+        {/* Core Services Table / Structured List */}
+        <section className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
+          <div className="rounded border border-[#E8EDF2] bg-white">
+            <div className="border-b border-[#E8EDF2] bg-[#F5F7FA] px-5 py-3">
+              <h2 className="text-xs font-semibold uppercase tracking-[0.06em] text-[#12345A]">
+                Available Citizen Services
+              </h2>
+            </div>
+            <div className="divide-y divide-[#E8EDF2]">
+              {SERVICES.map((item) => (
+                <div
+                  key={item.code}
+                  className="flex flex-col justify-between gap-3 px-5 py-4 sm:flex-row sm:items-center"
+                >
+                  <div className="flex items-start gap-4">
+                    <span className="mt-0.5 font-mono text-xs font-semibold text-[#174A7E]">
+                      {item.code}
+                    </span>
+                    <div>
+                      <h3 className="text-sm font-semibold text-[#12345A]">{item.title}</h3>
+                      <p className="mt-0.5 max-w-2xl text-[13px] leading-relaxed text-[#64748B]">
+                        {item.detail}
+                      </p>
+                    </div>
+                  </div>
+                  <Link
+                    to={item.to}
+                    className="inline-flex shrink-0 items-center gap-1 self-start text-xs font-semibold text-[#174A7E] hover:text-[#12345A] hover:underline sm:self-center"
+                  >
+                    {item.action}
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <p className="mt-4 text-xs leading-relaxed text-[#64748B]">
+            <strong>Notice:</strong> EKATRA is an independent citizen documentation assistant and is
+            not affiliated with any government ministry. All documents you upload are localized
+            strictly to your account and cannot be accessed without your credentials.
+          </p>
+        </section>
       </main>
+
+      <footer className="border-t border-[#E8EDF2] bg-white px-4 py-4 text-xs text-[#64748B] sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2">
+          <span>EKATRA — Everything. Together. Simplified.</span>
+          <span>Always confirm final fees and forms on official .gov.in portals.</span>
+        </div>
+      </footer>
     </div>
   );
 }

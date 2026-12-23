@@ -1,12 +1,9 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import { BookOpen, Search, ArrowRight, ExternalLink, CalendarCheck } from 'lucide-react';
-import { AppShell } from '../../components/layout/AppShell';
-import { PublicNavbar } from '../../components/layout/PublicNavbar';
-import { Footer } from '../../components/layout/Footer';
-import { Card, Badge, Skeleton, EmptyState } from '../../components/ui/Primitives';
-import { Button } from '../../components/ui/Button';
+import { BookOpen, Search, ExternalLink } from 'lucide-react';
+import { AppShell, InstitutionalHeader } from '../../components/layout/AppShell';
+import { Skeleton, EmptyState } from '../../components/ui/Primitives';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../lib/api';
 import { ApplicationGuide, GovernmentDocument } from '../../types';
@@ -51,16 +48,16 @@ export function GuidesIndexPage() {
     .filter((g) => g.items.length > 0);
 
   const content = (
-    <div className="space-y-6">
-      <Card className="p-4">
+    <div className="space-y-5">
+      <section className="rounded border border-[#E8EDF2] bg-white p-4">
         <div className="relative">
-          <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-neutral-400" />
+          <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search step-by-step application procedures..."
-            className="w-full rounded-md border border-[#D1D5DB] bg-white py-2 pr-3 pl-9 text-[13px] text-[#0A0A0A] focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15"
+            placeholder="Search application procedures (e.g., Passport, PAN, Aadhaar, Voter ID)..."
+            className="w-full rounded border border-[#CBD5E1] bg-white py-2 pr-3 pl-9 text-[13px] text-[#273444] placeholder:text-[#94A3B8] focus:border-[#174A7E] focus:outline-none focus:ring-2 focus:ring-[#174A7E]/15"
           />
         </div>
         <div className="no-scrollbar mt-3 flex gap-1.5 overflow-x-auto pb-0.5 sm:flex-wrap sm:overflow-visible">
@@ -69,11 +66,11 @@ export function GuidesIndexPage() {
             onClick={() => setSelectedAge('all')}
             className={`shrink-0 rounded border px-3 py-1.5 text-xs font-medium ${
               selectedAge === 'all'
-                ? 'border-[#0A0A0A] bg-[#0A0A0A] text-white'
-                : 'border-[#D1D5DB] bg-white text-[#111827] hover:bg-[#F3F4F6]'
+                ? 'border-[#12345A] bg-[#12345A] text-white'
+                : 'border-[#CBD5E1] bg-white text-[#273444] hover:bg-[#F5F7FA]'
             }`}
           >
-            All Ages
+            All Age Groups
           </button>
           {AGE_GROUPS.map((g) => (
             <button
@@ -82,20 +79,18 @@ export function GuidesIndexPage() {
               onClick={() => setSelectedAge(g.id)}
               className={`shrink-0 rounded border px-3 py-1.5 text-xs font-medium ${
                 selectedAge === g.id
-                  ? 'border-[#2563EB] bg-[#2563EB] text-white'
-                  : 'border-[#D1D5DB] bg-white text-[#111827] hover:bg-[#F3F4F6]'
+                  ? 'border-[#174A7E] bg-[#174A7E] text-white'
+                  : 'border-[#CBD5E1] bg-white text-[#273444] hover:bg-[#F5F7FA]'
               }`}
             >
               {g.shortLabel}
             </button>
           ))}
         </div>
-      </Card>
+      </section>
 
       {isLoading ? (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {[1, 2, 3, 4, 5, 6].map((i) => <Skeleton key={i} className="h-44 w-full" />)}
-        </div>
+        <Skeleton className="h-64 w-full" />
       ) : grouped.length === 0 ? (
         <EmptyState
           icon={BookOpen}
@@ -103,55 +98,56 @@ export function GuidesIndexPage() {
           description="Try a simpler keyword like Passport, PAN, or Aadhaar."
         />
       ) : (
-        <div className="space-y-8">
+        <div className="space-y-6">
           {grouped.map((group) => (
-            <section key={group.id}>
-              <h2 className="mb-3 border-b border-[#E5E7EB] pb-2 text-sm font-bold tracking-wide text-[#0A0A0A] uppercase">
-                {group.label}
-              </h2>
-              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <section key={group.id} className="rounded border border-[#E8EDF2] bg-white">
+              <div className="border-b border-[#E8EDF2] bg-[#F5F7FA] px-4 py-2.5 sm:px-5">
+                <h2 className="text-xs font-bold uppercase tracking-[0.06em] text-[#12345A]">
+                  {group.label}
+                </h2>
+              </div>
+              <div className="divide-y divide-[#E8EDF2]">
                 {group.items.map((g) => {
                   const doc = typeof g.documentId === 'object' ? (g.documentId as GovernmentDocument) : null;
                   const slug = doc?.slug || String(g.documentId);
+                  const primaryLink = g.officialLinks?.find((l) => l.isPrimary) || g.officialLinks?.[0];
                   return (
-                    <Card key={g._id} className="flex flex-col border-[#E5E7EB] p-5 hover:border-[#2563EB]">
-                      <div className="flex items-start justify-between gap-2">
-                        <span className="text-[11px] font-semibold text-[#2563EB]">
-                          {doc?.ageLabel || group.shortLabel}
-                        </span>
-                        <Badge className="border-[#E5E7EB] bg-[#F9FAFB] text-[#111827]">
-                          {g.steps.length} steps
-                        </Badge>
-                      </div>
-                      <h3 className="mt-2.5 text-base font-semibold text-[#0A0A0A]">{g.title}</h3>
-                      <p className="mt-1.5 line-clamp-3 flex-1 text-xs leading-relaxed text-[#4B5563]">
-                        {g.introduction}
-                      </p>
-                      {g.lastVerifiedAt && (
-                        <p className="mt-3 flex items-center gap-1 text-[11px] text-neutral-500">
-                          <CalendarCheck className="h-3 w-3 text-[#2563EB]" />
-                          Verified {formatDate(g.lastVerifiedAt)}
-                        </p>
-                      )}
-                      <div className="mt-3.5 flex items-center gap-2 border-t border-[#F3F4F6] pt-3">
-                        <Link to={`/guides/${slug}`} className="flex-1">
-                          <Button variant="blue" size="sm" className="w-full">
-                            Open Procedure <ArrowRight className="h-3 w-3" />
-                          </Button>
+                    <div
+                      key={g._id}
+                      className="flex flex-col justify-between gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:px-5 hover:bg-[#F5F7FA]"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <Link
+                          to={`/guides/${slug}`}
+                          className="text-sm font-semibold text-[#12345A] hover:text-[#174A7E] hover:underline"
+                        >
+                          {g.title}
                         </Link>
-                        {g.officialLinks?.[0]?.url && (
+                        <p className="mt-0.5 line-clamp-2 text-xs text-[#64748B]">{g.introduction}</p>
+                        <p className="mt-1 text-[11px] text-[#64748B]">
+                          {g.steps.length} steps
+                          {g.lastVerifiedAt ? ` · Verified ${formatDate(g.lastVerifiedAt)}` : ''}
+                        </p>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-3 text-xs">
+                        <Link
+                          to={`/guides/${slug}`}
+                          className="font-semibold text-[#174A7E] hover:underline"
+                        >
+                          Open Procedure →
+                        </Link>
+                        {primaryLink && (
                           <a
-                            href={g.officialLinks[0].url}
+                            href={primaryLink.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-[#D1D5DB] text-[#111827] hover:border-[#2563EB] hover:text-[#2563EB] sm:h-8 sm:w-8"
-                            title="Open official portal"
+                            className="inline-flex items-center gap-1 font-medium text-[#273444] hover:underline"
                           >
-                            <ExternalLink className="h-3.5 w-3.5" />
+                            Portal <ExternalLink className="h-3 w-3" />
                           </a>
                         )}
                       </div>
-                    </Card>
+                    </div>
                   );
                 })}
               </div>
@@ -166,7 +162,7 @@ export function GuidesIndexPage() {
     return (
       <AppShell
         title="Application Guides"
-        subtitle="Step-by-step official procedures aligned age-wise."
+        subtitle="Step-by-step official citizen application procedures"
       >
         {content}
       </AppShell>
@@ -174,18 +170,17 @@ export function GuidesIndexPage() {
   }
 
   return (
-    <div className="min-h-screen bg-white">
-      <PublicNavbar />
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <div className="mb-6">
-          <h1 className="text-2xl font-bold text-[#0A0A0A]">Application Guides by Age</h1>
-          <p className="mt-1 text-sm text-[#4B5563]">
-            Structured numbered procedures for essential Indian government documents.
+    <div className="flex min-h-screen flex-col bg-[#F5F7FA] text-[#273444]">
+      <InstitutionalHeader />
+      <div className="border-b border-[#E8EDF2] bg-white">
+        <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
+          <h1 className="text-lg font-bold text-[#12345A] sm:text-xl">Application Guides</h1>
+          <p className="mt-0.5 text-xs text-[#64748B] sm:text-[13px]">
+            Step-by-step official citizen application procedures
           </p>
         </div>
-        {content}
-      </main>
-      <Footer />
+      </div>
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">{content}</main>
     </div>
   );
 }

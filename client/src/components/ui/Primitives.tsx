@@ -7,7 +7,7 @@ export function Card({
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={`rounded-md border border-[#D8E0E8] bg-white shadow-[0_1px_2px_rgba(11,37,69,0.03)] ${className}`}
+      className={`rounded border border-[#E8EDF2] bg-white ${className}`}
       {...rest}
     >
       {children}
@@ -43,14 +43,14 @@ export function ProgressBar({
   const clamped = Math.max(0, Math.min(100, value));
   return (
     <div
-      className={`h-2 w-full overflow-hidden rounded-sm bg-[#E2E8F0] ${className}`}
+      className={`h-2 w-full overflow-hidden rounded-sm bg-[#E8EDF2] ${className}`}
       role="progressbar"
       aria-valuenow={clamped}
       aria-valuemin={0}
       aria-valuemax={100}
     >
       <div
-        className={`h-full rounded-sm bg-[#1D4ED8] transition-all duration-200 ${barClassName}`}
+        className={`h-full rounded-sm bg-[#174A7E] transition-all duration-200 ${barClassName}`}
         style={{ width: `${clamped}%` }}
       />
     </div>
@@ -58,7 +58,7 @@ export function ProgressBar({
 }
 
 export function Skeleton({ className = '' }: { className?: string }) {
-  return <div className={`animate-pulse rounded-md bg-slate-200/80 ${className}`} />;
+  return <div className={`animate-pulse rounded bg-[#E8EDF2] ${className}`} />;
 }
 
 export function EmptyState({
@@ -73,12 +73,12 @@ export function EmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-md border border-dashed border-[#CBD5E1] bg-white px-6 py-12 text-center">
-      <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-md border border-[#E2E8F0] bg-[#F4F6F9] text-[#475569]">
-        <Icon className="h-5 w-5" />
+    <div className="flex flex-col items-center justify-center rounded border border-[#E8EDF2] bg-white px-6 py-10 text-center">
+      <div className="mb-3 flex h-9 w-9 items-center justify-center rounded border border-[#E8EDF2] bg-[#F5F7FA] text-[#64748B]">
+        <Icon className="h-4.5 w-4.5" />
       </div>
-      <h3 className="text-sm font-semibold text-[#0B2545]">{title}</h3>
-      <p className="mt-1 max-w-sm text-xs leading-relaxed text-slate-500">{description}</p>
+      <h3 className="text-sm font-semibold text-[#12345A]">{title}</h3>
+      <p className="mt-1 max-w-sm text-xs leading-relaxed text-[#64748B]">{description}</p>
       {action && <div className="mt-4">{action}</div>}
     </div>
   );

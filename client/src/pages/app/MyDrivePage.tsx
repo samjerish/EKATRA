@@ -385,34 +385,34 @@ export function MyDrivePage() {
           if (openMenuId) setOpenMenuId(null);
         }}
       >
-        {/* Storage Meter + Privacy Notice */}
-        <div className="grid gap-3 lg:grid-cols-12">
-          <Card className="p-4 lg:col-span-5">
+        {/* Storage & Privacy Strip */}
+        <div className="grid gap-0 divide-y divide-[#E8EDF2] rounded border border-[#E8EDF2] bg-white lg:grid-cols-12 lg:divide-x lg:divide-y-0">
+          <div className="p-4 lg:col-span-5">
             <div className="flex flex-wrap items-center justify-between gap-1 text-xs">
-              <span className="inline-flex items-center gap-1.5 font-semibold text-[#0B2545]">
-                <HardDrive className="h-4 w-4 text-[#1D4ED8]" /> Storage Usage
+              <span className="inline-flex items-center gap-1.5 font-semibold text-[#12345A]">
+                <HardDrive className="h-4 w-4 text-[#174A7E]" /> Storage Usage
               </span>
-              <span className="tabular-nums text-slate-600">
+              <span className="tabular-nums text-[#64748B]">
                 {formatBytes(storage?.usedBytes || 0)} / {formatBytes(storage?.quotaBytes || 100 * 1024 * 1024)}
               </span>
             </div>
-            <ProgressBar value={storage?.usedPercentage || 0} className="mt-2.5 h-2" />
-            <p className="mt-1.5 text-[11px] text-slate-500">
+            <ProgressBar value={storage?.usedPercentage || 0} className="mt-2 h-2" />
+            <p className="mt-1.5 text-[11px] text-[#64748B]">
               {storage?.fileCount || 0} files · {storage?.folderCount || 0} folders
             </p>
-          </Card>
+          </div>
 
-          <Card className="flex items-start gap-2.5 border-[#BFDBFE] bg-[#EFF6FF] p-3.5 text-xs text-[#1E3A8A] sm:p-4 lg:col-span-7">
-            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#1D4ED8]" />
+          <div className="flex items-start gap-2.5 bg-[#F5F7FA] p-4 text-xs text-[#273444] lg:col-span-7">
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#174A7E]" />
             <div className="space-y-1 leading-relaxed">
               <p>
-                <strong>Private Cloud Storage:</strong> All documents you upload and your personal content are localized only for you — no one else can access them unless you share your credentials.
+                <strong className="text-[#12345A]">Private Cloud Storage:</strong> All documents you upload and your personal content are localized only for you — no one else can access them unless you share your credentials.
               </p>
-              <p className="text-[11px] text-[#1D4ED8]">
+              <p className="text-[11px] text-[#64748B]">
                 Supports PDF, JPG, PNG, DOC, DOCX, XLS, XLSX, TXT &amp; CSV (max 10 MB). Every upload requires an expiry date and passes integrity checks.
               </p>
             </div>
-          </Card>
+          </div>
         </div>
 
         {isDragging && (

@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { EkatraLogo } from '../../components/brand/EkatraLogo';
+import { InstitutionalHeader } from '../../components/layout/AppShell';
 import { Button } from '../../components/ui/Button';
 import { inputClassName, labelClassName } from '../../components/ui/Modal';
 import { useAuth } from '../../context/AuthContext';
@@ -78,16 +78,14 @@ export function RegisterPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-[#F9FAFB] px-4 py-10">
-      <Link to="/" className="mb-6">
-        <EkatraLogo size={30} subtitle />
-      </Link>
-
-      <div className="w-full max-w-lg rounded-md border border-[#E5E7EB] bg-white p-5 sm:p-7">
-        <h1 className="text-xl font-bold text-[#0A0A0A]">Create Your @ekatra.com Account</h1>
-        <p className="mt-1 text-xs text-[#4B5563]">
-          Pick a dedicated website email ID ending with <strong>@ekatra.com</strong>. No Aadhaar or PAN required.
-        </p>
+    <div className="flex min-h-screen flex-col bg-[#F5F7FA] text-[#273444]">
+      <InstitutionalHeader />
+      <main className="flex flex-1 flex-col items-center justify-center px-4 py-10">
+        <div className="w-full max-w-lg rounded border border-[#E8EDF2] bg-white p-6 sm:p-7">
+          <h1 className="text-lg font-bold text-[#12345A]">Create Your @ekatra.com Account</h1>
+          <p className="mt-1 text-xs text-[#64748B]">
+            Choose a dedicated website email ID ending with <strong>@ekatra.com</strong>. No Aadhaar or PAN required.
+          </p>
 
         {serverError && (
           <div className="mt-4 rounded border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-xs font-medium text-[#B91C1C]">
@@ -181,11 +179,12 @@ export function RegisterPage() {
           </Button>
         </form>
 
-        <p className="mt-5 text-center text-xs text-[#4B5563]">
+        <p className="mt-5 text-center text-xs text-[#64748B]">
           Already have an account?{' '}
-          <Link to="/login" className="font-semibold text-[#2563EB] hover:underline">Sign in</Link>
+          <Link to="/login" className="font-semibold text-[#174A7E] hover:underline">Sign in</Link>
         </p>
-      </div>
+        </div>
+      </main>
     </div>
   );
 }

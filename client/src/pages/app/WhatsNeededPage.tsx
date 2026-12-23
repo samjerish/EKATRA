@@ -1,18 +1,9 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import {
-  CheckCircle2,
-  AlertCircle,
-  Clock,
-  Circle,
-  ExternalLink,
-  ArrowRight,
-  Upload,
-  ListChecks,
-} from 'lucide-react';
+import { ExternalLink, Upload, ListChecks } from 'lucide-react';
 import { AppShell } from '../../components/layout/AppShell';
-import { Card, Badge, ProgressBar, Skeleton, EmptyState } from '../../components/ui/Primitives';
+import { Badge, ProgressBar, Skeleton, EmptyState } from '../../components/ui/Primitives';
 import { Button } from '../../components/ui/Button';
 import { useToast } from '../../context/ToastContext';
 import { useAuth } from '../../context/AuthContext';
@@ -21,24 +12,20 @@ import { GovernmentDocument, RequirementItemResult, RequirementsCheckResponse } 
 
 const STATUS_META = {
   available: {
-    label: 'Ready in My Drive',
-    icon: CheckCircle2,
-    className: 'border-[#A7F3D0] bg-[#ECFDF5] text-[#065F46]',
+    label: 'Available',
+    className: 'border-[#A7F3D0] bg-[#ECFDF5] text-[#16794B]',
   },
   missing: {
     label: 'Missing',
-    icon: AlertCircle,
-    className: 'border-[#FECACA] bg-[#FEF2F2] text-[#991B1B]',
+    className: 'border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C]',
   },
   needs_updating: {
-    label: 'Needs update',
-    icon: Clock,
-    className: 'border-[#FDE68A] bg-[#FFFBEB] text-[#92400E]',
+    label: 'Needs updating',
+    className: 'border-[#F6E0A6] bg-[#FEF9EC] text-[#B7791F]',
   },
   optional: {
     label: 'Optional',
-    icon: Circle,
-    className: 'border-[#E5E7EB] bg-[#F9FAFB] text-[#52525B]',
+    className: 'border-[#E8EDF2] bg-[#F5F7FA] text-[#64748B]',
   },
 };
 
@@ -73,7 +60,7 @@ export function WhatsNeededPage() {
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['requirements-check', activeSlug] });
-      toast({ title: 'Updated', description: 'Your My Drive selection was saved.' });
+      toast({ title: 'Requirement updated', description: 'My Drive file link saved.' });
     },
     onError: (err) => {
       toast({ title: 'Could not save selection', description: getApiErrorMessage(err), variant: 'error' });
@@ -85,200 +72,180 @@ export function WhatsNeededPage() {
     navigate(`/whats-needed/${newSlug}`, { replace: true });
   };
 
-  const renderRequirementRow = (item: RequirementItemResult) => {
-    const meta = STATUS_META[item.status];
-    const Icon = meta.icon;
-    return (
-      <div
-        key={item.key}
-        className="flex flex-col gap-3 px-6 py-4 sm:flex-row sm:items-center sm:justify-between"
+  const renderSelectControl = (item: RequirementItemResult) => (
+    <div className="flex flex-wrap items-center gap-2">
+      <select
+        aria-label={`Select file for ${item.label}`}
+        value={item.matchedFile?._id || ''}
+        onChange={(e) =>
+          matchMutation.mutate({
+            requirementKey: item.key,
+            userDocumentId: e.target.value || null,
+            manualStatus: null,
+          })
+        }
+        className="w-full min-w-0 rounded border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs font-medium text-[#273444] focus:border-[#174A7E] focus:outline-none sm:w-56"
       >
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <p className="text-sm font-semibold text-[#0A0A0A]">{item.label}</p>
-            <Badge className={meta.className}>
-              <Icon className="h-3 w-3" />
-              {meta.label}
-            </Badge>
-          </div>
-          <p className="mt-1 text-xs text-[#6B7280]">
-            Accepted files: <span className="font-medium text-[#374151]">{item.acceptedFormats.join(', ')}</span>
-            {item.matchedFile && (
-              <>
-                {' '}
-                · Matched with <strong className="text-[#0A0A0A]">{item.matchedFile.title}</strong> (self-uploaded)
-              </>
-            )}
-          </p>
-        </div>
-
-        <div className="flex w-full shrink-0 flex-wrap items-center gap-2 sm:w-auto">
-          <select
-            aria-label={`Select file for ${item.label}`}
-            value={item.matchedFile?._id || ''}
-            onChange={(e) =>
-              matchMutation.mutate({
-                requirementKey: item.key,
-                userDocumentId: e.target.value || null,
-                manualStatus: null,
-              })
-            }
-            className="w-full min-w-0 rounded-md border border-[#D1D5DB] bg-white px-3 py-2 text-xs font-medium text-[#111827] focus:border-[#2563EB] focus:outline-none sm:w-auto sm:max-w-[220px] sm:py-1.5"
-          >
-            <option value="">Choose from My Drive...</option>
-            {check?.driveFiles.map((f) => (
-              <option key={f._id} value={f._id}>
-                {f.title} ({f.fileExtension})
-              </option>
-            ))}
-          </select>
-
-          {!item.matchedFile && item.mandatory && (
-            <Link to="/drive?upload=1">
-              <Button variant="outline" size="sm">
-                <Upload className="h-3.5 w-3.5" />
-                Upload
-              </Button>
-            </Link>
-          )}
-        </div>
-      </div>
-    );
-  };
-
-  const mandatoryItems = check?.requirements.filter((r) => r.mandatory) || [];
-  const optionalItems = check?.requirements.filter((r) => !r.mandatory) || [];
+        <option value="">Select from My Drive...</option>
+        {check?.driveFiles.map((f) => (
+          <option key={f._id} value={f._id}>
+            {f.title} ({f.fileExtension})
+          </option>
+        ))}
+      </select>
+      {!item.matchedFile && (
+        <Link to="/drive?upload=1" className="text-xs font-semibold text-[#174A7E] hover:underline">
+          Upload
+        </Link>
+      )}
+    </div>
+  );
 
   return (
     <AppShell
       title="What's Needed?"
-      subtitle="See what papers you need and check if you already have them in My Drive."
+      subtitle="Compare official supporting document requirements against files stored in My Drive."
       actions={
-        <Link to="/drive?upload=1" className="w-full sm:w-auto">
-          <Button variant="blue" size="sm" className="w-full sm:w-auto">
+        <Link to="/drive?upload=1">
+          <Button variant="blue" size="sm">
             <Upload className="h-3.5 w-3.5" />
-            Upload File
+            Upload to My Drive
           </Button>
         </Link>
       }
     >
-      <div className="mx-auto max-w-4xl space-y-6 pb-8">
-        {/* Friendly Picker */}
-        <Card className="border-[#E5E7EB] p-5">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <label htmlFor="doc-picker" className="block text-sm font-semibold text-[#0A0A0A]">
-                Which document are you applying for?
+      <div className="space-y-5">
+        {/* Document Selector */}
+        <section className="rounded border border-[#E8EDF2] bg-white p-4 sm:p-5">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div className="flex-1 sm:max-w-md">
+              <label className="mb-1 block text-xs font-semibold text-[#12345A]">
+                Select Government Document
               </label>
-              <p className="text-xs text-[#6B7280]">
-                Pick a document below to see its exact requirements.
-              </p>
+              <select
+                value={activeSlug}
+                onChange={(e) => handleSelectDoc(e.target.value)}
+                className="w-full rounded border border-[#CBD5E1] bg-white px-3 py-2 text-sm font-medium text-[#12345A] focus:border-[#174A7E] focus:outline-none"
+              >
+                {allDocs.map((d) => (
+                  <option key={d._id} value={d.slug}>
+                    {d.name}
+                  </option>
+                ))}
+              </select>
             </div>
-            <select
-              id="doc-picker"
-              value={activeSlug}
-              onChange={(e) => handleSelectDoc(e.target.value)}
-              className="w-full min-w-0 rounded-md border border-[#D1D5DB] bg-white px-3.5 py-2 text-sm font-medium text-[#0A0A0A] focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15 sm:w-auto sm:min-w-[260px]"
-            >
-              {allDocs.map((d) => (
-                <option key={d._id} value={d.slug}>{d.name}</option>
-              ))}
-            </select>
+
+            {check && (
+              <div className="flex flex-wrap items-center gap-3 text-xs">
+                <Link
+                  to={`/guides/${check.document.slug}`}
+                  className="font-semibold text-[#174A7E] hover:underline"
+                >
+                  Open Application Procedure →
+                </Link>
+                {check.document.officialApplicationUrl && (
+                  <a
+                    href={check.document.officialApplicationUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 font-semibold text-[#12345A] hover:underline"
+                  >
+                    Official Portal <ExternalLink className="h-3.5 w-3.5" />
+                  </a>
+                )}
+              </div>
+            )}
           </div>
-        </Card>
+        </section>
 
         {isLoading ? (
-          <div className="space-y-4">
-            <Skeleton className="h-32 w-full" />
-            <Skeleton className="h-64 w-full" />
-          </div>
+          <Skeleton className="h-64 w-full" />
         ) : isError || !check ? (
           <EmptyState
             icon={ListChecks}
             title="Could not load requirements"
-            description="Please choose another document or refresh the page."
+            description="Please refresh the page or choose another document."
           />
         ) : (
           <>
-            {/* Plain-English Readiness Card */}
-            <Card className="border-[#E5E7EB] p-6">
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                  <h2 className="text-xl font-bold text-[#0A0A0A]">{check.document.name}</h2>
-                  <p className="mt-1 text-sm text-[#4B5563]">
-                    You have{' '}
-                    <strong className="text-[#0A0A0A]">
-                      {check.summary.mandatoryAvailable} of {check.summary.mandatoryTotal}
-                    </strong>{' '}
-                    required documents ready in My Drive.
-                    {check.summary.missingCount > 0 && (
-                      <> ({check.summary.missingCount} still missing)</>
-                    )}
-                  </p>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  <Link to={`/guides/${check.document.slug}`}>
-                    <Button variant="blue">
-                      How to Apply <ArrowRight className="h-4 w-4" />
-                    </Button>
-                  </Link>
-                  {check.document.officialApplicationUrl && (
-                    <a href={check.document.officialApplicationUrl} target="_blank" rel="noopener noreferrer">
-                      <Button variant="outline">
-                        Official Portal <ExternalLink className="h-3.5 w-3.5" />
-                      </Button>
-                    </a>
-                  )}
-                </div>
+            {/* Readiness Summary Strip */}
+            <section className="rounded border border-[#E8EDF2] bg-white p-4 sm:p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="font-semibold text-[#12345A]">
+                  {check.document.name} — Mandatory Proof Readiness
+                </span>
+                <span className="tabular-nums text-[#64748B]">
+                  {check.summary.mandatoryAvailable} of {check.summary.mandatoryTotal} mandatory
+                  documents available ({check.summary.readinessPercentage}%)
+                </span>
               </div>
-              <ProgressBar value={check.summary.readinessPercentage} className="mt-4 h-2.5" />
-            </Card>
+              <ProgressBar value={check.summary.readinessPercentage} className="mt-2.5 h-2" />
+              <p className="mt-2 text-[11.5px] text-[#64748B]">
+                Fees: <strong className="text-[#273444]">{check.document.fees}</strong> · Authority:{' '}
+                <strong className="text-[#273444]">{check.document.issuingAuthority}</strong>.
+                Note: Matching a personal file in My Drive helps you prepare; it does not mark the
+                file as government-verified.
+              </p>
+            </section>
 
-            {/* Required Documents Section */}
-            <Card className="overflow-hidden border-[#E5E7EB]">
-              <div className="border-b border-[#E5E7EB] bg-[#F9FAFB] px-6 py-3.5">
-                <h3 className="text-sm font-semibold text-[#0A0A0A]">
-                  Required documents ({mandatoryItems.length})
-                </h3>
+            {/* Structured Requirements Table */}
+            <section className="rounded border border-[#E8EDF2] bg-white">
+              <div className="hidden overflow-x-auto md:block">
+                <table className="w-full text-left text-xs">
+                  <thead className="border-b border-[#E8EDF2] bg-[#F5F7FA] text-[11px] font-semibold uppercase tracking-wide text-[#64748B]">
+                    <tr>
+                      <th className="px-5 py-3">Required Document</th>
+                      <th className="px-4 py-3">Requirement Type</th>
+                      <th className="px-4 py-3">Availability in My Drive</th>
+                      <th className="px-5 py-3">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#E8EDF2]">
+                    {check.requirements.map((item) => {
+                      const meta = STATUS_META[item.status];
+                      return (
+                        <tr key={item.key} className="hover:bg-[#F5F7FA]">
+                          <td className="px-5 py-3.5">
+                            <p className="font-semibold text-[#12345A]">{item.label}</p>
+                            <p className="mt-0.5 text-[11px] text-[#64748B]">
+                              Accepted: {item.acceptedFormats.join(', ')}
+                            </p>
+                          </td>
+                          <td className="px-4 py-3.5 font-medium text-[#273444]">
+                            {item.mandatory ? 'Mandatory' : 'Optional'}
+                          </td>
+                          <td className="px-4 py-3.5">{renderSelectControl(item)}</td>
+                          <td className="px-5 py-3.5">
+                            <Badge className={meta.className}>{meta.label}</Badge>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
               </div>
-              <div className="divide-y divide-[#E5E7EB]">
-                {mandatoryItems.map(renderRequirementRow)}
-              </div>
-            </Card>
 
-            {/* Optional Documents Section (only if any) */}
-            {optionalItems.length > 0 && (
-              <Card className="overflow-hidden border-[#E5E7EB]">
-                <div className="border-b border-[#E5E7EB] bg-[#F9FAFB] px-6 py-3.5">
-                  <h3 className="text-sm font-semibold text-[#0A0A0A]">
-                    Optional or conditional ({optionalItems.length})
-                  </h3>
-                </div>
-                <div className="divide-y divide-[#E5E7EB]">
-                  {optionalItems.map(renderRequirementRow)}
-                </div>
-              </Card>
-            )}
-
-            {/* Simple Eligibility & Fee Summary */}
-            <Card className="divide-y divide-[#E5E7EB] border-[#E5E7EB]">
-              <div className="px-6 py-4">
-                <h3 className="text-sm font-semibold text-[#0A0A0A]">Who is eligible?</h3>
-                <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-[#4B5563]">
-                  {check.document.eligibility.map((e) => (
-                    <li key={e}>{e}</li>
-                  ))}
-                </ul>
+              {/* Mobile Stacked Requirement Rows */}
+              <div className="divide-y divide-[#E8EDF2] md:hidden">
+                {check.requirements.map((item) => {
+                  const meta = STATUS_META[item.status];
+                  return (
+                    <div key={item.key} className="space-y-2.5 px-4 py-3.5">
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <p className="text-xs font-semibold text-[#12345A]">{item.label}</p>
+                          <p className="text-[11px] text-[#64748B]">
+                            {item.mandatory ? 'Mandatory' : 'Optional'} · {item.acceptedFormats.join(', ')}
+                          </p>
+                        </div>
+                        <Badge className={meta.className}>{meta.label}</Badge>
+                      </div>
+                      {renderSelectControl(item)}
+                    </div>
+                  );
+                })}
               </div>
-              <div className="px-6 py-4">
-                <h3 className="text-sm font-semibold text-[#0A0A0A]">Official fee</h3>
-                <p className="mt-1 text-sm text-[#4B5563]">{check.document.fees}</p>
-              </div>
-            </Card>
-
-            <p className="text-center text-xs text-[#6B7280]">
-              Files linked from My Drive are marked for your own planning only and are not government-verified.
-            </p>
+            </section>
           </>
         )}
       </div>

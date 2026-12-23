@@ -1,18 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import {
-  HardDrive,
-  CheckSquare,
-  Clock,
-  Bell,
-  Upload,
-  FileText,
-  ListChecks,
-  AlertTriangle,
-  ArrowRight,
-} from 'lucide-react';
+import { AlertTriangle, ArrowRight } from 'lucide-react';
 import { AppShell } from '../../components/layout/AppShell';
-import { Card, Badge, Skeleton, EmptyState } from '../../components/ui/Primitives';
+import { Badge, Skeleton, EmptyState } from '../../components/ui/Primitives';
 import { Button } from '../../components/ui/Button';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../lib/api';
@@ -29,273 +19,281 @@ export function DashboardPage() {
   return (
     <AppShell
       title={`Welcome, ${user?.fullName || 'Citizen'}`}
-      subtitle={`${user?.state || 'India'} · Personal documentation summary`}
+      subtitle={
+        data
+          ? `Documentation status (${user?.state || 'India'}): ${data.stats.completed} of ${data.stats.totalRequired} checklist documents completed (${data.stats.completionPercentage}%), ${data.stats.vaultCount} files in My Drive.`
+          : `${user?.state || 'India'} · Citizen documentation portal`
+      }
     >
       {isLoading ? (
         <div className="space-y-4">
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
-            {[1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-24 w-full" />)}
-          </div>
-          <Skeleton className="h-44 w-full" />
+          <Skeleton className="h-24 w-full" />
+          <Skeleton className="h-48 w-full" />
         </div>
       ) : isError || !data ? (
         <EmptyState
           icon={AlertTriangle}
           title="Unable to load dashboard"
-          description="Please check that the backend API is running and refresh the page."
+          description="Please verify that the backend server is running and refresh the page."
         />
       ) : (
-        <div className="space-y-5">
-          {/* Compact 2×2 Mobile / 4-col Desktop Stats */}
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
-            <Card className="p-3.5 sm:p-4">
-              <div className="flex items-start justify-between gap-2 text-[11px] font-medium text-slate-600 sm:text-xs">
-                <span className="leading-snug">My Drive files</span>
-                <HardDrive className="h-4 w-4 shrink-0 text-[#1D4ED8]" />
+        <div className="space-y-6">
+          {/* Numerical Status Summary Strip */}
+          <section className="rounded border border-[#E8EDF2] bg-white">
+            <div className="grid grid-cols-2 divide-x divide-y divide-[#E8EDF2] sm:grid-cols-4 sm:divide-y-0">
+              <div className="p-4 sm:p-5">
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-[#64748B]">
+                  My Documents
+                </p>
+                <p className="mt-1.5 text-2xl font-bold tabular-nums text-[#12345A]">
+                  {data.stats.vaultCount}
+                </p>
+                <Link to="/drive" className="mt-1 inline-block text-xs font-medium text-[#174A7E] hover:underline">
+                  Open My Drive →
+                </Link>
               </div>
-              <p className="mt-2 text-xl font-bold tabular-nums text-[#0B2545] sm:text-2xl">
-                {data.stats.vaultCount}
-              </p>
-              <Link to="/drive" className="mt-1 inline-block text-[11px] font-medium text-[#1D4ED8] hover:underline">
-                Open Drive →
+
+              <div className="p-4 sm:p-5">
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-[#64748B]">
+                  Required Documents
+                </p>
+                <p className="mt-1.5 text-2xl font-bold tabular-nums text-[#12345A]">
+                  {data.stats.completed}/{data.stats.totalRequired}
+                </p>
+                <p className="mt-1 text-xs text-[#16794B] font-medium">
+                  {data.stats.completionPercentage}% completed
+                </p>
+              </div>
+
+              <div className="p-4 sm:p-5">
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-[#64748B]">
+                  Pending Documents
+                </p>
+                <p className="mt-1.5 text-2xl font-bold tabular-nums text-[#12345A]">
+                  {data.stats.pending}/{data.stats.totalRequired}
+                </p>
+                <Link to="/checklist" className="mt-1 inline-block text-xs font-medium text-[#174A7E] hover:underline">
+                  View Checklist →
+                </Link>
+              </div>
+
+              <div className="p-4 sm:p-5">
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-[#64748B]">
+                  Expiry &amp; Alerts
+                </p>
+                <p className="mt-1.5 text-2xl font-bold tabular-nums text-[#12345A]">
+                  {data.stats.expiringSoon + data.stats.expired}
+                </p>
+                <Link to="/notifications" className="mt-1 inline-block text-xs font-medium text-[#B7791F] hover:underline">
+                  {data.stats.unreadNotificationsCount} unread reminders →
+                </Link>
+              </div>
+            </div>
+          </section>
+
+          {/* Quick-Access Links */}
+          <section className="rounded border border-[#E8EDF2] bg-white">
+            <div className="border-b border-[#E8EDF2] bg-[#F5F7FA] px-4 py-2.5 sm:px-5">
+              <h2 className="text-xs font-semibold uppercase tracking-[0.06em] text-[#12345A]">
+                Quick Access
+              </h2>
+            </div>
+            <div className="grid grid-cols-1 divide-y divide-[#E8EDF2] sm:grid-cols-2 sm:divide-x lg:grid-cols-4 lg:divide-y-0">
+              <Link
+                to="/documents"
+                className="flex items-center justify-between px-4 py-3.5 text-[13px] font-semibold text-[#12345A] hover:bg-[#F5F7FA] sm:px-5"
+              >
+                <span>Find a Government Document</span>
+                <ArrowRight className="h-4 w-4 text-[#174A7E]" />
               </Link>
-            </Card>
-
-            <Card className="p-3.5 sm:p-4">
-              <div className="flex items-start justify-between gap-2 text-[11px] font-medium text-slate-600 sm:text-xs">
-                <span className="leading-snug">Completed</span>
-                <CheckSquare className="h-4 w-4 shrink-0 text-[#047857]" />
-              </div>
-              <p className="mt-2 text-xl font-bold tabular-nums text-[#0B2545] sm:text-2xl">
-                {data.stats.completed}/{data.stats.totalRequired}
-              </p>
-              <p className="mt-1 text-[11px] text-slate-500">
-                {data.stats.completionPercentage}% completed
-              </p>
-            </Card>
-
-            <Card className="p-3.5 sm:p-4">
-              <div className="flex items-start justify-between gap-2 text-[11px] font-medium text-slate-600 sm:text-xs">
-                <span className="leading-snug">Pending</span>
-                <Clock className="h-4 w-4 shrink-0 text-[#B45309]" />
-              </div>
-              <p className="mt-2 text-xl font-bold tabular-nums text-[#0B2545] sm:text-2xl">
-                {data.stats.pending}/{data.stats.totalRequired}
-              </p>
-              <p className="mt-1 text-[11px] text-slate-500">
-                {data.stats.totalRequired > 0
-                  ? Math.round((data.stats.pending / data.stats.totalRequired) * 100)
-                  : 0}% remaining
-              </p>
-            </Card>
-
-            <Card className="p-3.5 sm:p-4">
-              <div className="flex items-start justify-between gap-2 text-[11px] font-medium text-slate-600 sm:text-xs">
-                <span className="leading-snug">Expiry alerts</span>
-                <Bell className="h-4 w-4 shrink-0 text-[#B91C1C]" />
-              </div>
-              <p className="mt-2 text-xl font-bold tabular-nums text-[#0B2545] sm:text-2xl">
-                {data.stats.expiringSoon + data.stats.expired}
-              </p>
-              <Link to="/notifications" className="mt-1 inline-block text-[11px] font-medium text-[#1D4ED8] hover:underline">
-                {data.stats.unreadNotificationsCount} unread →
+              <Link
+                to="/whats-needed"
+                className="flex items-center justify-between px-4 py-3.5 text-[13px] font-semibold text-[#12345A] hover:bg-[#F5F7FA] sm:px-5"
+              >
+                <span>Check Required Documents</span>
+                <ArrowRight className="h-4 w-4 text-[#174A7E]" />
               </Link>
-            </Card>
-          </div>
+              <Link
+                to="/drive"
+                className="flex items-center justify-between px-4 py-3.5 text-[13px] font-semibold text-[#12345A] hover:bg-[#F5F7FA] sm:px-5"
+              >
+                <span>Open My Drive</span>
+                <ArrowRight className="h-4 w-4 text-[#174A7E]" />
+              </Link>
+              <Link
+                to="/guides"
+                className="flex items-center justify-between px-4 py-3.5 text-[13px] font-semibold text-[#12345A] hover:bg-[#F5F7FA] sm:px-5"
+              >
+                <span>View Application Procedures</span>
+                <ArrowRight className="h-4 w-4 text-[#174A7E]" />
+              </Link>
+            </div>
+          </section>
 
-          {/* Quick Actions */}
-          <Card className="p-4">
-            <h2 className="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
-              Quick Actions
-            </h2>
-            <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+          {/* Recently Uploaded Table */}
+          <section className="rounded border border-[#E8EDF2] bg-white">
+            <div className="flex items-center justify-between border-b border-[#E8EDF2] px-4 py-3 sm:px-5">
+              <h2 className="text-sm font-semibold text-[#12345A]">Recently Uploaded Documents</h2>
               <Link to="/drive?upload=1">
-                <Button variant="primary" className="w-full justify-start">
-                  <Upload className="h-4 w-4 shrink-0" />
-                  <span className="truncate">Upload Document</span>
-                </Button>
-              </Link>
-              <Link to="/documents">
-                <Button variant="outline" className="w-full justify-start">
-                  <FileText className="h-4 w-4 shrink-0 text-[#1D4ED8]" />
-                  <span className="truncate">Government Documents</span>
-                </Button>
-              </Link>
-              <Link to="/checklist">
-                <Button variant="outline" className="w-full justify-start">
-                  <CheckSquare className="h-4 w-4 shrink-0 text-[#1D4ED8]" />
-                  <span className="truncate">View My Checklist</span>
-                </Button>
-              </Link>
-              <Link to="/whats-needed">
-                <Button variant="blue" className="w-full justify-start">
-                  <ListChecks className="h-4 w-4 shrink-0" />
-                  <span className="truncate">Find What's Needed</span>
+                <Button variant="outline" size="sm">
+                  Upload Document
                 </Button>
               </Link>
             </div>
-          </Card>
 
-          <div className="grid gap-5 lg:grid-cols-12">
-            {/* Recently Uploaded Files */}
-            <Card className="min-w-0 lg:col-span-7">
-              <div className="flex items-center justify-between border-b border-[#E2E8F0] px-4 py-3 sm:px-5 sm:py-3.5">
-                <h2 className="text-sm font-semibold text-[#0B2545]">Recently Uploaded</h2>
-                <Link to="/drive" className="text-xs font-medium text-[#1D4ED8] hover:underline">
+            {data.recentDocuments.length === 0 ? (
+              <div className="px-5 py-8 text-center text-xs text-[#64748B]">
+                No documents uploaded yet. Open{' '}
+                <Link to="/drive?upload=1" className="font-semibold text-[#174A7E] hover:underline">
                   My Drive
-                </Link>
+                </Link>{' '}
+                to upload your personal copies.
               </div>
-              {data.recentDocuments.length === 0 ? (
-                <div className="px-4 py-8 text-center">
-                  <p className="text-xs text-slate-500">No files uploaded to My Drive yet.</p>
-                  <Link to="/drive?upload=1" className="mt-3 inline-block">
-                    <Button variant="outline" size="sm">
-                      <Upload className="h-3.5 w-3.5" />
-                      Upload First File
-                    </Button>
-                  </Link>
+            ) : (
+              <>
+                <div className="hidden overflow-x-auto md:block">
+                  <table className="w-full text-left text-xs">
+                    <thead className="border-b border-[#E8EDF2] bg-[#F5F7FA] text-[11px] font-semibold uppercase tracking-wide text-[#64748B]">
+                      <tr>
+                        <th className="px-5 py-2.5">Document Name</th>
+                        <th className="px-4 py-2.5">Category</th>
+                        <th className="px-4 py-2.5">Format &amp; Size</th>
+                        <th className="px-4 py-2.5">Uploaded</th>
+                        <th className="px-4 py-2.5">Status</th>
+                        <th className="px-5 py-2.5 text-right">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#E8EDF2]">
+                      {data.recentDocuments.map((doc) => {
+                        const status = getVaultStatusMeta(doc.verificationStatus);
+                        return (
+                          <tr key={doc._id} className="hover:bg-[#F5F7FA]">
+                            <td className="px-5 py-3 font-medium text-[#12345A]">{doc.title}</td>
+                            <td className="px-4 py-3 text-[#64748B]">{doc.category}</td>
+                            <td className="px-4 py-3 tabular-nums text-[#64748B]">
+                              {doc.fileExtension} · {formatBytes(doc.fileSize)}
+                            </td>
+                            <td className="px-4 py-3 tabular-nums text-[#64748B]">
+                              {formatDate(doc.uploadedAt)}
+                            </td>
+                            <td className="px-4 py-3">
+                              <Badge className={status.className}>{status.label}</Badge>
+                            </td>
+                            <td className="px-5 py-3 text-right">
+                              <Link
+                                to={`/vault/${doc._id}`}
+                                className="font-semibold text-[#174A7E] hover:underline"
+                              >
+                                View
+                              </Link>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
                 </div>
-              ) : (
-                <>
-                  {/* Mobile stacked cards */}
-                  <ul className="divide-y divide-[#E2E8F0] md:hidden">
-                    {data.recentDocuments.map((doc) => {
-                      const status = getVaultStatusMeta(doc.verificationStatus);
-                      return (
-                        <li key={doc._id} className="px-4 py-3">
-                          <Link
-                            to={`/vault/${doc._id}`}
-                            className="block break-words text-sm font-semibold text-[#0B2545] hover:text-[#1D4ED8]"
-                          >
-                            {doc.title}
-                          </Link>
-                          <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
-                            <span className="font-mono font-medium text-[#334155]">
-                              {doc.fileExtension || 'FILE'}
-                            </span>
-                            <span>· {formatBytes(doc.fileSize)}</span>
-                            <span>· {formatDate(doc.uploadedAt)}</span>
-                          </div>
-                          <div className="mt-2">
-                            <Badge className={status.className}>{status.label}</Badge>
-                          </div>
-                        </li>
-                      );
-                    })}
-                  </ul>
 
-                  {/* Desktop table */}
-                  <div className="hidden overflow-x-auto md:block">
-                    <table className="w-full text-left text-xs">
-                      <thead className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[11px] font-semibold text-slate-500 uppercase">
-                        <tr>
-                          <th className="px-5 py-2.5">File</th>
-                          <th className="px-4 py-2.5">Format</th>
-                          <th className="px-4 py-2.5">Size</th>
-                          <th className="px-4 py-2.5">Status</th>
-                          <th className="px-5 py-2.5 text-right">Uploaded</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-[#E2E8F0]">
-                        {data.recentDocuments.map((doc) => {
-                          const status = getVaultStatusMeta(doc.verificationStatus);
-                          return (
-                            <tr key={doc._id} className="hover:bg-[#F8FAFC]">
-                              <td className="px-5 py-3 font-medium text-[#0B2545]">
-                                <Link to={`/vault/${doc._id}`} className="hover:underline">
-                                  {doc.title}
-                                </Link>
-                              </td>
-                              <td className="px-4 py-3 text-slate-600">{doc.fileExtension || 'FILE'}</td>
-                              <td className="px-4 py-3 tabular-nums text-slate-600">{formatBytes(doc.fileSize)}</td>
-                              <td className="px-4 py-3">
-                                <Badge className={status.className}>{status.label}</Badge>
-                              </td>
-                              <td className="px-5 py-3 text-right text-slate-500">{formatDate(doc.uploadedAt)}</td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
-                </>
-              )}
-            </Card>
+                <div className="divide-y divide-[#E8EDF2] md:hidden">
+                  {data.recentDocuments.map((doc) => {
+                    const status = getVaultStatusMeta(doc.verificationStatus);
+                    return (
+                      <Link
+                        key={doc._id}
+                        to={`/vault/${doc._id}`}
+                        className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-[#F5F7FA]"
+                      >
+                        <div className="min-w-0">
+                          <p className="truncate text-xs font-semibold text-[#12345A]">{doc.title}</p>
+                          <p className="mt-0.5 text-[11px] text-[#64748B]">
+                            {doc.fileExtension} · {formatBytes(doc.fileSize)} · {formatDate(doc.uploadedAt)}
+                          </p>
+                        </div>
+                        <Badge className={status.className}>{status.label}</Badge>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </>
+            )}
+          </section>
 
-            {/* Upcoming Reminders */}
-            <Card className="min-w-0 lg:col-span-5">
-              <div className="flex items-center justify-between border-b border-[#E2E8F0] px-4 py-3 sm:px-5 sm:py-3.5">
-                <h2 className="text-sm font-semibold text-[#0B2545]">Upcoming Reminders</h2>
-                <Link to="/notifications" className="text-xs font-medium text-[#1D4ED8] hover:underline">
-                  View all
+          {/* Expiring / Recommended Summary Table */}
+          <div className="grid gap-6 lg:grid-cols-2">
+            <section className="rounded border border-[#E8EDF2] bg-white">
+              <div className="flex items-center justify-between border-b border-[#E8EDF2] px-4 py-3 sm:px-5">
+                <h2 className="text-sm font-semibold text-[#12345A]">Upcoming Expiry Reminders</h2>
+                <Link to="/notifications" className="text-xs font-medium text-[#174A7E] hover:underline">
+                  All Alerts
                 </Link>
               </div>
-              {data.upcomingReminders.length === 0 ? (
-                <p className="px-4 py-8 text-center text-xs text-slate-500">
-                  No upcoming reminders right now.
+              {data.expiringDocuments.length === 0 && data.upcomingReminders.length === 0 ? (
+                <p className="px-5 py-6 text-xs text-[#64748B]">
+                  No documents expiring within your reminder window.
                 </p>
               ) : (
-                <ul className="divide-y divide-[#E2E8F0]">
-                  {data.upcomingReminders.map((rem) => (
-                    <li key={rem._id} className="px-4 py-3 sm:px-5 sm:py-3.5">
-                      <div className="flex flex-wrap items-center justify-between gap-1.5">
-                        <p className="break-words text-xs font-semibold text-[#0B2545]">{rem.title}</p>
-                        <span className="shrink-0 text-[11px] font-medium text-[#1D4ED8]">
-                          {formatDate(rem.scheduledAt)}
-                        </span>
+                <ul className="divide-y divide-[#E8EDF2]">
+                  {data.expiringDocuments.map((doc) => (
+                    <li key={doc._id} className="flex items-center justify-between gap-3 px-4 py-3 sm:px-5">
+                      <div className="min-w-0">
+                        <p className="truncate text-xs font-semibold text-[#12345A]">{doc.title}</p>
+                        <p className="text-[11px] text-[#B7791F]">
+                          Expiry: {formatDate(doc.expiryDate)}
+                        </p>
                       </div>
-                      <p className="mt-1 break-words text-[11.5px] leading-relaxed text-slate-600">
-                        {rem.message}
-                      </p>
+                      <Link to={`/vault/${doc._id}`} className="text-xs font-semibold text-[#174A7E] hover:underline">
+                        Open
+                      </Link>
+                    </li>
+                  ))}
+                  {data.upcomingReminders.map((rem) => (
+                    <li key={rem._id} className="flex items-center justify-between gap-3 px-4 py-3 sm:px-5">
+                      <div className="min-w-0">
+                        <p className="truncate text-xs font-semibold text-[#12345A]">{rem.title}</p>
+                        <p className="truncate text-[11px] text-[#64748B]">{rem.message}</p>
+                      </div>
+                      <span className="shrink-0 text-[11px] text-[#64748B]">
+                        {formatDate(rem.scheduledAt)}
+                      </span>
                     </li>
                   ))}
                 </ul>
               )}
-            </Card>
-          </div>
+            </section>
 
-          {/* Recommended Documents */}
-          <Card>
-            <div className="flex items-center justify-between border-b border-[#E2E8F0] px-4 py-3 sm:px-5 sm:py-3.5">
-              <h2 className="text-sm font-semibold text-[#0B2545]">Recommended Documents</h2>
-              <Link to="/profile" className="text-xs font-medium text-[#1D4ED8] hover:underline">
-                Update profile
-              </Link>
-            </div>
-            {data.recommendations.length === 0 ? (
-              <p className="px-4 py-6 text-xs text-slate-500">
-                All current suggestions are already tracked in your checklist.
-              </p>
-            ) : (
-              <div className="divide-y divide-[#E2E8F0]">
-                {data.recommendations.map((rec) => (
-                  <div
-                    key={rec._id}
-                    className="flex flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5"
-                  >
-                    <div className="min-w-0">
-                      <p className="break-words text-sm font-semibold text-[#0B2545]">
-                        {rec.documentId.name}
-                      </p>
-                      <p className="mt-0.5 text-xs text-slate-600">{rec.reason}</p>
-                    </div>
-                    <div className="flex shrink-0 flex-wrap items-center gap-2">
-                      <Link to={`/whats-needed/${rec.documentId.slug}`} className="flex-1 sm:flex-none">
-                        <Button variant="outline" size="sm" className="w-full sm:w-auto">
-                          What's Needed
-                        </Button>
-                      </Link>
-                      <Link to={`/guides/${rec.documentId.slug}`} className="flex-1 sm:flex-none">
-                        <Button variant="primary" size="sm" className="w-full sm:w-auto">
-                          Guide <ArrowRight className="h-3 w-3" />
-                        </Button>
-                      </Link>
-                    </div>
-                  </div>
-                ))}
+            <section className="rounded border border-[#E8EDF2] bg-white">
+              <div className="flex items-center justify-between border-b border-[#E8EDF2] px-4 py-3 sm:px-5">
+                <h2 className="text-sm font-semibold text-[#12345A]">Recommended for Your Profile</h2>
+                <Link to="/profile" className="text-xs font-medium text-[#174A7E] hover:underline">
+                  Update Profile
+                </Link>
               </div>
-            )}
-          </Card>
+              {data.recommendations.length === 0 ? (
+                <p className="px-5 py-6 text-xs text-[#64748B]">
+                  Update your age or life events in Citizen Profile for tailored document suggestions.
+                </p>
+              ) : (
+                <ul className="divide-y divide-[#E8EDF2]">
+                  {data.recommendations.map((rec) => (
+                    <li key={rec._id} className="flex items-center justify-between gap-3 px-4 py-3 sm:px-5">
+                      <div className="min-w-0">
+                        <p className="truncate text-xs font-semibold text-[#12345A]">
+                          {rec.documentId?.name}
+                        </p>
+                        <p className="truncate text-[11px] text-[#64748B]">{rec.reason}</p>
+                      </div>
+                      <Link
+                        to={`/guides/${rec.documentId?.slug}`}
+                        className="shrink-0 text-xs font-semibold text-[#174A7E] hover:underline"
+                      >
+                        Procedure →
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          </div>
         </div>
       )}
     </AppShell>
