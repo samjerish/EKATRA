@@ -181,7 +181,11 @@ export function InstitutionalHeader() {
 
         {/* Brand & Account Bar */}
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2.5 sm:px-6 lg:px-8">
-          <Link to={isAuthenticated ? '/dashboard' : '/'} className="shrink-0">
+          <Link
+            to={isAuthenticated ? '/dashboard' : '/'}
+            data-ekatra-header-logo
+            className="shrink-0"
+          >
             <EkatraLogo size={30} subtitle />
           </Link>
 

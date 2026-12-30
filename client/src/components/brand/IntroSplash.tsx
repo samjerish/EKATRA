@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { EkatraLogo } from './EkatraLogo';
 
 const INTRO_SEEN_KEY = 'ekatra_intro_seen';
 
 export function IntroSplash() {
-  const [phase, setPhase] = useState<'visible' | 'fading' | 'done'>(() => {
+  const [phase, setPhase] = useState<'visible' | 'docking' | 'done'>(() => {
     if (typeof window === 'undefined') return 'done';
     try {
       if (window.sessionStorage.getItem(INTRO_SEEN_KEY)) return 'done';
@@ -14,12 +14,32 @@ export function IntroSplash() {
     return 'visible';
   });
 
+  const brandBoxRef = useRef<HTMLDivElement | null>(null);
+  const [dockTransform, setDockTransform] = useState<string>('translate3d(0px, 0px, 0) scale(1)');
+
   useEffect(() => {
     if (phase !== 'visible') return;
 
-    const fadeTimer = window.setTimeout(() => {
-      setPhase('fading');
-    }, 1850);
+    const dockTimer = window.setTimeout(() => {
+      const box = brandBoxRef.current;
+      const target = document.querySelector('[data-ekatra-header-logo]') as HTMLElement | null;
+      if (box && target) {
+        const fromRect = box.getBoundingClientRect();
+        const toRect = target.getBoundingClientRect();
+        if (fromRect.width > 0 && toRect.width > 0) {
+          const fromCx = fromRect.left + fromRect.width / 2;
+          const fromCy = fromRect.top + fromRect.height / 2;
+          const toCx = toRect.left + Math.min(toRect.width, 140) / 2;
+          const toCy = toRect.top + toRect.height / 2;
+          const dx = Math.round(toCx - fromCx);
+          const dy = Math.round(toCy - fromCy);
+          setDockTransform(`translate3d(${dx}px, ${dy}px, 0) scale(0.48)`);
+        }
+      } else {
+        setDockTransform('translate3d(-32vw, -36vh, 0) scale(0.48)');
+      }
+      setPhase('docking');
+    }, 1450);
 
     const doneTimer = window.setTimeout(() => {
       try {
@@ -28,10 +48,10 @@ export function IntroSplash() {
         // ignore storage errors
       }
       setPhase('done');
-    }, 2350);
+    }, 2200);
 
     return () => {
-      window.clearTimeout(fadeTimer);
+      window.clearTimeout(dockTimer);
       window.clearTimeout(doneTimer);
     };
   }, [phase]);
@@ -47,14 +67,16 @@ export function IntroSplash() {
 
   if (phase === 'done') return null;
 
+  const isDocking = phase === 'docking';
+
   return (
     <div
       onClick={dismissNow}
       role="status"
       aria-label="Welcome to EKATRA"
       style={{ colorScheme: 'light' }}
-      className={`fixed inset-0 z-50 flex flex-col justify-between overflow-hidden bg-white text-[#12345A] transition-opacity duration-500 ${
-        phase === 'fading' ? 'pointer-events-none opacity-0' : 'opacity-100'
+      className={`fixed inset-0 z-50 flex flex-col justify-between overflow-hidden transition-colors duration-700 ${
+        isDocking ? 'pointer-events-none bg-white/0' : 'bg-white'
       }`}
     >
       <style>{`
@@ -73,7 +95,7 @@ export function IntroSplash() {
         }
         @keyframes ekatraLoadProgress {
           0% { width: 0%; }
-          40% { width: 55%; }
+          45% { width: 60%; }
           85% { width: 92%; }
           100% { width: 100%; }
         }
@@ -83,9 +105,11 @@ export function IntroSplash() {
       <div
         style={{
           transformOrigin: 'center',
-          animation: 'ekatraTricolorFromLogo 950ms cubic-bezier(0.22, 1, 0.36, 1) forwards',
+          animation: 'ekatraTricolorFromLogo 900ms cubic-bezier(0.22, 1, 0.36, 1) forwards',
         }}
-        className="grid h-1.5 w-full grid-cols-3"
+        className={`grid h-1.5 w-full grid-cols-3 transition-opacity duration-500 ${
+          isDocking ? 'opacity-0' : 'opacity-100'
+        }`}
       >
         <div className="bg-[#FF9933]" />
         <div className="flex items-center justify-center bg-white">
@@ -94,33 +118,46 @@ export function IntroSplash() {
         <div className="bg-[#138808]" />
       </div>
 
-      {/* Centered Logo & Tagline */}
+      {/* Centered Logo & Brand moving smoothly into the Home Header position */}
       <div className="flex flex-1 flex-col items-center justify-center px-6 text-center">
         <div
-          style={{ animation: 'ekatraLogoPop 450ms ease-out forwards' }}
-          className="flex h-24 w-24 items-center justify-center rounded-lg border border-[#E2E8F0] bg-[#F8FAFC]"
+          ref={brandBoxRef}
+          style={{
+            transform: isDocking ? dockTransform : 'translate3d(0px, 0px, 0) scale(1)',
+            transition: 'transform 650ms cubic-bezier(0.22, 1, 0.36, 1), opacity 500ms ease-out',
+          }}
+          className={`flex flex-col items-center ${isDocking ? 'opacity-0' : 'opacity-100'}`}
         >
-          <EkatraLogo size={60} showText={false} />
+          <div
+            style={{ animation: 'ekatraLogoPop 450ms ease-out forwards' }}
+            className="flex h-24 w-24 items-center justify-center rounded-lg border border-[#E2E8F0] bg-[#F8FAFC]"
+          >
+            <EkatraLogo size={60} showText={false} />
+          </div>
+
+          <div style={{ animation: 'ekatraTextFade 550ms 220ms ease-out both' }}>
+            <h1 className="mt-4 text-3xl font-bold tracking-[0.14em] text-[#12345A] sm:text-4xl">
+              EKATRA
+            </h1>
+            <p className="mt-1 text-sm font-semibold text-[#174A7E]">
+              एकत्र · Citizen Documentation Portal
+            </p>
+            <p className="mt-1.5 text-xs font-medium tracking-wide text-[#64748B]">
+              Everything. Together. Simplified.
+            </p>
+          </div>
         </div>
 
-        <div style={{ animation: 'ekatraTextFade 550ms 250ms ease-out both' }}>
-          <h1 className="mt-5 text-3xl font-bold tracking-[0.14em] text-[#12345A] sm:text-4xl">
-            EKATRA
-          </h1>
-          <p className="mt-1 text-sm font-semibold text-[#174A7E]">
-            एकत्र · Citizen Documentation Portal
-          </p>
-          <p className="mt-2 text-xs font-medium tracking-wide text-[#64748B]">
-            Everything. Together. Simplified.
-          </p>
-        </div>
-
-        {/* Smooth Loading Bar & Spinner */}
-        <div className="mt-6 flex flex-col items-center gap-2.5">
+        {/* Smooth Loading Bar & Spinner (fades out as brand docks) */}
+        <div
+          className={`mt-6 flex flex-col items-center gap-2.5 transition-opacity duration-300 ${
+            isDocking ? 'opacity-0' : 'opacity-100'
+          }`}
+        >
           <div className="h-1.5 w-48 overflow-hidden rounded-full bg-[#E2E8F0]">
             <div
               style={{
-                animation: 'ekatraLoadProgress 1.8s cubic-bezier(0.22, 1, 0.36, 1) forwards',
+                animation: 'ekatraLoadProgress 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards',
               }}
               className="h-full rounded-full bg-[#12345A]"
             />
@@ -133,7 +170,11 @@ export function IntroSplash() {
       </div>
 
       {/* Bottom Institutional Note */}
-      <div className="pb-6 text-center text-[11px] text-[#64748B]">
+      <div
+        className={`pb-6 text-center text-[11px] text-[#64748B] transition-opacity duration-300 ${
+          isDocking ? 'opacity-0' : 'opacity-100'
+        }`}
+      >
         Tap anywhere to continue
       </div>
     </div>
