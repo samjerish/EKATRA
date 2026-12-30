@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, BookOpen, FileText } from 'lucide-react';
+import { ArrowRight, FileText } from 'lucide-react';
 import { InstitutionalHeader } from '../../components/layout/AppShell';
 import { EkatraLogo } from '../../components/brand/EkatraLogo';
 
@@ -50,13 +50,6 @@ export function LandingPage() {
                 >
                   <FileText className="h-4 w-4 text-[#174A7E]" />
                   Government Documents
-                </Link>
-                <Link
-                  to="/guides"
-                  className="inline-flex h-10.5 items-center justify-center gap-2 rounded border border-[#174A7E] bg-[#174A7E] px-4.5 text-[13px] font-semibold text-white transition-colors hover:bg-[#12345A]"
-                >
-                  <BookOpen className="h-4 w-4" />
-                  Application Guides
                 </Link>
                 <Link
                   to="/register"
