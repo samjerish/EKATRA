@@ -80,8 +80,11 @@ export function DocumentDetailPage() {
     </Card>
   ) : (
     <div className="space-y-5">
-      <Link to="/documents" className="inline-flex items-center gap-1.5 text-xs font-medium text-[#1D4ED8] hover:underline">
-        <ArrowLeft className="h-3.5 w-3.5" /> Back to Government Documents
+      <Link
+        to={`/documents?doc=${encodeURIComponent(doc.slug)}`}
+        className="inline-flex items-center gap-1.5 text-xs font-medium text-[#1D4ED8] hover:underline"
+      >
+        <ArrowLeft className="h-3.5 w-3.5" /> Back to {doc.name} Options
       </Link>
 
       <Card className="p-6">

@@ -101,11 +101,11 @@ export function ApplicationGuidePage() {
       {/* Breadcrumb & Verification Date */}
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
         <Link
-          to="/documents"
+          to={documentId ? `/documents?doc=${encodeURIComponent(documentId)}` : '/documents'}
           className="inline-flex items-center gap-1.5 font-semibold text-[#174A7E] hover:underline"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          Back to Government Documents
+          Back to Options
         </Link>
         {guide.lastVerifiedAt && (
           <span className="text-[#64748B]">Last verified: {formatDate(guide.lastVerifiedAt)}</span>

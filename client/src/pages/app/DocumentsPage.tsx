@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   Search,
   ExternalLink,
@@ -22,10 +22,10 @@ import { AGE_GROUPS } from '../../lib/constants';
 
 export function DocumentsPage() {
   const { isAuthenticated } = useAuth();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [search, setSearch] = useState('');
   const [selectedAge, setSelectedAge] = useState('all');
   const [onlineOnly, setOnlineOnly] = useState(false);
-  const [selectedDoc, setSelectedDoc] = useState<GovernmentDocument | null>(null);
 
   const { data: documents = [], isLoading } = useQuery<GovernmentDocument[]>({
     queryKey: ['documents', search, onlineOnly],
@@ -54,6 +54,26 @@ export function DocumentsPage() {
       }
     },
   });
+
+  const activeSlug = searchParams.get('doc');
+  const selectedDoc =
+    activeSlug
+      ? documents.find((d) => d.slug === activeSlug) ||
+        STATIC_DOCUMENTS.find((d) => d.slug === activeSlug) ||
+        null
+      : null;
+
+  const openDocPopup = (doc: GovernmentDocument) => {
+    const next = new URLSearchParams(searchParams);
+    next.set('doc', doc.slug);
+    setSearchParams(next);
+  };
+
+  const closeDocPopup = () => {
+    const next = new URLSearchParams(searchParams);
+    next.delete('doc');
+    setSearchParams(next, { replace: true });
+  };
 
   const grouped = AGE_GROUPS.filter((g) => selectedAge === 'all' || g.id === selectedAge)
     .map((group) => ({
@@ -159,7 +179,7 @@ export function DocumentsPage() {
                   <button
                     key={doc._id}
                     type="button"
-                    onClick={() => setSelectedDoc(doc)}
+                    onClick={() => openDocPopup(doc)}
                     className="flex w-full items-center justify-between gap-3 rounded border border-[#E8EDF2] bg-white px-4 py-3.5 text-left transition-colors hover:border-[#174A7E] hover:bg-[#F8FAFC] sm:px-5"
                   >
                     <span className="text-sm font-semibold text-[#12345A]">{doc.name}</span>
@@ -175,7 +195,7 @@ export function DocumentsPage() {
       {/* Options Popup when clicking a Government Document */}
       <Modal
         open={Boolean(selectedDoc)}
-        onClose={() => setSelectedDoc(null)}
+        onClose={closeDocPopup}
         title={selectedDoc?.name || ''}
         description={
           selectedDoc
@@ -188,7 +208,6 @@ export function DocumentsPage() {
           <div className="space-y-3 pt-1">
             <Link
               to={`/documents/${selectedDoc.slug}`}
-              onClick={() => setSelectedDoc(null)}
               className="group flex items-center justify-between gap-3 rounded-md border border-[#E2E8F0] bg-white px-4 py-3.5 transition-colors hover:border-[#174A7E] hover:bg-[#F8FAFC]"
             >
               <div className="flex items-center gap-3.5">
@@ -205,7 +224,6 @@ export function DocumentsPage() {
 
             <Link
               to={`/guides/${selectedDoc.slug}`}
-              onClick={() => setSelectedDoc(null)}
               className="group flex items-center justify-between gap-3 rounded-md border border-[#174A7E] bg-[#174A7E] px-4 py-3.5 text-white transition-colors hover:bg-[#12345A]"
             >
               <div className="flex items-center gap-3.5">
@@ -222,7 +240,6 @@ export function DocumentsPage() {
 
             <Link
               to={`/guides/${selectedDoc.slug}`}
-              onClick={() => setSelectedDoc(null)}
               className="group flex items-center justify-between gap-3 rounded-md border border-[#E2E8F0] bg-white px-4 py-3.5 transition-colors hover:border-[#174A7E] hover:bg-[#F8FAFC]"
             >
               <div className="flex items-center gap-3.5">
@@ -242,7 +259,7 @@ export function DocumentsPage() {
                 href={selectedDoc.officialApplicationUrl || selectedDoc.officialInformationUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={() => setSelectedDoc(null)}
+                onClick={closeDocPopup}
                 className="group flex items-center justify-between gap-3 rounded-md border border-[#CBD5E1] bg-[#F8FAFC] px-4 py-3.5 transition-colors hover:border-[#12345A] hover:bg-white"
               >
                 <div className="flex items-center gap-3.5">
