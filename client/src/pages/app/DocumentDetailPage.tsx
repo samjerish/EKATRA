@@ -5,12 +5,10 @@ import {
   ArrowRight,
   ExternalLink,
   Plus,
-  ListChecks,
   FileText,
   Clock,
   RefreshCw,
   MapPin,
-  ShieldAlert,
 } from 'lucide-react';
 import { AppShell, InstitutionalHeader } from '../../components/layout/AppShell';
 import { Card, Badge, Skeleton } from '../../components/ui/Primitives';
@@ -113,11 +111,6 @@ export function DocumentDetailPage() {
                 Application Procedure <ArrowRight className="h-4 w-4" />
               </Button>
             </Link>
-            <Link to={`/whats-needed/${doc.slug}`}>
-              <Button variant="blue" className="w-full">
-                <ListChecks className="h-4 w-4" /> What's Needed?
-              </Button>
-            </Link>
             <Button
               variant="outline"
               loading={addChecklistMutation.isPending}
@@ -145,13 +138,8 @@ export function DocumentDetailPage() {
       <div className="grid gap-5 lg:grid-cols-12">
         <div className="space-y-5 lg:col-span-8">
           <Card className="p-5">
-            <h2 className="text-sm font-semibold text-[#0B2545]">Purpose &amp; Benefits</h2>
+            <h2 className="text-sm font-semibold text-[#0B2545]">Purpose</h2>
             <p className="mt-2 text-sm leading-relaxed text-[#334155]">{doc.purpose}</p>
-            {doc.benefits.length > 0 && (
-              <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm text-[#334155]">
-                {doc.benefits.map((b) => <li key={b}>{b}</li>)}
-              </ul>
-            )}
           </Card>
 
           <Card className="p-5">
@@ -162,12 +150,7 @@ export function DocumentDetailPage() {
           </Card>
 
           <Card className="p-5">
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="text-sm font-semibold text-[#0B2545]">Required Supporting Documents</h2>
-              <Link to={`/whats-needed/${doc.slug}`} className="text-xs font-medium text-[#1D4ED8] hover:underline">
-                Compare with My Drive →
-              </Link>
-            </div>
+            <h2 className="text-sm font-semibold text-[#0B2545]">Required Supporting Documents</h2>
             <ul className="mt-3 space-y-2">
               {doc.requiredDocuments.map((item) => (
                 <li key={item} className="flex items-start gap-2 rounded border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-xs text-[#334155]">
@@ -177,26 +160,12 @@ export function DocumentDetailPage() {
               ))}
             </ul>
           </Card>
-
-          {doc.faqs.length > 0 && (
-            <Card className="p-5">
-              <h2 className="text-sm font-semibold text-[#0B2545]">Frequently Asked Questions</h2>
-              <div className="mt-3 divide-y divide-[#E2E8F0]">
-                {doc.faqs.map((faq) => (
-                  <div key={faq.question} className="py-3 first:pt-0 last:pb-0">
-                    <p className="text-xs font-semibold text-[#0B2545]">{faq.question}</p>
-                    <p className="mt-1 text-xs leading-relaxed text-slate-600">{faq.answer}</p>
-                  </div>
-                ))}
-              </div>
-            </Card>
-          )}
         </div>
 
         <div className="space-y-4 lg:col-span-4">
           <Card className="p-5">
             <h3 className="border-b border-[#E2E8F0] pb-2 text-xs font-semibold tracking-wider text-slate-500 uppercase">
-              Reference Details
+              Key Information
             </h3>
             <dl className="mt-3.5 space-y-3.5 text-xs">
               <div>
@@ -206,7 +175,7 @@ export function DocumentDetailPage() {
               {doc.processingTime && (
                 <div>
                   <dt className="flex items-center gap-1 font-medium text-slate-500">
-                    <Clock className="h-3.5 w-3.5" /> Typical Processing Time
+                    <Clock className="h-3.5 w-3.5" /> Processing Time
                   </dt>
                   <dd className="mt-0.5 text-[#0F172A]">{doc.processingTime}</dd>
                 </div>
@@ -227,15 +196,6 @@ export function DocumentDetailPage() {
               </div>
             </dl>
           </Card>
-
-          <div className="rounded-md border border-[#FDE68A] bg-[#FFFBEB] p-3.5 text-xs leading-relaxed text-[#92400E]">
-            <div className="flex items-start gap-2">
-              <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
-              <p>
-                EKATRA is an independent guidance assistant. Always verify current fees and rules on the official .gov.in portal before submitting an application.
-              </p>
-            </div>
-          </div>
         </div>
       </div>
     </div>

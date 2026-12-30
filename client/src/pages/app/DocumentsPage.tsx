@@ -177,45 +177,64 @@ export function DocumentsPage() {
         open={Boolean(selectedDoc)}
         onClose={() => setSelectedDoc(null)}
         title={selectedDoc?.name || ''}
-        description="Choose an option below"
+        description={
+          selectedDoc
+            ? selectedDoc.issuingAuthority.split('(')[0].trim()
+            : undefined
+        }
         maxWidth="max-w-md"
       >
         {selectedDoc && (
-          <div className="flex flex-col gap-2.5">
-            <Link
-              to={`/guides/${selectedDoc.slug}`}
-              onClick={() => setSelectedDoc(null)}
-              className="flex items-center justify-between rounded border border-[#174A7E] bg-[#174A7E] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#12345A]"
-            >
-              <span className="inline-flex items-center gap-2.5">
-                <ListChecks className="h-4 w-4" />
-                Procedure
-              </span>
-              <ChevronRight className="h-4 w-4" />
-            </Link>
-
-            <Link
-              to={`/guides/${selectedDoc.slug}`}
-              onClick={() => setSelectedDoc(null)}
-              className="flex items-center justify-between rounded border border-[#CBD5E1] bg-white px-4 py-3 text-sm font-semibold text-[#12345A] transition-colors hover:border-[#12345A] hover:bg-[#F5F7FA]"
-            >
-              <span className="inline-flex items-center gap-2.5">
-                <BookOpen className="h-4 w-4 text-[#174A7E]" />
-                Application Guide
-              </span>
-              <ChevronRight className="h-4 w-4 text-[#64748B]" />
-            </Link>
-
+          <div className="space-y-3 pt-1">
             <Link
               to={`/documents/${selectedDoc.slug}`}
               onClick={() => setSelectedDoc(null)}
-              className="flex items-center justify-between rounded border border-[#CBD5E1] bg-white px-4 py-3 text-sm font-semibold text-[#12345A] transition-colors hover:border-[#12345A] hover:bg-[#F5F7FA]"
+              className="group flex items-center justify-between gap-3 rounded-md border border-[#E2E8F0] bg-white px-4 py-3.5 transition-colors hover:border-[#174A7E] hover:bg-[#F8FAFC]"
             >
-              <span className="inline-flex items-center gap-2.5">
-                <Info className="h-4 w-4 text-[#174A7E]" />
-                Details
-              </span>
-              <ChevronRight className="h-4 w-4 text-[#64748B]" />
+              <div className="flex items-center gap-3.5">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[#EFF6FF] text-[#174A7E]">
+                  <Info className="h-4 w-4" />
+                </span>
+                <div>
+                  <p className="text-sm font-semibold text-[#12345A]">Details</p>
+                  <p className="text-xs text-[#64748B]">Eligibility, fees &amp; required papers</p>
+                </div>
+              </div>
+              <ChevronRight className="h-4 w-4 shrink-0 text-[#94A3B8] group-hover:text-[#174A7E]" />
+            </Link>
+
+            <Link
+              to={`/guides/${selectedDoc.slug}`}
+              onClick={() => setSelectedDoc(null)}
+              className="group flex items-center justify-between gap-3 rounded-md border border-[#174A7E] bg-[#174A7E] px-4 py-3.5 text-white transition-colors hover:bg-[#12345A]"
+            >
+              <div className="flex items-center gap-3.5">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-white/15 text-white">
+                  <ListChecks className="h-4 w-4" />
+                </span>
+                <div>
+                  <p className="text-sm font-semibold">Procedure</p>
+                  <p className="text-xs text-white/80">Step-by-step application instructions</p>
+                </div>
+              </div>
+              <ChevronRight className="h-4 w-4 shrink-0 text-white/80" />
+            </Link>
+
+            <Link
+              to={`/guides/${selectedDoc.slug}`}
+              onClick={() => setSelectedDoc(null)}
+              className="group flex items-center justify-between gap-3 rounded-md border border-[#E2E8F0] bg-white px-4 py-3.5 transition-colors hover:border-[#174A7E] hover:bg-[#F8FAFC]"
+            >
+              <div className="flex items-center gap-3.5">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[#EFF6FF] text-[#174A7E]">
+                  <BookOpen className="h-4 w-4" />
+                </span>
+                <div>
+                  <p className="text-sm font-semibold text-[#12345A]">Application Guide</p>
+                  <p className="text-xs text-[#64748B]">Full guide, verification &amp; tracking</p>
+                </div>
+              </div>
+              <ChevronRight className="h-4 w-4 shrink-0 text-[#94A3B8] group-hover:text-[#174A7E]" />
             </Link>
 
             {(selectedDoc.officialApplicationUrl || selectedDoc.officialInformationUrl) && (
@@ -224,13 +243,18 @@ export function DocumentsPage() {
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => setSelectedDoc(null)}
-                className="flex items-center justify-between rounded border border-[#12345A] bg-white px-4 py-3 text-sm font-semibold text-[#12345A] transition-colors hover:bg-[#F5F7FA]"
+                className="group flex items-center justify-between gap-3 rounded-md border border-[#CBD5E1] bg-[#F8FAFC] px-4 py-3.5 transition-colors hover:border-[#12345A] hover:bg-white"
               >
-                <span className="inline-flex items-center gap-2.5">
-                  <ExternalLink className="h-4 w-4 text-[#174A7E]" />
-                  Official Website Link
-                </span>
-                <ExternalLink className="h-4 w-4 text-[#64748B]" />
+                <div className="flex items-center gap-3.5">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-[#CBD5E1] bg-white text-[#12345A]">
+                    <ExternalLink className="h-4 w-4" />
+                  </span>
+                  <div>
+                    <p className="text-sm font-semibold text-[#12345A]">Official Website Link</p>
+                    <p className="text-xs text-[#64748B]">Open official government portal</p>
+                  </div>
+                </div>
+                <ExternalLink className="h-4 w-4 shrink-0 text-[#64748B] group-hover:text-[#12345A]" />
               </a>
             )}
           </div>
