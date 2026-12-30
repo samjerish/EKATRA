@@ -8,6 +8,7 @@ import {
   ChevronRight,
   ListChecks,
   Info,
+  Clock,
 } from 'lucide-react';
 import { AppShell, InstitutionalHeader } from '../../components/layout/AppShell';
 import { Skeleton, EmptyState } from '../../components/ui/Primitives';
@@ -247,6 +248,24 @@ export function DocumentsPage() {
                   </div>
                 </div>
                 <ChevronRight className="h-4 w-4 shrink-0 text-white/80" />
+              </Link>
+
+              <Link
+                to={`/guides/${selectedDoc.slug}?view=easy-apply`}
+                className="group flex items-center justify-between gap-3 rounded border border-[#CBD5E1] bg-white px-4 py-3.5 transition-colors hover:border-[#12345A] hover:bg-[#F5F7FA]"
+              >
+                <div className="flex items-center gap-3">
+                  <Clock className="h-4.5 w-4.5 shrink-0 text-[#174A7E]" />
+                  <div>
+                    <p className="text-sm font-semibold text-[#12345A]">
+                      Easy Apply, Pricing &amp; Time
+                    </p>
+                    <p className="text-xs text-[#64748B]">
+                      Easiest route, official fees &amp; delay info
+                    </p>
+                  </div>
+                </div>
+                <ChevronRight className="h-4 w-4 shrink-0 text-[#94A3B8] group-hover:text-[#12345A]" />
               </Link>
 
               {(selectedDoc.officialApplicationUrl || selectedDoc.officialInformationUrl) && (

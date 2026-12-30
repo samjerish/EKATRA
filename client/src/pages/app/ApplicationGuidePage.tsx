@@ -23,9 +23,10 @@ import { formatDate } from '../../lib/constants';
 export function ApplicationGuidePage() {
   const { documentId } = useParams<{ documentId: string }>();
   const [searchParams] = useSearchParams();
-  const viewMode = searchParams.get('view'); // 'procedure' | 'guide' | null
-  const showProcedure = viewMode !== 'guide';
-  const showGuideInfo = viewMode !== 'procedure';
+  const viewMode = searchParams.get('view'); // 'procedure' | 'guide' | 'easy-apply' | null
+  const showEasyApply = viewMode === 'easy-apply';
+  const showProcedure = !showEasyApply && viewMode !== 'guide';
+  const showGuideInfo = !showEasyApply && viewMode !== 'procedure';
   const { isAuthenticated } = useAuth();
   const { toast } = useToast();
   const qc = useQueryClient();
@@ -109,6 +110,119 @@ export function ApplicationGuidePage() {
           <span className="text-[#64748B]">Last verified: {formatDate(guide.lastVerifiedAt)}</span>
         )}
       </div>
+
+      {/* Easy Apply, Proper Pricing & Time Delay View */}
+      {showEasyApply && (
+        <div className="space-y-5">
+          <section className="rounded border border-[#E8EDF2] bg-white p-5 sm:p-7">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#174A7E]">
+              01 · Easier Way to Apply
+            </p>
+            <div className="mt-2 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+              <div className="max-w-2xl space-y-2">
+                <h2 className="text-xl font-bold text-[#12345A] sm:text-2xl">
+                  {doc?.name || guide.title} — Quick Apply Summary
+                </h2>
+                <p className="text-sm leading-relaxed text-[#273444]">
+                  {doc?.onlineAvailable
+                    ? 'Fastest route: Apply online through the official government portal after keeping scanned copies of your supporting documents ready. Complete verification or biometrics only if prompted.'
+                    : 'This service is handled primarily through local state/municipal offices or authorized facilitation centres. Carry original documents along with photocopies to avoid repeat visits.'}
+                </p>
+                {doc?.offlineProcedure && (
+                  <p className="text-xs leading-relaxed text-[#64748B]">
+                    <strong className="text-[#12345A]">In-person option:</strong>{' '}
+                    {doc.offlineProcedure}
+                  </p>
+                )}
+              </div>
+              {primaryLink && (
+                <a
+                  href={primaryLink.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="shrink-0"
+                >
+                  <Button variant="primary" size="md" className="w-full sm:w-auto">
+                    Apply on Official Portal <ExternalLink className="h-3.5 w-3.5" />
+                  </Button>
+                </a>
+              )}
+            </div>
+          </section>
+
+          <section className="rounded border border-[#E8EDF2] bg-white p-5 sm:p-7">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#174A7E]">
+              02 · Proper Pricing &amp; Official Fees
+            </p>
+            <h2 className="mt-1 text-base font-bold text-[#12345A]">Published Government Fees</h2>
+            <p className="mt-2 text-sm leading-relaxed text-[#273444]">
+              {doc?.fees || 'Check the official government portal for current published fees.'}
+            </p>
+            <p className="mt-2 text-xs text-[#64748B]">
+              Pay fees only on the official .gov.in portal or authorized government counter and keep
+              the acknowledgement receipt.
+            </p>
+          </section>
+
+          <section className="rounded border border-[#E8EDF2] bg-white p-5 sm:p-7">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#174A7E]">
+              03 · Processing Time &amp; Expected Delays
+            </p>
+            <h2 className="mt-1 text-base font-bold text-[#12345A]">
+              Timeline &amp; Where Delays Occur
+            </h2>
+            <div className="mt-3 grid gap-4 border-b border-[#E8EDF2] pb-4 text-sm sm:grid-cols-2">
+              <div className="rounded border border-[#E8EDF2] bg-[#F8FAFC] p-3.5">
+                <p className="text-xs font-semibold uppercase tracking-wide text-[#64748B]">
+                  Typical Processing Time
+                </p>
+                <p className="mt-1 font-semibold text-[#12345A]">
+                  {doc?.processingTime || 'Varies by issuing authority'}
+                </p>
+              </div>
+              <div className="rounded border border-[#E8EDF2] bg-[#F8FAFC] p-3.5">
+                <p className="text-xs font-semibold uppercase tracking-wide text-[#64748B]">
+                  Document Validity
+                </p>
+                <p className="mt-1 font-semibold text-[#12345A]">
+                  {doc?.typicalValidity || 'Refer to issued document'}
+                </p>
+              </div>
+            </div>
+
+            {guide.verificationDetails && (
+              <div className="mt-4">
+                <p className="text-xs font-semibold uppercase tracking-wide text-[#64748B]">
+                  Verification &amp; Delay Factors
+                </p>
+                <p className="mt-1 text-sm leading-relaxed text-[#273444]">
+                  {guide.verificationDetails}
+                </p>
+              </div>
+            )}
+
+            {steps.some((s) => s.estimatedTime) && (
+              <div className="mt-4 border-t border-[#E8EDF2] pt-4">
+                <p className="text-xs font-semibold uppercase tracking-wide text-[#64748B]">
+                  Estimated Time by Stage
+                </p>
+                <ul className="mt-2 divide-y divide-[#E8EDF2] text-xs">
+                  {steps
+                    .filter((s) => s.estimatedTime)
+                    .map((s) => (
+                      <li key={s.stepNumber} className="flex items-center justify-between py-2">
+                        <span className="font-medium text-[#12345A]">
+                          Step {String(s.stepNumber).padStart(2, '0')} · {s.title}
+                        </span>
+                        <span className="text-[#64748B]">{s.estimatedTime}</span>
+                      </li>
+                    ))}
+                </ul>
+              </div>
+            )}
+          </section>
+        </div>
+      )}
 
       {/* 1. What's Needed to Apply (at the beginning of Procedure) */}
       {showProcedure && doc && doc.requiredDocuments.length > 0 && (
