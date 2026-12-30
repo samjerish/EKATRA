@@ -110,11 +110,11 @@ export function ApplicationGuidePage() {
         )}
       </div>
 
-      {/* Guide Introduction (only in Application Guide view) */}
-      {showGuideInfo && (
+      {/* 1. Procedure Overview (shown in Procedure view) */}
+      {showProcedure && (
         <section className="rounded border border-[#E8EDF2] bg-white p-5 sm:p-7">
           <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#174A7E]">
-            Application Guide
+            01 · Procedure Overview
           </p>
           <div className="mt-2 flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
             <div className="max-w-2xl">
@@ -135,16 +135,16 @@ export function ApplicationGuidePage() {
         </section>
       )}
 
-      {/* Application Procedure — Numbered Sections with Thin Dividers & Prev/Next */}
+      {/* 2. Step-by-Step Application Procedure */}
       {showProcedure && (
       <section className="rounded border border-[#E8EDF2] bg-white p-5 sm:p-7">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#174A7E]">
-              Application Procedure
+              02 · Step-by-Step Procedure
             </p>
             <h2 className="mt-1 text-base font-bold text-[#12345A]">
-              {guide.title} — Step-by-step instructions
+              How to apply step by step
             </h2>
           </div>
           <span className="text-xs font-semibold tabular-nums text-[#174A7E]">
@@ -277,10 +277,13 @@ export function ApplicationGuidePage() {
       </section>
       )}
 
-      {/* After You Apply: Verification, Tracking, Renewal */}
-      {showGuideInfo && (guide.verificationDetails || guide.trackingDetails || guide.renewalDetails) && (
+      {/* 3. After You Apply: Verification, Tracking, Renewal (in Procedure order) */}
+      {showProcedure && (guide.verificationDetails || guide.trackingDetails || guide.renewalDetails) && (
         <section className="rounded border border-[#E8EDF2] bg-white p-5 sm:p-7">
-          <h2 className="text-base font-bold text-[#12345A]">Verification, Tracking &amp; Renewal</h2>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#174A7E]">
+            03 · After Submission
+          </p>
+          <h2 className="mt-1 text-base font-bold text-[#12345A]">Verification, Tracking &amp; Renewal</h2>
           <dl className="mt-3 divide-y divide-[#E8EDF2] text-sm">
             {guide.verificationDetails && (
               <div className="py-3">
@@ -307,6 +310,38 @@ export function ApplicationGuidePage() {
               </div>
             )}
           </dl>
+        </section>
+      )}
+
+      {/* Application Guide View: Official Reference Links & FAQs */}
+      {showGuideInfo && guide.officialLinks && guide.officialLinks.length > 0 && (
+        <section className="rounded border border-[#E8EDF2] bg-white p-5 sm:p-7">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#174A7E]">
+            Application Guide
+          </p>
+          <h2 className="mt-1 text-base font-bold text-[#12345A]">
+            {guide.title} — Official Portals &amp; References
+          </h2>
+          <ul className="mt-3 divide-y divide-[#E8EDF2] border-t border-[#E8EDF2]">
+            {guide.officialLinks.map((lnk) => (
+              <li key={lnk.url} className="flex flex-wrap items-center justify-between gap-2 py-3">
+                <div>
+                  <p className="text-sm font-semibold text-[#12345A]">{lnk.label}</p>
+                  {lnk.description && (
+                    <p className="text-xs text-[#64748B]">{lnk.description}</p>
+                  )}
+                </div>
+                <a
+                  href={lnk.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded border border-[#12345A] bg-white px-3 py-1.5 text-xs font-semibold text-[#12345A] hover:bg-[#F5F7FA]"
+                >
+                  Open Link <ExternalLink className="h-3.5 w-3.5" />
+                </a>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
 

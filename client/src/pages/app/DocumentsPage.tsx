@@ -246,7 +246,7 @@ export function DocumentsPage() {
                 </div>
                 <div className="mt-3">
                   <p className="text-sm font-semibold">Procedure</p>
-                  <p className="mt-0.5 text-xs text-white/80">Step-by-step instructions</p>
+                  <p className="mt-0.5 text-xs text-white/80">Overview, steps, tracking &amp; renewal</p>
                 </div>
               </Link>
 
@@ -260,7 +260,7 @@ export function DocumentsPage() {
                 </div>
                 <div className="mt-3">
                   <p className="text-sm font-semibold text-[#12345A]">Application Guide</p>
-                  <p className="mt-0.5 text-xs text-[#64748B]">Full guide &amp; tracking</p>
+                  <p className="mt-0.5 text-xs text-[#64748B]">Official links &amp; FAQs</p>
                 </div>
               </Link>
 
