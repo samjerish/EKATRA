@@ -137,10 +137,10 @@ export function InstitutionalHeader() {
   const navItems = isAuthenticated ? CITIZEN_NAV : PUBLIC_NAV;
 
   const desktopNavClass = ({ isActive }: { isActive: boolean }) =>
-    `inline-flex items-center border-b-2 px-1 py-4 text-[13px] font-medium whitespace-nowrap transition-colors ${
+    `inline-flex items-center px-3.5 py-2.5 text-[13px] font-medium whitespace-nowrap transition-colors ${
       isActive
-        ? 'border-[#12345A] text-[#12345A] font-semibold'
-        : 'border-transparent text-[#273444] hover:border-[#CBD5E1] hover:text-[#12345A]'
+        ? 'bg-[#174A7E] text-white font-semibold'
+        : 'text-white/90 hover:bg-[#174A7E]/70 hover:text-white'
     }`;
 
   const mobileNavClass = ({ isActive }: { isActive: boolean }) =>
@@ -159,8 +159,8 @@ export function InstitutionalHeader() {
 
   return (
     <>
-      <header className="sticky top-0 z-30 border-b border-[#E8EDF2] bg-white">
-        {/* Subtle Indian Tricolor Accent Strip */}
+      <header className="sticky top-0 z-30 border-b border-[#CBD5E1] bg-white">
+        {/* GIGW-style Indian Tricolor Top Accent */}
         <div className="grid h-1 w-full grid-cols-3">
           <div className="bg-[#FF9933]" />
           <div className="flex items-center justify-center bg-white">
@@ -169,55 +169,51 @@ export function InstitutionalHeader() {
           <div className="bg-[#138808]" />
         </div>
 
-        {/* Indian Citizen Portal Utility Strip */}
-        <div className="border-b border-[#E8EDF2] bg-[#F8FAFC] px-4 py-1 text-[11px] text-[#475569] sm:px-6 lg:px-8">
+        {/* Classic Indian Portal Top Utility Strip */}
+        <div className="border-b border-[#E2E8F0] bg-[#F1F5F9] px-4 py-1 text-[11px] text-[#334155] sm:px-6 lg:px-8">
           <div className="mx-auto flex max-w-7xl items-center justify-between gap-2">
             <span className="font-medium text-[#12345A]">
-              एकत्र · Indian Citizen Documentation Portal
+              भारत नागरिक दस्तावेज़ सहायता · Indian Citizen Documentation Portal
             </span>
-            <span className="hidden sm:inline text-[#64748B]">
-              Independent Digital Public Guidance Assistant
-            </span>
+            <div className="hidden items-center gap-4 sm:flex">
+              <a href="#main-content" className="text-[#174A7E] hover:underline">
+                Skip to main content
+              </a>
+              <span className="text-[#CBD5E1]">|</span>
+              <span className="text-[#475569]">Independent Citizen Assistant</span>
+            </div>
           </div>
         </div>
 
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-          <Link to={isAuthenticated ? '/dashboard' : '/'} className="py-2.5 shrink-0">
-            <EkatraLogo size={28} subtitle />
+        {/* Brand & Account Bar */}
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2.5 sm:px-6 lg:px-8">
+          <Link to={isAuthenticated ? '/dashboard' : '/'} className="shrink-0">
+            <EkatraLogo size={30} subtitle />
           </Link>
 
-          {/* Desktop Navigation */}
-          <nav className="hidden items-center gap-5 lg:flex" aria-label="Primary navigation">
-            {navItems.map((item) => (
-              <NavLink key={item.to} to={item.to} className={desktopNavClass}>
-                {item.label}
-              </NavLink>
-            ))}
-
+          <div className="hidden items-center gap-2.5 lg:flex">
             {isAuthenticated ? (
-              <div className="ml-2 flex items-center pl-2 border-l border-[#E8EDF2]">
-                <ProfileAvatarButton size="h-8 w-8" />
-              </div>
+              <ProfileAvatarButton size="h-8 w-8" />
             ) : (
-              <div className="flex items-center gap-2">
+              <>
                 <Link
                   to="/login"
-                  className="rounded border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-medium text-[#12345A] hover:bg-[#F5F7FA]"
+                  className="rounded border border-[#12345A] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#12345A] hover:bg-[#F5F7FA]"
                 >
-                  Sign In
+                  Citizen Sign In
                 </Link>
                 <Link
                   to="/register"
-                  className="rounded bg-[#12345A] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#174A7E]"
+                  className="rounded bg-[#12345A] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#174A7E]"
                 >
                   Register
                 </Link>
-              </div>
+              </>
             )}
-          </nav>
+          </div>
 
           {/* Mobile Controls */}
-          <div className="flex items-center gap-2 py-2 lg:hidden">
+          <div className="flex items-center gap-2 lg:hidden">
             {isAuthenticated && (
               <>
                 <ProfileAvatarButton size="h-8 w-8" />
@@ -233,6 +229,37 @@ export function InstitutionalHeader() {
             )}
           </div>
         </div>
+
+        {/* Classic Navy Government-Style Primary Navigation Bar */}
+        <nav
+          className="hidden border-t border-[#0E2947] bg-[#12345A] lg:block"
+          aria-label="Primary navigation"
+        >
+          <div className="mx-auto flex max-w-7xl items-center px-4 sm:px-6 lg:px-8">
+            {!isAuthenticated ? (
+              <>
+                <NavLink to="/" end className={desktopNavClass}>
+                  Home
+                </NavLink>
+                <NavLink to="/documents" className={desktopNavClass}>
+                  Government Documents
+                </NavLink>
+                <NavLink to="/login" className={desktopNavClass}>
+                  Sign In
+                </NavLink>
+                <NavLink to="/register" className={desktopNavClass}>
+                  Create Account
+                </NavLink>
+              </>
+            ) : (
+              navItems.map((item) => (
+                <NavLink key={item.to} to={item.to} className={desktopNavClass}>
+                  {item.label}
+                </NavLink>
+              ))
+            )}
+          </div>
+        </nav>
       </header>
 
       {/* Mobile Navigation Drawer */}
