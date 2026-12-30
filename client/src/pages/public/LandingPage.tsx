@@ -1,7 +1,12 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, ExternalLink, FileText, Info } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { ArrowRight, ExternalLink, FileText, Info, RefreshCw } from 'lucide-react';
 import { InstitutionalHeader } from '../../components/layout/AppShell';
 import { IndiaCivicVisual } from '../../components/brand/IndiaCivicVisual';
+import { api, isStaticPreviewWithoutApi } from '../../lib/api';
+import { STATIC_DOCUMENTS } from '../../data/staticCatalog';
+import { GovernmentDocument } from '../../types';
+import { formatDate } from '../../lib/constants';
 
 const REASONS = [
   {
@@ -31,6 +36,27 @@ const OFFICIAL_PORTALS = [
 ];
 
 export function LandingPage() {
+  const { data: documents = [] } = useQuery<GovernmentDocument[]>({
+    queryKey: ['landing-documents'],
+    queryFn: async () => {
+      if (isStaticPreviewWithoutApi()) return STATIC_DOCUMENTS;
+      try {
+        return (await api.get('/documents', { params: { limit: '100' } })).data.data;
+      } catch {
+        return STATIC_DOCUMENTS;
+      }
+    },
+  });
+
+  const recentlyVerified = [...documents]
+    .filter((d) => Boolean(d.lastVerifiedAt))
+    .sort((a, b) => {
+      const ta = new Date(a.lastVerifiedAt || 0).getTime();
+      const tb = new Date(b.lastVerifiedAt || 0).getTime();
+      return tb - ta;
+    })
+    .slice(0, 4);
+
   return (
     <div className="flex min-h-screen flex-col bg-[#F5F7FA] text-[#273444]">
       <InstitutionalHeader />
@@ -64,7 +90,14 @@ export function LandingPage() {
                 procedures, and keep personal copies organized in private cloud storage.
               </p>
 
-              <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
+              <div className="mt-4 inline-flex items-center gap-2 rounded border border-[#BFDBFE] bg-[#EFF6FF] px-3 py-1.5 text-xs font-medium text-[#12345A]">
+                <RefreshCw className="h-3.5 w-3.5 shrink-0 text-[#174A7E]" />
+                <span>
+                  Updated whenever official government proof requirements or fees change.
+                </span>
+              </div>
+
+              <div className="mt-5 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
                 <Link
                   to="/documents"
                   className="inline-flex h-10.5 items-center justify-center gap-2 rounded border border-[#12345A] bg-white px-5 text-[13px] font-semibold text-[#12345A] transition-colors hover:bg-[#F5F7FA]"
@@ -119,8 +152,37 @@ export function LandingPage() {
               </div>
             </div>
 
-            {/* Classic Indian Government Portal Quick Links Panel */}
-            <aside className="lg:col-span-4">
+            {/* Classic Indian Government Portal Quick Links & Proof Updates */}
+            <aside className="space-y-5 lg:col-span-4">
+              {recentlyVerified.length > 0 && (
+                <div className="rounded border border-[#CBD5E1] bg-white">
+                  <div className="flex items-center justify-between border-b border-[#CBD5E1] bg-[#F1F5F9] px-4 py-2.5">
+                    <h2 className="text-xs font-bold uppercase tracking-[0.06em] text-[#12345A]">
+                      Proof &amp; Requirement Updates
+                    </h2>
+                    <RefreshCw className="h-3.5 w-3.5 text-[#174A7E]" />
+                  </div>
+                  <p className="border-b border-[#E8EDF2] px-4 py-2 text-[11px] leading-relaxed text-[#475569]">
+                    Supporting document lists and fees are updated when government rules change.
+                  </p>
+                  <ul className="divide-y divide-[#E8EDF2]">
+                    {recentlyVerified.map((doc) => (
+                      <li key={doc._id}>
+                        <Link
+                          to={`/documents/${doc.slug}`}
+                          className="flex items-center justify-between gap-2 px-4 py-2.5 text-xs hover:bg-[#F5F7FA]"
+                        >
+                          <span className="font-semibold text-[#12345A]">{doc.name}</span>
+                          <span className="shrink-0 text-[11px] text-[#64748B]">
+                            Verified {formatDate(doc.lastVerifiedAt)}
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
               <div className="rounded border border-[#CBD5E1] bg-white">
                 <div className="border-b border-[#CBD5E1] bg-[#12345A] px-4 py-2.5">
                   <h2 className="text-xs font-bold uppercase tracking-[0.06em] text-white">

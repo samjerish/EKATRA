@@ -109,7 +109,7 @@ export function DocumentDetailPage() {
           </div>
 
           <div className="grid w-full grid-cols-1 gap-2 sm:flex sm:w-auto sm:flex-wrap lg:flex-col">
-            <Link to={`/guides/${doc.slug}`}>
+            <Link to={`/guides/${doc.slug}?view=procedure`}>
               <Button variant="primary" className="w-full">
                 Application Procedure <ArrowRight className="h-4 w-4" />
               </Button>
