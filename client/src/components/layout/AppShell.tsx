@@ -176,10 +176,6 @@ export function InstitutionalHeader() {
               भारत नागरिक दस्तावेज़ सहायता · Indian Citizen Documentation Portal
             </span>
             <div className="hidden items-center gap-4 sm:flex">
-              <a href="#main-content" className="text-[#174A7E] hover:underline">
-                Skip to main content
-              </a>
-              <span className="text-[#CBD5E1]">|</span>
               <span className="text-[#475569]">Independent Citizen Assistant</span>
             </div>
           </div>
