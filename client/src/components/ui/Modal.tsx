@@ -22,7 +22,7 @@ export function Modal({
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center p-3 pb-6 sm:items-center sm:p-4">
       <div
-        className="fixed inset-0 bg-slate-900/35 backdrop-blur-sm"
+        className="fixed inset-0 backdrop-blur-md"
         onClick={onClose}
         aria-hidden="true"
       />
