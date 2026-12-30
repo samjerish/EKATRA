@@ -19,7 +19,7 @@ export function IntroSplash() {
 
     const fadeTimer = window.setTimeout(() => {
       setPhase('fading');
-    }, 1350);
+    }, 1850);
 
     const doneTimer = window.setTimeout(() => {
       try {
@@ -28,7 +28,7 @@ export function IntroSplash() {
         // ignore storage errors
       }
       setPhase('done');
-    }, 1800);
+    }, 2350);
 
     return () => {
       window.clearTimeout(fadeTimer);
@@ -53,12 +53,34 @@ export function IntroSplash() {
       role="status"
       aria-label="Welcome to EKATRA"
       style={{ colorScheme: 'light' }}
-      className={`fixed inset-0 z-50 flex flex-col justify-between bg-white text-[#12345A] transition-opacity duration-500 ${
+      className={`fixed inset-0 z-50 flex flex-col justify-between overflow-hidden bg-white text-[#12345A] transition-opacity duration-500 ${
         phase === 'fading' ? 'pointer-events-none opacity-0' : 'opacity-100'
       }`}
     >
-      {/* Indian Tricolor Top Accent */}
-      <div className="grid h-1.5 w-full grid-cols-3">
+      <style>{`
+        @keyframes ekatraLogoPop {
+          0% { opacity: 0; transform: scale(0.84); }
+          100% { opacity: 1; transform: scale(1); }
+        }
+        @keyframes ekatraTricolorFromLogo {
+          0% { opacity: 0; transform: translateY(42vh) scaleX(0.06); }
+          35% { opacity: 1; transform: translateY(42vh) scaleX(0.22); }
+          100% { opacity: 1; transform: translateY(0) scaleX(1); }
+        }
+        @keyframes ekatraTextFade {
+          0% { opacity: 0; transform: translateY(6px); }
+          100% { opacity: 1; transform: translateY(0); }
+        }
+      `}</style>
+
+      {/* Indian Tricolor emerging from the center logo to the top */}
+      <div
+        style={{
+          transformOrigin: 'center',
+          animation: 'ekatraTricolorFromLogo 950ms cubic-bezier(0.22, 1, 0.36, 1) forwards',
+        }}
+        className="grid h-1.5 w-full grid-cols-3"
+      >
         <div className="bg-[#FF9933]" />
         <div className="flex items-center justify-center bg-white">
           <span className="h-1.5 w-8 bg-[#12345A]" />
@@ -68,19 +90,24 @@ export function IntroSplash() {
 
       {/* Centered Logo & Tagline */}
       <div className="flex flex-1 flex-col items-center justify-center px-6 text-center">
-        <div className="flex h-24 w-24 items-center justify-center rounded-lg border border-[#E2E8F0] bg-[#F8FAFC]">
+        <div
+          style={{ animation: 'ekatraLogoPop 450ms ease-out forwards' }}
+          className="flex h-24 w-24 items-center justify-center rounded-lg border border-[#E2E8F0] bg-[#F8FAFC]"
+        >
           <EkatraLogo size={60} showText={false} />
         </div>
 
-        <h1 className="mt-5 text-3xl font-bold tracking-[0.14em] text-[#12345A] sm:text-4xl">
-          EKATRA
-        </h1>
-        <p className="mt-1 text-sm font-semibold text-[#174A7E]">
-          एकत्र · Citizen Documentation Portal
-        </p>
-        <p className="mt-2 text-xs font-medium tracking-wide text-[#64748B]">
-          Everything. Together. Simplified.
-        </p>
+        <div style={{ animation: 'ekatraTextFade 550ms 250ms ease-out both' }}>
+          <h1 className="mt-5 text-3xl font-bold tracking-[0.14em] text-[#12345A] sm:text-4xl">
+            EKATRA
+          </h1>
+          <p className="mt-1 text-sm font-semibold text-[#174A7E]">
+            एकत्र · Citizen Documentation Portal
+          </p>
+          <p className="mt-2 text-xs font-medium tracking-wide text-[#64748B]">
+            Everything. Together. Simplified.
+          </p>
+        </div>
 
         {/* Subtle Loading Progress Bar */}
         <div className="mt-6 h-1 w-40 overflow-hidden rounded-full bg-[#E2E8F0]">
