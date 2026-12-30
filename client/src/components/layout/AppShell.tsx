@@ -160,8 +160,26 @@ export function InstitutionalHeader() {
   return (
     <>
       <header className="sticky top-0 z-30 border-b border-[#E8EDF2] bg-white">
-        {/* Institutional Navy Accent Strip */}
-        <div className="h-1 w-full bg-[#12345A]" />
+        {/* Subtle Indian Tricolor Accent Strip */}
+        <div className="grid h-1 w-full grid-cols-3">
+          <div className="bg-[#FF9933]" />
+          <div className="flex items-center justify-center bg-white">
+            <span className="h-1 w-6 bg-[#12345A]" />
+          </div>
+          <div className="bg-[#138808]" />
+        </div>
+
+        {/* Indian Citizen Portal Utility Strip */}
+        <div className="border-b border-[#E8EDF2] bg-[#F8FAFC] px-4 py-1 text-[11px] text-[#475569] sm:px-6 lg:px-8">
+          <div className="mx-auto flex max-w-7xl items-center justify-between gap-2">
+            <span className="font-medium text-[#12345A]">
+              एकत्र · Indian Citizen Documentation Portal
+            </span>
+            <span className="hidden sm:inline text-[#64748B]">
+              Independent Digital Public Guidance Assistant
+            </span>
+          </div>
+        </div>
 
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <Link to={isAuthenticated ? '/dashboard' : '/'} className="py-2.5 shrink-0">

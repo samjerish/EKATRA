@@ -304,13 +304,24 @@ export function DocumentsPage() {
     <div className="flex min-h-screen flex-col bg-[#F5F7FA] text-[#273444]">
       <InstitutionalHeader />
       <div className="border-b border-[#E8EDF2] bg-white">
-        <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
-          <h1 className="text-lg font-bold text-[#12345A] sm:text-xl">
-            Government Document Directory
-          </h1>
-          <p className="mt-0.5 text-xs text-[#64748B] sm:text-[13px]">
-            Essential Indian government documents organized by age, eligibility, and official portal.
-          </p>
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#174A7E]">
+              Citizen Services · भारत नागरिक दस्तावेज़
+            </p>
+            <h1 className="mt-0.5 text-lg font-bold text-[#12345A] sm:text-xl">
+              Government Document Directory
+            </h1>
+            <p className="mt-0.5 text-xs text-[#64748B] sm:text-[13px]">
+              Select any document to view details, application procedure, or official portal.
+            </p>
+          </div>
+          <div className="hidden shrink-0 items-center gap-1.5 rounded border border-[#E8EDF2] bg-[#F8FAFC] px-3 py-2 sm:flex">
+            <span className="h-2.5 w-2.5 rounded-full bg-[#FF9933]" />
+            <span className="h-2.5 w-2.5 rounded-full border border-[#CBD5E1] bg-white" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[#138808]" />
+            <span className="ml-1 text-[11px] font-semibold text-[#12345A]">18 Verified Guides</span>
+          </div>
         </div>
       </div>
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">{body}</main>

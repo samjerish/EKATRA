@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, FileText } from 'lucide-react';
 import { InstitutionalHeader } from '../../components/layout/AppShell';
-import { EkatraLogo } from '../../components/brand/EkatraLogo';
+import { IndiaCivicVisual } from '../../components/brand/IndiaCivicVisual';
 
 const REASONS = [
   {
@@ -30,7 +30,7 @@ export function LandingPage() {
         {/* Institutional Portal Summary & Right-Side Logo Emblem */}
         <section className="border-b border-[#E8EDF2] bg-white">
           <div className="mx-auto grid max-w-5xl grid-cols-1 items-center gap-8 px-4 py-10 sm:px-6 sm:py-12 md:grid-cols-12 lg:px-8">
-            <div className="md:col-span-8">
+            <div className="md:col-span-7">
               <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#174A7E]">
                 Citizen Documentation Assistant
               </p>
@@ -61,17 +61,9 @@ export function LandingPage() {
               </div>
             </div>
 
-            {/* Right-Side Logo & Name Below (Desktop only) */}
-            <div className="hidden md:col-span-4 md:flex md:justify-end">
-              <div className="flex w-full max-w-[240px] flex-col items-center justify-center rounded border border-[#E8EDF2] bg-[#F5F7FA] px-6 py-8 text-center">
-                <EkatraLogo size={64} showText={false} />
-                <span className="mt-4 text-xl font-bold tracking-[0.06em] text-[#12345A]">
-                  EKATRA
-                </span>
-                <span className="mt-1 text-xs font-medium text-[#64748B]">
-                  Everything. Together. Simplified.
-                </span>
-              </div>
+            {/* Right-Side Indian Civic Visual & EKATRA Emblem */}
+            <div className="flex justify-center md:col-span-5 md:justify-end">
+              <IndiaCivicVisual />
             </div>
           </div>
         </section>
