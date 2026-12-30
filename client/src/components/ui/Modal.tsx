@@ -30,7 +30,8 @@ export function Modal({
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={`relative z-10 max-h-[92dvh] w-full overflow-y-auto ${maxWidth} rounded-t-md border border-[#CBD5E1] bg-white p-5 safe-pb sm:rounded sm:p-6`}
+        style={{ colorScheme: 'light' }}
+        className={`relative z-10 max-h-[92dvh] w-full overflow-y-auto ${maxWidth} rounded-t-md border border-[#CBD5E1] bg-white p-5 text-[#273444] shadow-lg safe-pb sm:rounded sm:p-6`}
       >
         <div className="mb-4 flex items-start justify-between gap-3 border-b border-[#E8EDF2] pb-3">
           <div className="min-w-0">

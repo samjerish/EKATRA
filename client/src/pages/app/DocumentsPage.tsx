@@ -202,78 +202,87 @@ export function DocumentsPage() {
             ? selectedDoc.issuingAuthority.split('(')[0].trim()
             : undefined
         }
-        maxWidth="max-w-md"
+        maxWidth="max-w-lg"
       >
         {selectedDoc && (
-          <div className="space-y-3 pt-1">
-            <Link
-              to={`/documents/${selectedDoc.slug}`}
-              className="group flex items-center justify-between gap-3 rounded-md border border-[#E2E8F0] bg-white px-4 py-3.5 transition-colors hover:border-[#174A7E] hover:bg-[#F8FAFC]"
-            >
-              <div className="flex items-center gap-3.5">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[#EFF6FF] text-[#174A7E]">
-                  <Info className="h-4 w-4" />
-                </span>
-                <div>
-                  <p className="text-sm font-semibold text-[#12345A]">Details</p>
-                  <p className="text-xs text-[#64748B]">Eligibility, fees &amp; required papers</p>
-                </div>
-              </div>
-              <ChevronRight className="h-4 w-4 shrink-0 text-[#94A3B8] group-hover:text-[#174A7E]" />
-            </Link>
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E8EDF2] bg-[#F8FAFC] px-3.5 py-2.5 text-xs">
+              <span className="text-[#64748B]">
+                Availability:{' '}
+                <strong className="font-semibold text-[#12345A]">
+                  {selectedDoc.onlineAvailable ? 'Online & Offline' : 'Offline / State'}
+                </strong>
+              </span>
+              <span className="text-[#64748B]">
+                Fees:{' '}
+                <strong className="font-semibold text-[#12345A]">
+                  {selectedDoc.fees.split('.')[0]}
+                </strong>
+              </span>
+            </div>
 
-            <Link
-              to={`/guides/${selectedDoc.slug}`}
-              className="group flex items-center justify-between gap-3 rounded-md border border-[#174A7E] bg-[#174A7E] px-4 py-3.5 text-white transition-colors hover:bg-[#12345A]"
-            >
-              <div className="flex items-center gap-3.5">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-white/15 text-white">
-                  <ListChecks className="h-4 w-4" />
-                </span>
-                <div>
-                  <p className="text-sm font-semibold">Procedure</p>
-                  <p className="text-xs text-white/80">Step-by-step application instructions</p>
-                </div>
-              </div>
-              <ChevronRight className="h-4 w-4 shrink-0 text-white/80" />
-            </Link>
-
-            <Link
-              to={`/guides/${selectedDoc.slug}`}
-              className="group flex items-center justify-between gap-3 rounded-md border border-[#E2E8F0] bg-white px-4 py-3.5 transition-colors hover:border-[#174A7E] hover:bg-[#F8FAFC]"
-            >
-              <div className="flex items-center gap-3.5">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[#EFF6FF] text-[#174A7E]">
-                  <BookOpen className="h-4 w-4" />
-                </span>
-                <div>
-                  <p className="text-sm font-semibold text-[#12345A]">Application Guide</p>
-                  <p className="text-xs text-[#64748B]">Full guide, verification &amp; tracking</p>
-                </div>
-              </div>
-              <ChevronRight className="h-4 w-4 shrink-0 text-[#94A3B8] group-hover:text-[#174A7E]" />
-            </Link>
-
-            {(selectedDoc.officialApplicationUrl || selectedDoc.officialInformationUrl) && (
-              <a
-                href={selectedDoc.officialApplicationUrl || selectedDoc.officialInformationUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={closeDocPopup}
-                className="group flex items-center justify-between gap-3 rounded-md border border-[#CBD5E1] bg-[#F8FAFC] px-4 py-3.5 transition-colors hover:border-[#12345A] hover:bg-white"
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <Link
+                to={`/documents/${selectedDoc.slug}`}
+                className="group flex flex-col justify-between rounded border border-[#CBD5E1] bg-white p-4 transition-colors hover:border-[#12345A] hover:bg-[#F5F7FA]"
               >
-                <div className="flex items-center gap-3.5">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-[#CBD5E1] bg-white text-[#12345A]">
-                    <ExternalLink className="h-4 w-4" />
-                  </span>
-                  <div>
-                    <p className="text-sm font-semibold text-[#12345A]">Official Website Link</p>
-                    <p className="text-xs text-[#64748B]">Open official government portal</p>
-                  </div>
+                <div className="flex items-center justify-between">
+                  <Info className="h-4.5 w-4.5 text-[#174A7E]" />
+                  <ChevronRight className="h-4 w-4 text-[#94A3B8] group-hover:text-[#12345A]" />
                 </div>
-                <ExternalLink className="h-4 w-4 shrink-0 text-[#64748B] group-hover:text-[#12345A]" />
-              </a>
-            )}
+                <div className="mt-3">
+                  <p className="text-sm font-semibold text-[#12345A]">Details</p>
+                  <p className="mt-0.5 text-xs text-[#64748B]">Eligibility, fees &amp; papers</p>
+                </div>
+              </Link>
+
+              <Link
+                to={`/guides/${selectedDoc.slug}`}
+                className="group flex flex-col justify-between rounded border border-[#12345A] bg-[#12345A] p-4 text-white transition-colors hover:bg-[#174A7E]"
+              >
+                <div className="flex items-center justify-between">
+                  <ListChecks className="h-4.5 w-4.5 text-white" />
+                  <ChevronRight className="h-4 w-4 text-white/80" />
+                </div>
+                <div className="mt-3">
+                  <p className="text-sm font-semibold">Procedure</p>
+                  <p className="mt-0.5 text-xs text-white/80">Step-by-step instructions</p>
+                </div>
+              </Link>
+
+              <Link
+                to={`/guides/${selectedDoc.slug}`}
+                className="group flex flex-col justify-between rounded border border-[#CBD5E1] bg-white p-4 transition-colors hover:border-[#12345A] hover:bg-[#F5F7FA]"
+              >
+                <div className="flex items-center justify-between">
+                  <BookOpen className="h-4.5 w-4.5 text-[#174A7E]" />
+                  <ChevronRight className="h-4 w-4 text-[#94A3B8] group-hover:text-[#12345A]" />
+                </div>
+                <div className="mt-3">
+                  <p className="text-sm font-semibold text-[#12345A]">Application Guide</p>
+                  <p className="mt-0.5 text-xs text-[#64748B]">Full guide &amp; tracking</p>
+                </div>
+              </Link>
+
+              {(selectedDoc.officialApplicationUrl || selectedDoc.officialInformationUrl) && (
+                <a
+                  href={selectedDoc.officialApplicationUrl || selectedDoc.officialInformationUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={closeDocPopup}
+                  className="group flex flex-col justify-between rounded border border-[#CBD5E1] bg-[#F8FAFC] p-4 transition-colors hover:border-[#12345A] hover:bg-white"
+                >
+                  <div className="flex items-center justify-between">
+                    <ExternalLink className="h-4.5 w-4.5 text-[#174A7E]" />
+                    <ExternalLink className="h-3.5 w-3.5 text-[#64748B] group-hover:text-[#12345A]" />
+                  </div>
+                  <div className="mt-3">
+                    <p className="text-sm font-semibold text-[#12345A]">Official Website Link</p>
+                    <p className="mt-0.5 text-xs text-[#64748B]">Open government portal</p>
+                  </div>
+                </a>
+              )}
+            </div>
           </div>
         )}
       </Modal>
