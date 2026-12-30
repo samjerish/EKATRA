@@ -205,7 +205,7 @@ export function DocumentsPage() {
         maxWidth="max-w-lg"
       >
         {selectedDoc && (
-          <div className="space-y-4">
+          <div className="space-y-4 pb-2">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E8EDF2] bg-[#F8FAFC] px-3.5 py-2.5 text-xs">
               <span className="text-[#64748B]">
                 Availability:{' '}

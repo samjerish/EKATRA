@@ -20,9 +20,9 @@ export function Modal({
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-4">
+    <div className="fixed inset-0 z-50 flex items-end justify-center p-3 pb-6 sm:items-center sm:p-4">
       <div
-        className="fixed inset-0 bg-black/40"
+        className="fixed inset-0 bg-slate-900/35 backdrop-blur-sm"
         onClick={onClose}
         aria-hidden="true"
       />
@@ -31,7 +31,7 @@ export function Modal({
         aria-modal="true"
         aria-label={title}
         style={{ colorScheme: 'light' }}
-        className={`relative z-10 max-h-[92dvh] w-full overflow-y-auto ${maxWidth} rounded-t-md border border-[#CBD5E1] bg-white p-5 text-[#273444] shadow-lg safe-pb sm:rounded sm:p-6`}
+        className={`relative z-10 max-h-[90dvh] w-full overflow-y-auto ${maxWidth} rounded-md border border-[#CBD5E1] bg-white p-5 pb-7 text-[#273444] shadow-lg sm:p-6 sm:pb-8`}
       >
         <div className="mb-4 flex items-start justify-between gap-3 border-b border-[#E8EDF2] pb-3">
           <div className="min-w-0">
