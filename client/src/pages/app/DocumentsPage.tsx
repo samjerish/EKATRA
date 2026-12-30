@@ -7,7 +7,6 @@ import {
   FileText,
   ChevronRight,
   ListChecks,
-  BookOpen,
   Info,
 } from 'lucide-react';
 import { AppShell, InstitutionalHeader } from '../../components/layout/AppShell';
@@ -221,47 +220,33 @@ export function DocumentsPage() {
               </span>
             </div>
 
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3">
               <Link
                 to={`/documents/${selectedDoc.slug}`}
-                className="group flex flex-col justify-between rounded border border-[#CBD5E1] bg-white p-4 transition-colors hover:border-[#12345A] hover:bg-[#F5F7FA]"
+                className="group flex items-center justify-between gap-3 rounded border border-[#CBD5E1] bg-white px-4 py-3.5 transition-colors hover:border-[#12345A] hover:bg-[#F5F7FA]"
               >
-                <div className="flex items-center justify-between">
-                  <Info className="h-4.5 w-4.5 text-[#174A7E]" />
-                  <ChevronRight className="h-4 w-4 text-[#94A3B8] group-hover:text-[#12345A]" />
+                <div className="flex items-center gap-3">
+                  <Info className="h-4.5 w-4.5 shrink-0 text-[#174A7E]" />
+                  <div>
+                    <p className="text-sm font-semibold text-[#12345A]">Details</p>
+                    <p className="text-xs text-[#64748B]">Eligibility, fees &amp; required papers</p>
+                  </div>
                 </div>
-                <div className="mt-3">
-                  <p className="text-sm font-semibold text-[#12345A]">Details</p>
-                  <p className="mt-0.5 text-xs text-[#64748B]">Eligibility, fees &amp; papers</p>
-                </div>
+                <ChevronRight className="h-4 w-4 shrink-0 text-[#94A3B8] group-hover:text-[#12345A]" />
               </Link>
 
               <Link
                 to={`/guides/${selectedDoc.slug}?view=procedure`}
-                className="group flex flex-col justify-between rounded border border-[#12345A] bg-[#12345A] p-4 text-white transition-colors hover:bg-[#174A7E]"
+                className="group flex items-center justify-between gap-3 rounded border border-[#12345A] bg-[#12345A] px-4 py-3.5 text-white transition-colors hover:bg-[#174A7E]"
               >
-                <div className="flex items-center justify-between">
-                  <ListChecks className="h-4.5 w-4.5 text-white" />
-                  <ChevronRight className="h-4 w-4 text-white/80" />
+                <div className="flex items-center gap-3">
+                  <ListChecks className="h-4.5 w-4.5 shrink-0 text-white" />
+                  <div>
+                    <p className="text-sm font-semibold">Procedure</p>
+                    <p className="text-xs text-white/80">Overview, steps, tracking &amp; renewal</p>
+                  </div>
                 </div>
-                <div className="mt-3">
-                  <p className="text-sm font-semibold">Procedure</p>
-                  <p className="mt-0.5 text-xs text-white/80">Overview, steps, tracking &amp; renewal</p>
-                </div>
-              </Link>
-
-              <Link
-                to={`/guides/${selectedDoc.slug}?view=guide`}
-                className="group flex flex-col justify-between rounded border border-[#CBD5E1] bg-white p-4 transition-colors hover:border-[#12345A] hover:bg-[#F5F7FA]"
-              >
-                <div className="flex items-center justify-between">
-                  <BookOpen className="h-4.5 w-4.5 text-[#174A7E]" />
-                  <ChevronRight className="h-4 w-4 text-[#94A3B8] group-hover:text-[#12345A]" />
-                </div>
-                <div className="mt-3">
-                  <p className="text-sm font-semibold text-[#12345A]">Application Guide</p>
-                  <p className="mt-0.5 text-xs text-[#64748B]">Official links &amp; FAQs</p>
-                </div>
+                <ChevronRight className="h-4 w-4 shrink-0 text-white/80" />
               </Link>
 
               {(selectedDoc.officialApplicationUrl || selectedDoc.officialInformationUrl) && (
@@ -270,16 +255,16 @@ export function DocumentsPage() {
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={closeDocPopup}
-                  className="group flex flex-col justify-between rounded border border-[#CBD5E1] bg-[#F8FAFC] p-4 transition-colors hover:border-[#12345A] hover:bg-white"
+                  className="group flex items-center justify-between gap-3 rounded border border-[#CBD5E1] bg-[#F8FAFC] px-4 py-3.5 transition-colors hover:border-[#12345A] hover:bg-white"
                 >
-                  <div className="flex items-center justify-between">
-                    <ExternalLink className="h-4.5 w-4.5 text-[#174A7E]" />
-                    <ExternalLink className="h-3.5 w-3.5 text-[#64748B] group-hover:text-[#12345A]" />
+                  <div className="flex items-center gap-3">
+                    <ExternalLink className="h-4.5 w-4.5 shrink-0 text-[#174A7E]" />
+                    <div>
+                      <p className="text-sm font-semibold text-[#12345A]">Official Website Link</p>
+                      <p className="text-xs text-[#64748B]">Open official government portal</p>
+                    </div>
                   </div>
-                  <div className="mt-3">
-                    <p className="text-sm font-semibold text-[#12345A]">Official Website Link</p>
-                    <p className="mt-0.5 text-xs text-[#64748B]">Open government portal</p>
-                  </div>
+                  <ExternalLink className="h-4 w-4 shrink-0 text-[#64748B] group-hover:text-[#12345A]" />
                 </a>
               )}
             </div>

@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import { NavLink, Link, useNavigate } from 'react-router-dom';
 import {
   Bell,
-  BookOpen,
   CheckSquare,
   FileText,
   HardDrive,
@@ -21,7 +20,6 @@ import { API_BASE_URL } from '../../lib/api';
 const CITIZEN_NAV = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/documents', label: 'Government Documents', icon: FileText },
-  { to: '/guides', label: 'Application Guides', icon: BookOpen },
   { to: '/checklist', label: 'My Checklist', icon: CheckSquare },
   { to: '/drive', label: 'My Drive', icon: HardDrive },
   { to: '/notifications', label: 'Notifications', icon: Bell },
