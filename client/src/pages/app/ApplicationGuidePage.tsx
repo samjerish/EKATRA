@@ -110,11 +110,44 @@ export function ApplicationGuidePage() {
         )}
       </div>
 
-      {/* 1. Procedure Overview (shown in Procedure view) */}
+      {/* 1. What's Needed to Apply (at the beginning of Procedure) */}
+      {showProcedure && doc && doc.requiredDocuments.length > 0 && (
+        <section className="rounded border border-[#E8EDF2] bg-white p-5 sm:p-7">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#174A7E]">
+                01 · What&apos;s Needed to Apply
+              </p>
+              <h2 className="mt-1 text-base font-bold text-[#12345A]">
+                {doc.name} — Required Supporting Documents
+              </h2>
+            </div>
+            <Link
+              to={`/whats-needed/${doc.slug}`}
+              className="text-xs font-semibold text-[#174A7E] hover:underline"
+            >
+              Compare with My Drive →
+            </Link>
+          </div>
+          <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {doc.requiredDocuments.map((item) => (
+              <li
+                key={item}
+                className="flex items-start gap-2 rounded border border-[#E8EDF2] bg-[#F8FAFC] px-3 py-2 text-xs text-[#273444]"
+              >
+                <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#174A7E]" />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {/* 2. Procedure Overview (shown in Procedure view) */}
       {showProcedure && (
         <section className="rounded border border-[#E8EDF2] bg-white p-5 sm:p-7">
           <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#174A7E]">
-            01 · Procedure Overview
+            02 · Procedure Overview
           </p>
           <div className="mt-2 flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
             <div className="max-w-2xl">
@@ -141,7 +174,7 @@ export function ApplicationGuidePage() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#174A7E]">
-              02 · Step-by-Step Procedure
+              03 · Step-by-Step Procedure
             </p>
             <h2 className="mt-1 text-base font-bold text-[#12345A]">
               How to apply step by step
@@ -281,7 +314,7 @@ export function ApplicationGuidePage() {
       {showProcedure && (guide.verificationDetails || guide.trackingDetails || guide.renewalDetails) && (
         <section className="rounded border border-[#E8EDF2] bg-white p-5 sm:p-7">
           <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#174A7E]">
-            03 · After Submission
+            04 · After Submission
           </p>
           <h2 className="mt-1 text-base font-bold text-[#12345A]">Verification, Tracking &amp; Renewal</h2>
           <dl className="mt-3 divide-y divide-[#E8EDF2] text-sm">
