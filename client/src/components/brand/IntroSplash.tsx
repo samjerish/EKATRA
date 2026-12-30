@@ -71,6 +71,12 @@ export function IntroSplash() {
           0% { opacity: 0; transform: translateY(6px); }
           100% { opacity: 1; transform: translateY(0); }
         }
+        @keyframes ekatraLoadProgress {
+          0% { width: 0%; }
+          40% { width: 55%; }
+          85% { width: 92%; }
+          100% { width: 100%; }
+        }
       `}</style>
 
       {/* Indian Tricolor emerging from the center logo to the top */}
@@ -109,9 +115,20 @@ export function IntroSplash() {
           </p>
         </div>
 
-        {/* Subtle Loading Progress Bar */}
-        <div className="mt-6 h-1 w-40 overflow-hidden rounded-full bg-[#E2E8F0]">
-          <div className="h-full w-full origin-left animate-[pulse_1.2s_ease-in-out_infinite] bg-[#12345A]" />
+        {/* Smooth Loading Bar & Spinner */}
+        <div className="mt-6 flex flex-col items-center gap-2.5">
+          <div className="h-1.5 w-48 overflow-hidden rounded-full bg-[#E2E8F0]">
+            <div
+              style={{
+                animation: 'ekatraLoadProgress 1.8s cubic-bezier(0.22, 1, 0.36, 1) forwards',
+              }}
+              className="h-full rounded-full bg-[#12345A]"
+            />
+          </div>
+          <div className="flex items-center gap-2 text-[11px] font-medium text-[#64748B]">
+            <span className="h-3 w-3 animate-spin rounded-full border-2 border-[#CBD5E1] border-t-[#12345A]" />
+            <span>Loading citizen portal...</span>
+          </div>
         </div>
       </div>
 
