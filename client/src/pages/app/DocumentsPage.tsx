@@ -237,7 +237,7 @@ export function DocumentsPage() {
               </Link>
 
               <Link
-                to={`/guides/${selectedDoc.slug}`}
+                to={`/guides/${selectedDoc.slug}?view=procedure`}
                 className="group flex flex-col justify-between rounded border border-[#12345A] bg-[#12345A] p-4 text-white transition-colors hover:bg-[#174A7E]"
               >
                 <div className="flex items-center justify-between">
@@ -251,7 +251,7 @@ export function DocumentsPage() {
               </Link>
 
               <Link
-                to={`/guides/${selectedDoc.slug}`}
+                to={`/guides/${selectedDoc.slug}?view=guide`}
                 className="group flex flex-col justify-between rounded border border-[#CBD5E1] bg-white p-4 transition-colors hover:border-[#12345A] hover:bg-[#F5F7FA]"
               >
                 <div className="flex items-center justify-between">

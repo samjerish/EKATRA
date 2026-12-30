@@ -1,13 +1,12 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
   ArrowRight,
   Check,
   ChevronDown,
   ExternalLink,
-  ListChecks,
   CheckSquare,
   AlertCircle,
 } from 'lucide-react';
@@ -23,12 +22,15 @@ import { formatDate } from '../../lib/constants';
 
 export function ApplicationGuidePage() {
   const { documentId } = useParams<{ documentId: string }>();
+  const [searchParams] = useSearchParams();
+  const viewMode = searchParams.get('view'); // 'procedure' | 'guide' | null
+  const showProcedure = viewMode !== 'guide';
+  const showGuideInfo = viewMode !== 'procedure';
   const { isAuthenticated } = useAuth();
   const { toast } = useToast();
   const qc = useQueryClient();
   const [activeStepIdx, setActiveStepIdx] = useState(0);
   const [completedSteps, setCompletedSteps] = useState<number[]>([]);
-  const [checkedDocs, setCheckedDocs] = useState<number[]>([]);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   const { data: guide, isLoading, isError } = useQuery<ApplicationGuide>({
@@ -78,10 +80,6 @@ export function ApplicationGuidePage() {
     setCompletedSteps((prev) => (prev.includes(num) ? prev.filter((x) => x !== num) : [...prev, num]));
   };
 
-  const toggleDoc = (idx: number) => {
-    setCheckedDocs((prev) => (prev.includes(idx) ? prev.filter((x) => x !== idx) : [...prev, idx]));
-  };
-
   const inner = isLoading ? (
     <div className="mx-auto max-w-4xl space-y-4">
       <Skeleton className="h-8 w-56" />
@@ -112,134 +110,41 @@ export function ApplicationGuidePage() {
         )}
       </div>
 
-      {/* A. Document Title and Overview */}
-      <section className="rounded border border-[#E8EDF2] bg-white p-5 sm:p-7">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#174A7E]">
-          Section A · Document Overview
-        </p>
-        <div className="mt-2 flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
-          <div className="max-w-2xl">
-            <h2 className="text-xl font-bold text-[#12345A] sm:text-2xl">{guide.title}</h2>
-            <p className="mt-2 text-sm leading-relaxed text-[#273444]">{guide.introduction}</p>
-            {doc?.issuingAuthority && (
-              <p className="mt-2.5 text-xs text-[#64748B]">
-                Issuing authority:{' '}
-                <strong className="font-semibold text-[#12345A]">{doc.issuingAuthority}</strong>
-              </p>
-            )}
-          </div>
-
-          <div className="flex w-full shrink-0 flex-col gap-2 sm:w-52">
-            {primaryLink && (
-              <a href={primaryLink.url} target="_blank" rel="noopener noreferrer" className="w-full">
-                <Button variant="primary" size="md" className="w-full">
-                  Official Portal <ExternalLink className="h-3.5 w-3.5" />
-                </Button>
-              </a>
-            )}
-            {doc && (
-              <Link to={`/whats-needed/${doc.slug}`} className="w-full">
-                <Button variant="outline" size="md" className="w-full">
-                  <ListChecks className="h-4 w-4 text-[#174A7E]" />
-                  Check What's Needed
-                </Button>
-              </Link>
-            )}
-          </div>
-        </div>
-
-        {doc && (
-          <div className="mt-5 grid gap-4 border-t border-[#E8EDF2] pt-4 text-xs sm:grid-cols-3">
-            <div>
-              <p className="font-semibold uppercase tracking-wide text-[#64748B]">Published Fee</p>
-              <p className="mt-1 text-[#273444]">{doc.fees}</p>
-            </div>
-            <div>
-              <p className="font-semibold uppercase tracking-wide text-[#64748B]">
-                Processing Time
-              </p>
-              <p className="mt-1 text-[#273444]">{doc.processingTime || 'Varies by authority'}</p>
-            </div>
-            <div>
-              <p className="font-semibold uppercase tracking-wide text-[#64748B]">Validity</p>
-              <p className="mt-1 text-[#273444]">{doc.typicalValidity || 'Check issued copy'}</p>
-            </div>
-          </div>
-        )}
-      </section>
-
-      {/* B. Eligibility Criteria */}
-      {doc && doc.eligibility.length > 0 && (
+      {/* Guide Introduction (only in Application Guide view) */}
+      {showGuideInfo && (
         <section className="rounded border border-[#E8EDF2] bg-white p-5 sm:p-7">
           <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#174A7E]">
-            Section B · Eligibility Criteria
+            Application Guide
           </p>
-          <h2 className="mt-1 text-base font-bold text-[#12345A]">Who can apply</h2>
-          <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-[#273444]">
-            {doc.eligibility.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      {/* C. Documents Required */}
-      {doc && (
-        <section className="rounded border border-[#E8EDF2] bg-white p-5 sm:p-7">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#174A7E]">
-                Section C · Documents Required
-              </p>
-              <h2 className="mt-1 text-base font-bold text-[#12345A]">
-                Supporting documents checklist
-              </h2>
+          <div className="mt-2 flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
+            <div className="max-w-2xl">
+              <h2 className="text-xl font-bold text-[#12345A] sm:text-2xl">{guide.title}</h2>
+              <p className="mt-2 text-sm leading-relaxed text-[#273444]">{guide.introduction}</p>
             </div>
-            <Link
-              to={`/whats-needed/${doc.slug}`}
-              className="text-xs font-semibold text-[#174A7E] hover:underline"
-            >
-              Match with My Drive →
-            </Link>
-          </div>
 
-          <ul className="mt-4 divide-y divide-[#E8EDF2] border-t border-b border-[#E8EDF2]">
-            {doc.requiredDocuments.map((item, idx) => {
-              const checked = checkedDocs.includes(idx);
-              return (
-                <li key={item}>
-                  <button
-                    type="button"
-                    onClick={() => toggleDoc(idx)}
-                    className="flex w-full cursor-pointer items-center gap-3 py-3 text-left hover:bg-[#F5F7FA]"
-                  >
-                    <span
-                      className={`flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded border ${
-                        checked
-                          ? 'border-[#16794B] bg-[#16794B] text-white'
-                          : 'border-[#94A3B8] bg-white text-transparent'
-                      }`}
-                    >
-                      <Check className="h-3 w-3 stroke-[3]" />
-                    </span>
-                    <span className="text-sm text-[#273444]">{item}</span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
+            {primaryLink && (
+              <div className="flex w-full shrink-0 flex-col gap-2 sm:w-52">
+                <a href={primaryLink.url} target="_blank" rel="noopener noreferrer" className="w-full">
+                  <Button variant="primary" size="md" className="w-full">
+                    Official Portal <ExternalLink className="h-3.5 w-3.5" />
+                  </Button>
+                </a>
+              </div>
+            )}
+          </div>
         </section>
       )}
 
-      {/* D. Application Procedure — Numbered Sections with Thin Dividers & Prev/Next */}
+      {/* Application Procedure — Numbered Sections with Thin Dividers & Prev/Next */}
+      {showProcedure && (
       <section className="rounded border border-[#E8EDF2] bg-white p-5 sm:p-7">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#174A7E]">
-              Section D · Application Procedure
+              Application Procedure
             </p>
             <h2 className="mt-1 text-base font-bold text-[#12345A]">
-              Step-by-step instructions
+              {guide.title} — Step-by-step instructions
             </h2>
           </div>
           <span className="text-xs font-semibold tabular-nums text-[#174A7E]">
@@ -370,9 +275,10 @@ export function ApplicationGuidePage() {
           )}
         </div>
       </section>
+      )}
 
       {/* After You Apply: Verification, Tracking, Renewal */}
-      {(guide.verificationDetails || guide.trackingDetails || guide.renewalDetails) && (
+      {showGuideInfo && (guide.verificationDetails || guide.trackingDetails || guide.renewalDetails) && (
         <section className="rounded border border-[#E8EDF2] bg-white p-5 sm:p-7">
           <h2 className="text-base font-bold text-[#12345A]">Verification, Tracking &amp; Renewal</h2>
           <dl className="mt-3 divide-y divide-[#E8EDF2] text-sm">
@@ -405,7 +311,7 @@ export function ApplicationGuidePage() {
       )}
 
       {/* FAQs */}
-      {doc && doc.faqs.length > 0 && (
+      {showGuideInfo && doc && doc.faqs.length > 0 && (
         <section className="rounded border border-[#E8EDF2] bg-white p-5 sm:p-7">
           <h2 className="text-base font-bold text-[#12345A]">Frequently Asked Questions</h2>
           <div className="mt-3 divide-y divide-[#E8EDF2]">
